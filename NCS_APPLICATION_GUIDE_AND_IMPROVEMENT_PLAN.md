@@ -1,6 +1,6 @@
 # NCS Daily Accounts & POS: Complete Application Reference & Strategic Improvement Roadmap
 
-> **Target Version:** v10.0.0-beta (Cache `ncs-v53`)  
+> **Historical planning document:** written for v10.0.0-beta (Cache `ncs-v53`). Its Model B delta-sync design and 12-sheet mirror are obsolete and are not deployment or recovery instructions. For current operation, follow [SETUP.md](SETUP.md) and [HANDOVER.md](HANDOVER.md).
 > **Application:** Nur Computer & Stationery (Daily Accounts, POS, Inventory, Multi-Party Ledger & Multi-Wallet)  
 > **Runtime Environment:** Progressive Web App (PWA) / Electron / Capacitor Native Mobile & Desktop  
 

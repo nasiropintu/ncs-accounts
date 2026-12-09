@@ -31,9 +31,9 @@ jobs:
       - run: npm ci
       - name: Run automated test suite
         run: npm test
-      - name: Build and read app version
+      - name: Build and check version consistency
         id: v
-        run: node scripts/build.js && node scripts/prepare-www.js
+        run: node scripts/build.js && node scripts/prepare-www.js && node scripts/check-version-consistency.js
       - name: Is this version already released?
         id: chk
         env:

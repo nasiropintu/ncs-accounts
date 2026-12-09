@@ -9,11 +9,11 @@
 
 The project has a useful modular source layout, role PINs use salted PBKDF2 hashes, encrypted backup support is present, Electron disables renderer Node integration, and the server template serializes writes with a script lock. The review also found defects that can cause financial or operational data loss and a few security/documentation gaps that should be resolved before relying on the app for critical records.
 
-A-01 through A-05 have been addressed in the current source changes: durable save confirmation, conflict-safe day and wallet merges, POST-only credential handling, and path-scoped Electron file access. The report is based on source inspection; runtime tests, a live Apps Script deployment, packaged-app checks, and device testing were not performed.
+A-01 through A-05 have been addressed in the current source changes: durable save confirmation, conflict-safe day and wallet merges, POST-only credential handling, and path-scoped Electron file access. The report is based on source inspection. The current suite has 110 passing tests, including production-backed sync merge regressions, and the source build passes. A live Apps Script deployment, packaged-app checks, and device testing were not performed.
 
 ## Findings
 
-### A-01 — Save can report success when IndexedDB write fails — fixed in this change
+### A-01 — Save can report success when IndexedDB write fails — fixed in v11.27.3
 
 **Severity: Critical — data integrity**
 **Location:** `src/js/01-core.js`, `persist()` around lines 165–180.
@@ -22,14 +22,14 @@ If `localStorage.setItem()` throws, the code starts `NcsDB.set(KEY, S)` without 
 
 **Change:** Persistence now awaits IndexedDB transaction completion when localStorage rejects the write. It returns failure and displays a persistent warning if neither store confirms the write. POS checkout, cashbook entry, day status, wallet adjustments, sensitive setup, and PIN changes now wait for that result and reverse the affected change when confirmation fails. The IndexedDB mirror also resolves only after transaction completion.
 
-### A-02 — Sync merge can undo a day reopening and overwrite wallet corrections — fixed in this change
+### A-02 — Sync merge can undo a day reopening and overwrite wallet corrections — fixed in v11.27.3
 
 **Severity: Critical — financial data integrity**
 **Location:** `src/js/04-sync-handlers.js`, `mergeState()` around lines 3–19.
 
 On equal epochs, the day merge sets `closed` to `a.closed || b.closed`. If one device has an old closed marker and another admin reopens the day, the old marker wins because the reopened state has no tombstone or version. The merged device can close the day again and push that state back. In the same merge, `walletDates` chooses the remote item for a date regardless of update time, and `wManual` unconditionally copies every remote value over local values. Concurrent edits can silently replace a newer wallet correction.
 
-**Change:** Modified day rows, dated wallet openings, and individual manual wallet balances now receive monotonic revisions. Same-epoch merges choose the newer revision and use stable tie-breaking. Reopening stores `closed: null`, so an older closed marker cannot reappear. Conflict-focused tests against the actual merge function remain a follow-up.
+**Change:** Modified day rows, dated wallet openings, and individual manual wallet balances now receive monotonic revisions. Same-epoch merges choose the newer revision and use stable tie-breaking. Reopening stores `closed: null`, so an older closed marker cannot reappear. Production-backed conflict regressions now exercise the actual merge function in `tests/sync-merge-production.test.js`.
 
 ### A-03 — Sync credentials still travel in URL query strings — fixed in v11.27.4
 
@@ -58,28 +58,27 @@ The local video protocol now allows only canonical video paths previously author
 
 **Fix:** Keep an allowlist of paths returned by the native picker (or issue opaque handles for selected files), and permit streaming only for those paths. Validate the resolved path and file type before opening it.
 
-### A-06 — Test suite validates copied logic rather than production implementation
+### A-06 — Test suite validates copied logic rather than production implementation — partially fixed
 
 **Severity: Medium — release confidence**
 **Location:** `tests/helpers.js`, `tests/sync-conflict.test.js`, and other tests; `SETUP.md` and `HANDOVER.md` claims.
 
-The test helpers explicitly say their logic is copied from source and must be manually kept in sync. The sync conflict tests reimplement `Code.example.gs` and client decisions instead of importing/executing those production functions. The test count and success claims in docs therefore do not establish that the shipped implementation follows the modeled behavior. In particular, the current day/wallet merge defects are outside those copied tests.
+The accounting helpers and some server conflict/client routing cases remain reference-model tests. The core client state merge was previously untested against production code, leaving day-close and wallet revision behavior outside shipped-code coverage.
 
-**Fix:** Extract pure business and merge functions into modules imported by both the app and tests. Add integration tests for persistence fallback, two-device same-day close/reopen, simultaneous wallet edits, conflict recovery, and backup restore. Make CI test the same implementation used to build the app.
+**Change:** Extracted `mergeState()` to `src/js/00-sync-merge.js`, which is used directly by the browser app and `tests/sync-merge-production.test.js`. Added production-backed regressions for day reopen, dated wallet revisions, independent manual wallet edits, and concurrent entries. `npm test` and CI run these tests. Remaining gap: Apps Script server conflict handling, persistence fallback, backup restore, and full two-device recovery are not integration-tested against production services.
 
-### A-07 — Handover and setup documentation disagree with the checkout
+### A-07 — Handover and setup documentation disagree with the checkout — fixed
 
 **Severity: Low — maintenance/release error risk**
 **Location:** `HANDOVER.md` first-page version/cache metadata and multiple stale architecture sections; `NCS_APPLICATION_GUIDE_AND_IMPROVEMENT_PLAN.md`; `SETUP.md`.
 
-The checkout is `v11.27.2` with service-worker cache `ncs-v91`, while `HANDOVER.md` identifies `v11.21.0` / `ncs-v89`. The handover and application guide also describe older delta-sync and 12-sheet mirror designs that conflict with the current whole-state `stateOut()` / `applyRemote()` flow. This can lead operators to follow obsolete setup, recovery, or release procedures.
+`HANDOVER.md` now identifies the current `v11.27.4` / `ncs-v93` checkout. The v10.0 application guide is explicitly labeled historical, setup QA instructions no longer promise a stale fixed test count, and the release pipeline checks that app, native, service-worker, asset-tag, and handover version metadata agree.
 
-**Fix:** Update the handover’s current version/cache and architecture sections from the current source. Mark superseded setup instructions clearly or remove them. Add a CI consistency check for app version, package version, service-worker cache, and documented current version.
+**Fix:** Updated current handover metadata and session log, clarified current versus historical documentation, corrected setup test guidance, and added `scripts/check-version-consistency.js` to the release workflow and `prepare-www` command.
 
 ## Recommended order
 
-1. A-01 through A-05 are fixed in the current source changes; build validation passed.
-2. Follow up on production-backed integration tests and documentation consistency (A-06/A-07).
+1. A-01 through A-05 and A-07 are fixed in the current checkout; A-06 has production-backed client merge coverage with the remaining integration gaps listed above.
 
 ## Positive controls observed
 

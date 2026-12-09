@@ -14,8 +14,9 @@
   "main": "electron/main.js",
   "scripts": {
     "build": "node scripts/build.js",
+    "check:versions": "node scripts/check-version-consistency.js",
     "watch": "node scripts/build.js --watch",
-    "prepare-www": "node --test tests/*.test.js && node scripts/build.js && node scripts/prepare-www.js",
+    "prepare-www": "node --test tests/*.test.js && node scripts/build.js && node scripts/prepare-www.js && node scripts/check-version-consistency.js",
     "start": "npm run prepare-www && electron .",
     "dist:win": "npm run prepare-www && electron-builder --config electron-builder.config.js --win --x64 --publish never",
     "android:setup": "node scripts/android-setup.js",

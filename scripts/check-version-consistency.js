@@ -1,0 +1,25 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const root = path.resolve(__dirname, '..');
+const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
+const source = read('src/js/10-sound-clock.js');
+const appVersion = [...source.matchAll(/APP_VERSION\s*=\s*'([^']+)'/g)].at(-1)?.[1];
+const pkg = JSON.parse(read('package.json'));
+const lock = JSON.parse(read('package-lock.json'));
+const native = JSON.parse(read('.native-version.json'));
+const swCache = read('sw.js').match(/const C='(ncs-v\d+)'/)?.[1];
+const handover = read('HANDOVER.md').split(/\r?\n/, 1)[0];
+const template = read('src/template.html');
+const errors = [];
+if (!appVersion) errors.push('APP_VERSION missing from src/js/10-sound-clock.js');
+if (pkg.version !== appVersion) errors.push(`package.json version ${pkg.version} != APP_VERSION ${appVersion}`);
+if (lock.version !== appVersion || lock.packages?.['']?.version !== appVersion) errors.push(`package-lock.json version metadata does not match APP_VERSION ${appVersion}`);
+if (native.version !== appVersion) errors.push(`.native-version.json version ${native.version} != APP_VERSION ${appVersion}`);
+const parts = (appVersion || '').split('.').map(Number);
+const expectedCode = parts.length === 3 ? parts[0] * 10000 + parts[1] * 100 + parts[2] : NaN;
+if (native.versionCode !== expectedCode) errors.push(`native versionCode ${native.versionCode} != ${expectedCode}`);
+if (!swCache || !handover.includes(`v${appVersion}`) || !handover.includes(swCache)) errors.push('HANDOVER.md current version/cache does not match source');
+if (!template.includes(`diag.js?v=${appVersion}`) || !template.includes(`sync.js?v=${appVersion}`)) errors.push('src/template.html asset versions do not match APP_VERSION');
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+console.log(`Version metadata consistent: ${appVersion}, ${swCache}`);

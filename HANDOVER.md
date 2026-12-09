@@ -6,7 +6,7 @@
 | **Current version** | **v11.27.4** (`versionCode 112704`) |
 | **Service worker cache** | `ncs-v93` |
 | **Last entry** | 2026-12-09 (UTC+6)
-| **Contributors** | Claude profiles, Antigravity, Manus |
+| **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
 Section numbers are referenced by the rules below. Do not renumber them.
@@ -369,6 +369,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - App resource serving now checks resolved real paths and rejects traversal and symlink escapes.
 - Local video streaming and folder refresh are restricted to persisted native-picker grants.
 - Bumped app/package version to 11.27.4 and service-worker cache to ncs-v93. Build output regenerated; tests not run.
+
+### A-06/A-07 follow-up · 2026-12-09 · Codex
+**Production-backed sync merge tests and current documentation.**
+- Extracted the production state merge into `src/js/00-sync-merge.js`; browser sync and Node regression tests now call the same implementation.
+- Added regression coverage for day reopening, dated wallet revisions, manual wallet revisions, and independent concurrent entries.
+- Updated setup QA instructions and marked the v10.0 application guide as historical. Legacy server conflict decision tests remain reference-model tests, not Apps Script integration tests.
+- `npm test`: 110 passed, 0 failed. No app version bump; this is test and documentation maintenance after v11.27.4.
 
 ### v11.27.3 · 2026-12-09 · Codex
 **Fail-closed local save acknowledgement and conflict-safe day/wallet merges.**

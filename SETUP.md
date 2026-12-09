@@ -93,7 +93,7 @@ To allow the Android app to sign release builds and auto-update:
 ## 5. Automated Build & Verification Pipeline
 
 Builds run entirely in the cloud via GitHub Actions (`.github/workflows/build.yml`):
-- **Automated QA Gate**: Runs `npm test` (97 unit tests covering accounting, wallets, ledger balance, and sync conflict resolution). The build will fail fast if any test breaks.
+- **Automated QA Gate**: Runs `npm test` using Node's test runner. The suite includes production-backed sync-merge regressions plus reference-model tests for accounting, wallets, ledger balances, and legacy conflict decisions. The reference-model tests do not execute the production implementation.
 - **APK Verification Gate**: Mandatorily verifies cryptographic signature with `apksigner verify` before releasing.
 - **Artifacts Produced**:
   - `NCS-Accounts-<version>.apk` (Android)
@@ -124,7 +124,7 @@ Builds run entirely in the cloud via GitHub Actions (`.github/workflows/build.ym
    ```bash
    npm run prepare-www
    ```
-   This automatically runs `npm test` (all 97 tests must pass) and compiles `src/` into `index.html` and `www/`.
+   This automatically runs `npm test`, compiles `src/` into `index.html`, and regenerates `www/`. Keep the test count in CI output; do not hard-code it here.
 4. **Mirror & Commit**:
    Mirror files to the local git clone, commit, and push to `origin/main`.
    GitHub Actions will automatically trigger, run tests, build native binaries, and publish the release.

@@ -1,8 +1,9 @@
 /**
  * NCS Accounts — Test Helpers
- * Shared state factory and pure-function implementations extracted from
- * src/js/01-core.js, src/js/02-calc.js, src/js/09-mgmt.js for Node --test.
- * These must stay in sync with the source files whenever logic changes.
+ * Shared state factory and reference implementations for Node --test.
+ * The accounting helpers below mirror browser functions and are not production
+ * imports. Sync merge regression coverage imports the production module directly
+ * in sync-merge-production.test.js.
  */
 
 'use strict';
