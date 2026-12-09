@@ -459,10 +459,10 @@
     const hasLocalEntries = window.S && Array.isArray(window.S.entries) && window.S.entries.length > 0;
     const sinceU = (force || !hasLocalEntries) ? 0 : (syncState.lastPullU || 0);
     
-    // Add cache buster to pull URL to bypass mobile browser aggressive caching
-    const url = `${API_URL}?action=pull&token=${API_TOKEN}&since=${sinceU}&_t=${Date.now()}`;
+    // Send credentials in the request body, never in a URL that may be logged.
+    const url = API_URL;
     
-    fetch(url)
+    fetch(url, {method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pull',token:API_TOKEN,since:sinceU,_t:Date.now()})})
     .then(res => res.json())
     .then(res => {
       if (res.ok && res.changes) {

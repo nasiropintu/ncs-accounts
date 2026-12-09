@@ -3894,8 +3894,8 @@ function applyTheme(){
           if (res.ok) r = await res.json();
         } catch (err) {}
         if (!r) {
-          const sep = u.includes('?') ? '&' : '?';
-          try{ const res2=await fetch(`${u}${sep}action=ping&key=${encodeURIComponent(k)}&token=${encodeURIComponent(k)}&_t=${Date.now()}`,{redirect:'follow'}); if(res2.ok)r=await res2.json(); }catch(e2){}
+          const res2=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ping',token:k,key:k}),redirect:'follow'});
+          if(res2.ok)r=await res2.json();
         }
         if (r && r.ok) {
           if (stEl) stEl.innerHTML = '<span style="color:var(--pos);font-weight:600">✓ ' + lb('Connected successfully! Server Rev: ', 'সফলভাবে যুক্ত হয়েছে! সার্ভার রিভিশন: ') + (r.rev || 0) + '</span>';
@@ -4222,12 +4222,10 @@ const getRemote=async()=>{
       if(data&&typeof data.ok!=='undefined')return data;
     }
   }catch(e){}
-  // GET fallback (backward compat with un-updated Code.gs)
-  const sep=u.includes('?')?'&':'?';
   try{
-    const res2=await fetch(`${u}${sep}action=pull&key=${encodeURIComponent(k)}&token=${encodeURIComponent(k)}&_t=${Date.now()}`,{redirect:'follow'});
-    if(res2.ok)return res2.json();
-  }catch(e2){}
+    const res=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pull',key:k,token:k,since:S.synced||0}),redirect:'follow'});
+    if(res.ok){const data=await res.json();if(data&&typeof data.ok!=='undefined')return data;}
+  }catch(e){}
   throw new Error('sync_offline');
 };
 
@@ -4301,13 +4299,7 @@ async function importPos(){
         if(res2.ok)r=await res2.json();
       }catch(e2){}
     }
-    if(!r){
-      const sep=u.includes('?')?'&':'?';
-      try{
-        const res3=await fetch(`${u}${sep}action=inbox&key=${encodeURIComponent(k)}&token=${encodeURIComponent(k)}&since=${S.posSince||0}`,{redirect:'follow'});
-        if(res3.ok)r=await res3.json();
-      }catch(e3){}
-    }
+    if(!r)throw new Error('sync_post_unsupported');
     if(!r||!r.ok||!r.rows||!r.rows.length)return;
     let c=0,mx=S.posSince||0;
     r.rows.forEach(x=>{mx=Math.max(mx,x.seq);const b=x.bill;if(b.voidOf){const w=S.entries.find(e=>e.id===b.voidOf);if(w&&!w.void){w.void=1;w.vr='POS void: '+b.reason;c++}return}if(S.entries.some(e=>e.id===b.id))return;
@@ -4460,13 +4452,7 @@ async function importCatalog(){if(S.catImported||S.products.length||!SY())return
         if(res2.ok)r=await res2.json();
       }catch(e2){}
     }
-    if(!r){
-      const sep=u.includes('?')?'&':'?';
-      try{
-        const res3=await fetch(`${u}${sep}action=catalog&key=${encodeURIComponent(k)}&token=${encodeURIComponent(k)}`,{redirect:'follow'});
-        if(res3.ok)r=await res3.json();
-      }catch(e3){}
-    }
+    if(!r)throw new Error('sync_post_unsupported');
     if(r&&r.ok&&r.items&&r.items.length){r.items.filter(p=>!p.del).forEach(p=>S.products.push({id:p.id,name:p.name,barcode:p.barcode||'',buy:0,price:+p.price||0,img:''}));S.catImported=1;save();if(U)POS.refresh()}
     else{S.catImported=1;persist()}
   }catch(e){}}
@@ -9478,13 +9464,16 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.27.3';
+  APP_VERSION='11.27.4';
+  BUGS.unshift({d:'2026-12-09 --:-- (UTC+6)',v:'11.27.4',w:'Codex',a:'Authenticated sync credentials were sent in GET query strings after POST failure, and Electron app/video protocol handlers trusted renderer-controlled paths',b:'Compatibility fallbacks embedded long-lived keys in URLs; app assets used a prefix check and local video streaming did not verify user selection',c:'Removed credential-bearing GET requests, retained POST-only fallbacks, enforce realpath path containment for app assets, and stream only persisted picker-approved video files/folders'});
   BUGS.unshift({d:'2026-12-09 --:-- (UTC+6)',v:'11.27.3',w:'Codex',a:'A save could be reported successful when localStorage failed and an IndexedDB write later failed; storage-size messaging also implied an unconfirmed write was durable',b:'The save path treated IndexedDB API support as proof of persistence and resolved put requests before the transaction completed',c:'Await the IndexedDB fallback transaction before acknowledging a save, show a persistent error if both stores fail, and resolve IndexedDB writes only after transaction completion'});
   BUGS.unshift({d:'2026-12-09 --:-- (UTC+6)',v:'11.27.3',w:'Codex',a:'Concurrent sync could restore a day as closed after an admin reopened it and could overwrite newer wallet corrections',b:'Day merges used closed-state OR logic, while wallet opening and manual balance merges preferred remote values without per-record revisions',c:'Stamp modified day rows, wallet opening rows and individual wallet balances with monotonic revisions; merge by revision with deterministic tie-breaking and retain a null close marker for reopen actions'});
   VERS.unshift({v:'11.27.2',d:'2026-11-28',t:'Header Width Alignment & Mobile Prayer Icon Cleanup',by:'Antigravity',n:['Aligned top header bar width (.top) to match the content cards inside .wrap (1208px desktop, 968px tablet/mobile)','Hid prayer text label and dot on mobile/Android (< 900px) so only the mosque icon is shown']});
   UPC.unshift({v:'11.27.2',s:'Done',t:['Aligned header bar width with content cards','Mobile/Android prayer button shows icon only']});
   VERS.unshift({v:'11.27.3',d:'2026-12-09',t:'Storage Acknowledgement & Conflict-Safe Day/Wallet Sync',by:'Codex',n:['Local saves are acknowledged only after localStorage accepts the write or the IndexedDB fallback transaction completes; failures remain visible','Added per-day and per-wallet monotonic revisions so equal-epoch merges retain the latest close/reopen, dated opening, and manual balance update','Represented a day reopening with a versioned null close marker so stale closed state cannot restore itself']});
   UPC.unshift({v:'11.27.3',s:'Done',t:['Durable save acknowledgement and visible storage failure','Versioned conflict merge for day status, dated wallet openings, and manual wallet balances','Explicit versioned day-reopen marker']});
+  VERS.unshift({v:'11.27.4',d:'2026-12-09',t:'POST-Only Sync Credentials & Electron File Path Hardening',by:'Codex',n:['Removed credential-bearing GET fallbacks for sync, connection checks, POS inbox, and catalog requests; legacy delta pull also posts credentials in the body','Electron app resources resolve through real paths with path-boundary checks to reject traversal and symlink escapes','Local video streaming is limited to files and folders the user selected in native dialogs, with grants retained across app restarts']});
+  UPC.unshift({v:'11.27.4',s:'Done',t:['Credentials remain in POST request bodies when a POST content-type fallback is needed','Hardened app asset traversal and symlink checks','Persisted user-picker authorization for local video paths']});
   VERS.unshift({v:'11.27.1',d:'2026-11-28',t:'Native Windows 11 Acrylic/Mica, Video Shuffle & Theme-Matched Branding Kit',by:'Antigravity',n:['Added Windows 11 Native Acrylic (live see-through) and Native Mica (wallpaper tint) backdrop modes in Appearance → Glass Backdrop','Added multi-file and folder selection for desktop Ambient Video with random shuffle playback, auto-advance on video end, and a Next button','Aligned NasirPintu branding pill and About & Credits modal to the active theme surface tokens (Light, Dark, Auto, Glass Light, and Glass Dark)']});
   UPC.unshift({v:'11.27.1',s:'Done',t:['Native Windows 11 Acrylic & Mica + Folder/Multi-File Video Shuffle','Theme-matched NasirPintu branding pill and About modal across all themes']});
   VERS.unshift({v:'11.26.1',d:'2026-11-28',t:'Desktop Background Video HTTP Range Streaming Fix',by:'Antigravity',n:['Added stream: true to app:// protocol privileges in electron/main.js','Replaced net.fetch file:// handler for /localvideo with fs.createReadStream + Readable.toWeb supporting HTTP 206 Partial Content Range requests, Content-Length, Accept-Ranges, and explicit video MIME types','Set preload="auto" on #bgVideo and added onerror fallback to clear data-video-active if a video fails to decode']});
@@ -9727,7 +9716,7 @@ if ('serviceWorker' in navigator) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.27.3"></script>
-<script src="sync.js?v=11.27.3"></script>
+<script src="diag.js?v=11.27.4"></script>
+<script src="sync.js?v=11.27.4"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.27.3 | ncs-v92 | 2026-12-09
+# NCS Accounts — Handover | v11.27.4 | ncs-v93 | 2026-12-09
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.27.3** (`versionCode 112703`) |
-| **Service worker cache** | `ncs-v92` |
+| **Current version** | **v11.27.4** (`versionCode 112704`) |
+| **Service worker cache** | `ncs-v93` |
 | **Last entry** | 2026-12-09 (UTC+6)
 | **Contributors** | Claude profiles, Antigravity, Manus |
 
@@ -363,6 +363,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.27.4 · 2026-12-09 · Codex
+**POST-only sync credentials and hardened Electron file access.**
+- Removed GET credential fallbacks and moved the legacy delta pull credentials into the POST body.
+- App resource serving now checks resolved real paths and rejects traversal and symlink escapes.
+- Local video streaming and folder refresh are restricted to persisted native-picker grants.
+- Bumped app/package version to 11.27.4 and service-worker cache to ncs-v93. Build output regenerated; tests not run.
 
 ### v11.27.3 · 2026-12-09 · Codex
 **Fail-closed local save acknowledgement and conflict-safe day/wallet merges.**

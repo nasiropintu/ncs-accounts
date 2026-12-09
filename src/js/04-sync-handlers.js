@@ -86,13 +86,7 @@ async function importCatalog(){if(S.catImported||S.products.length||!SY())return
         if(res2.ok)r=await res2.json();
       }catch(e2){}
     }
-    if(!r){
-      const sep=u.includes('?')?'&':'?';
-      try{
-        const res3=await fetch(`${u}${sep}action=catalog&key=${encodeURIComponent(k)}&token=${encodeURIComponent(k)}`,{redirect:'follow'});
-        if(res3.ok)r=await res3.json();
-      }catch(e3){}
-    }
+    if(!r)throw new Error('sync_post_unsupported');
     if(r&&r.ok&&r.items&&r.items.length){r.items.filter(p=>!p.del).forEach(p=>S.products.push({id:p.id,name:p.name,barcode:p.barcode||'',buy:0,price:+p.price||0,img:''}));S.catImported=1;save();if(U)POS.refresh()}
     else{S.catImported=1;persist()}
   }catch(e){}}

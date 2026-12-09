@@ -9,6 +9,71 @@ const { pathToFileURL } = require('url');
 // The app files live in "www". Packaged: resources/www. Dev: ../www
 const WWW = app.isPackaged ? path.join(process.resourcesPath, 'www') : path.join(__dirname, '..', 'www');
 
+function isWithinPath(root, candidate) {
+  const relative = path.relative(root, candidate);
+  return relative === '' || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep));
+}
+function realPathIfExists(candidate) {
+  try { return fs.realpathSync.native ? fs.realpathSync.native(candidate) : fs.realpathSync(candidate); }
+  catch (e) { return null; }
+}
+function resolveAppFile(urlPath) {
+  let decoded;
+  try { decoded = decodeURIComponent(urlPath); } catch (e) { return null; }
+  if (decoded.includes('\\') || decoded.includes('\0')) return null;
+  const root = realPathIfExists(WWW);
+  if (!root) return null;
+  const candidate = path.resolve(root, '.' + decoded);
+  if (!isWithinPath(root, candidate)) return null;
+  const real = realPathIfExists(candidate);
+  if (!real || !isWithinPath(root, real)) return null;
+  try { if (!fs.statSync(real).isFile()) return null; } catch (e) { return null; }
+  return real;
+}
+
+const VIDEO_EXT_RE = /\.(mp4|webm|mov|mkv|avi|m4v)$/i;
+const videoGrantFile = path.join(app.getPath('userData'), 'video-path-grants.json');
+const approvedVideoFiles = new Set();
+const approvedVideoFolders = new Set();
+function saveVideoGrants() {
+  try {
+    fs.mkdirSync(path.dirname(videoGrantFile), { recursive: true });
+    fs.writeFileSync(videoGrantFile, JSON.stringify({ files: [...approvedVideoFiles], folders: [...approvedVideoFolders] }), { mode: 0o600 });
+  } catch (e) {}
+}
+function loadVideoGrants() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(videoGrantFile, 'utf8'));
+    (saved.files || []).forEach((p) => { const real = realPathIfExists(p); if (real && VIDEO_EXT_RE.test(real) && fs.statSync(real).isFile()) approvedVideoFiles.add(real); });
+    (saved.folders || []).forEach((p) => { const real = realPathIfExists(p); if (real && fs.statSync(real).isDirectory()) approvedVideoFolders.add(real); });
+    saveVideoGrants();
+  } catch (e) {}
+}
+function grantVideoFile(filePath) {
+  const real = realPathIfExists(filePath);
+  if (!real || !VIDEO_EXT_RE.test(real)) return null;
+  try { if (!fs.statSync(real).isFile()) return null; } catch (e) { return null; }
+  approvedVideoFiles.add(real);
+  saveVideoGrants();
+  return real;
+}
+function grantVideoFolder(folderPath) {
+  const real = realPathIfExists(folderPath);
+  if (!real) return null;
+  try { if (!fs.statSync(real).isDirectory()) return null; } catch (e) { return null; }
+  approvedVideoFolders.add(real);
+  saveVideoGrants();
+  return real;
+}
+function isApprovedVideo(filePath) {
+  const real = realPathIfExists(filePath);
+  if (!real || !VIDEO_EXT_RE.test(real)) return null;
+  try { if (!fs.statSync(real).isFile()) return null; } catch (e) { return null; }
+  if (approvedVideoFiles.has(real)) return real;
+  for (const folder of approvedVideoFolders) if (isWithinPath(folder, real)) return real;
+  return null;
+}
+
 // Serve the app from app://ncs/ (a secure origin: camera, clipboard and fetch behave like on https)
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }
@@ -112,19 +177,21 @@ function setupUpdater() {
 
 app.whenReady().then(() => {
   app.setAppUserModelId('com.ncs.accounts');
+  loadVideoGrants();
 
   protocol.handle('app', (request) => {
-    const u = new URL(request.url);
-    let p = decodeURIComponent(u.pathname);
+    let u;
+    try { u = new URL(request.url); } catch (e) { return new Response('Bad request', { status: 400 }); }
+    let p = u.pathname;
     if (p === '/' || p === '') p = '/index.html';
 
     // Admin-selected local video background — serve any video file by absolute path with HTTP Range support
     if (p === '/localvideo') {
       const vp = u.searchParams.get('path');
-      if (vp && /\.(mp4|webm|mov|mkv|avi|m4v)$/i.test(vp)) {
+      if (vp && VIDEO_EXT_RE.test(vp)) {
         try {
-          const abs = path.normalize(vp);
-          if (fs.existsSync(abs)) {
+          const abs = isApprovedVideo(vp);
+          if (abs) {
             const stat = fs.statSync(abs);
             const fileSize = stat.size;
             const ext = path.extname(abs).toLowerCase();
@@ -182,8 +249,8 @@ app.whenReady().then(() => {
       return new Response('Not found', { status: 404 });
     }
 
-    const file = path.normalize(path.join(WWW, p));
-    if (!file.startsWith(WWW)) return new Response('Forbidden', { status: 403 });
+    const file = resolveAppFile(p);
+    if (!file) return new Response('Forbidden', { status: 403 });
     return net.fetch(pathToFileURL(file).toString());
   });
 
@@ -192,15 +259,16 @@ app.whenReady().then(() => {
     cb(['media', 'clipboard-read', 'clipboard-sanitized-write'].includes(permission));
   });
 
-  const VIDEO_EXT_RE = /\.(mp4|webm|mov|mkv|avi|m4v)$/i;
   function listVideosInDir(dirPath) {
     try {
-      if (!dirPath || !fs.existsSync(dirPath)) return [];
-      const st = fs.statSync(dirPath);
+      const dir = realPathIfExists(dirPath);
+      if (!dir) return [];
+      const st = fs.statSync(dir);
       if (!st.isDirectory()) return [];
       return fs.readdirSync(dirPath, { withFileTypes: true })
         .filter((d) => d.isFile() && VIDEO_EXT_RE.test(d.name))
-        .map((d) => path.join(dirPath, d.name))
+        .map((d) => grantVideoFile(path.join(dir, d.name)))
+        .filter(Boolean)
         .sort();
     } catch (e) {
       return [];
@@ -214,7 +282,7 @@ app.whenReady().then(() => {
       filters: [{ name: 'Video Files', extensions: ['mp4', 'webm', 'mov', 'mkv', 'avi', 'm4v'] }]
     });
     if (res.canceled || !res.filePaths || !res.filePaths.length) return [];
-    return res.filePaths;
+    return res.filePaths.map(grantVideoFile).filter(Boolean);
   });
 
   ipcMain.handle('ncs:pick-video-folder', async () => {
@@ -223,12 +291,15 @@ app.whenReady().then(() => {
       properties: ['openDirectory']
     });
     if (res.canceled || !res.filePaths || !res.filePaths.length) return null;
-    const folder = res.filePaths[0];
+    const folder = grantVideoFolder(res.filePaths[0]);
+    if (!folder) return null;
     return { folder, files: listVideosInDir(folder) };
   });
 
   ipcMain.handle('ncs:list-video-folder', async (_evt, dirPath) => {
-    return listVideosInDir(dirPath);
+    const real = realPathIfExists(dirPath);
+    if (!real || !approvedVideoFolders.has(real)) return [];
+    return listVideosInDir(real);
   });
 
   const isWin11BackdropSupported = () => {

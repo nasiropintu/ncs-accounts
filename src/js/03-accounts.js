@@ -463,8 +463,8 @@ function applyTheme(){
           if (res.ok) r = await res.json();
         } catch (err) {}
         if (!r) {
-          const sep = u.includes('?') ? '&' : '?';
-          try{ const res2=await fetch(`${u}${sep}action=ping&key=${encodeURIComponent(k)}&token=${encodeURIComponent(k)}&_t=${Date.now()}`,{redirect:'follow'}); if(res2.ok)r=await res2.json(); }catch(e2){}
+          const res2=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ping',token:k,key:k}),redirect:'follow'});
+          if(res2.ok)r=await res2.json();
         }
         if (r && r.ok) {
           if (stEl) stEl.innerHTML = '<span style="color:var(--pos);font-weight:600">✓ ' + lb('Connected successfully! Server Rev: ', 'সফলভাবে যুক্ত হয়েছে! সার্ভার রিভিশন: ') + (r.rev || 0) + '</span>';
@@ -791,12 +791,10 @@ const getRemote=async()=>{
       if(data&&typeof data.ok!=='undefined')return data;
     }
   }catch(e){}
-  // GET fallback (backward compat with un-updated Code.gs)
-  const sep=u.includes('?')?'&':'?';
   try{
-    const res2=await fetch(`${u}${sep}action=pull&key=${encodeURIComponent(k)}&token=${encodeURIComponent(k)}&_t=${Date.now()}`,{redirect:'follow'});
-    if(res2.ok)return res2.json();
-  }catch(e2){}
+    const res=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pull',key:k,token:k,since:S.synced||0}),redirect:'follow'});
+    if(res.ok){const data=await res.json();if(data&&typeof data.ok!=='undefined')return data;}
+  }catch(e){}
   throw new Error('sync_offline');
 };
 
@@ -870,13 +868,7 @@ async function importPos(){
         if(res2.ok)r=await res2.json();
       }catch(e2){}
     }
-    if(!r){
-      const sep=u.includes('?')?'&':'?';
-      try{
-        const res3=await fetch(`${u}${sep}action=inbox&key=${encodeURIComponent(k)}&token=${encodeURIComponent(k)}&since=${S.posSince||0}`,{redirect:'follow'});
-        if(res3.ok)r=await res3.json();
-      }catch(e3){}
-    }
+    if(!r)throw new Error('sync_post_unsupported');
     if(!r||!r.ok||!r.rows||!r.rows.length)return;
     let c=0,mx=S.posSince||0;
     r.rows.forEach(x=>{mx=Math.max(mx,x.seq);const b=x.bill;if(b.voidOf){const w=S.entries.find(e=>e.id===b.voidOf);if(w&&!w.void){w.void=1;w.vr='POS void: '+b.reason;c++}return}if(S.entries.some(e=>e.id===b.id))return;
