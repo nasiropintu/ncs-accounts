@@ -620,13 +620,16 @@ function lockUI(mode,msg){
     err('');
     const nativeAuth=window.NcsNativeAuth;
     if(!nativeAuth||typeof nativeAuth.signInWithGoogle!=='function'){
-      return err('Google Sign-In requires the native Android/Electron OAuth bridge. Use Staff ID & Password for now.');
+      return err('Google Sign-In requires the native Android or Windows app. Use Staff ID & Password here.');
     }
     $('sgg').disabled=true;
     try{
-      const g=await nativeAuth.signInWithGoogle();
-      if(!g||!g.idToken)throw new Error('Google Sign-In cancelled');
-      const res=await NcsSupaAuth.signInWithGoogleIdToken(g.idToken,g.nonce);
+      const pkce=await NcsSupaAuth.createPkcePair();
+      const g=await nativeAuth.signInWithGoogle(NcsSupaAuth.getConfig().url,pkce.codeChallenge);
+      let res=null;
+      if(g&&g.code)res=await NcsSupaAuth.exchangeCodeForSession(g.code,pkce.codeVerifier);
+      else if(g&&g.idToken)res=await NcsSupaAuth.signInWithGoogleIdToken(g.idToken,g.nonce);
+      else throw new Error('Google Sign-In cancelled');
       setSupaUser(res);lg('Login (Google)',U.username);enter();
     }catch(ex){err(ex&&ex.message?ex.message:'Google Sign-In failed')}
     finally{if($('sgg'))$('sgg').disabled=false}

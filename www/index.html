@@ -3195,6 +3195,47 @@ var NcsSupaAuth = (function () {
     return completeAuthSession(data);
   }
 
+  function toBase64Url(bytes) {
+    var str = '';
+    for (var i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+    return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  async function createPkcePair() {
+    var rnd = new Uint8Array(32);
+    crypto.getRandomValues(rnd);
+    var codeVerifier = toBase64Url(rnd);
+    var digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codeVerifier));
+    var codeChallenge = toBase64Url(new Uint8Array(digest));
+    return { codeVerifier: codeVerifier, codeChallenge: codeChallenge };
+  }
+
+  function buildGoogleOAuthUrl(redirectTo, codeChallenge) {
+    var c = getConfig();
+    if (!isSupabaseEnabled()) throw new Error('Supabase auth is not enabled');
+    return c.url + '/auth/v1/authorize?provider=google'
+      + '&redirect_to=' + encodeURIComponent(redirectTo)
+      + '&code_challenge=' + encodeURIComponent(codeChallenge)
+      + '&code_challenge_method=S256';
+  }
+
+  async function exchangeCodeForSession(authCode, codeVerifier) {
+    var c = getConfig();
+    if (!isSupabaseEnabled()) throw new Error('Supabase auth is not enabled');
+    if (!authCode || !codeVerifier) throw new Error('Missing OAuth code or PKCE verifier');
+    var res = await fetch(c.url + '/auth/v1/token?grant_type=pkce', {
+      method: 'POST',
+      headers: {
+        apikey: c.anonKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ auth_code: authCode, code_verifier: codeVerifier })
+    });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.error_description || data.msg || 'Google OAuth exchange failed');
+    return completeAuthSession(data);
+  }
+
   async function signInWithGoogleIdToken(idToken, nonce) {
     var c = getConfig();
     if (!isSupabaseEnabled()) throw new Error('Supabase auth is not enabled');
@@ -3314,6 +3355,9 @@ var NcsSupaAuth = (function () {
     hasPermission: hasPermission,
     signInWithPassword: signInWithPassword,
     signInWithGoogleIdToken: signInWithGoogleIdToken,
+    createPkcePair: createPkcePair,
+    buildGoogleOAuthUrl: buildGoogleOAuthUrl,
+    exchangeCodeForSession: exchangeCodeForSession,
     refreshSession: refreshSession,
     signOut: signOut,
     listProfiles: listProfiles,
@@ -4934,13 +4978,16 @@ function lockUI(mode,msg){
     err('');
     const nativeAuth=window.NcsNativeAuth;
     if(!nativeAuth||typeof nativeAuth.signInWithGoogle!=='function'){
-      return err('Google Sign-In requires the native Android/Electron OAuth bridge. Use Staff ID & Password for now.');
+      return err('Google Sign-In requires the native Android or Windows app. Use Staff ID & Password here.');
     }
     $('sgg').disabled=true;
     try{
-      const g=await nativeAuth.signInWithGoogle();
-      if(!g||!g.idToken)throw new Error('Google Sign-In cancelled');
-      const res=await NcsSupaAuth.signInWithGoogleIdToken(g.idToken,g.nonce);
+      const pkce=await NcsSupaAuth.createPkcePair();
+      const g=await nativeAuth.signInWithGoogle(NcsSupaAuth.getConfig().url,pkce.codeChallenge);
+      let res=null;
+      if(g&&g.code)res=await NcsSupaAuth.exchangeCodeForSession(g.code,pkce.codeVerifier);
+      else if(g&&g.idToken)res=await NcsSupaAuth.signInWithGoogleIdToken(g.idToken,g.nonce);
+      else throw new Error('Google Sign-In cancelled');
       setSupaUser(res);lg('Login (Google)',U.username);enter();
     }catch(ex){err(ex&&ex.message?ex.message:'Google Sign-In failed')}
     finally{if($('sgg'))$('sgg').disabled=false}
@@ -10415,7 +10462,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.27.4';
+  APP_VERSION='11.28.0';
+  VERS.unshift({v:'11.28.0',d:'2026-12-09',t:'Supabase Auth, Offline Outbox, Realtime Sync & Native Google Sign-In',by:'Antigravity',n:['Replaced manual passphrase/PIN lock with Supabase Staff ID/Email + Password and native Google Sign-In (Electron OAuth loopback + Android deep-link PKCE)','Added persistent offline outbox queue, delta sync, and Supabase Realtime updates for all roles','Updated Staff & Roles management to use Supabase profiles and cleaned up legacy sync settings']});
+  UPC.unshift({v:'11.28.0',s:'Done',t:['Supabase authentication & role-based RLS','Offline outbox, delta sync & Realtime','Native Google Sign-In for Windows .exe & Android .apk']});
   BUGS.unshift({d:'2026-12-09 --:-- (UTC+6)',v:'11.27.4',w:'Codex',a:'Authenticated sync credentials were sent in GET query strings after POST failure, and Electron app/video protocol handlers trusted renderer-controlled paths',b:'Compatibility fallbacks embedded long-lived keys in URLs; app assets used a prefix check and local video streaming did not verify user selection',c:'Removed credential-bearing GET requests, retained POST-only fallbacks, enforce realpath path containment for app assets, and stream only persisted picker-approved video files/folders'});
   BUGS.unshift({d:'2026-12-09 --:-- (UTC+6)',v:'11.27.3',w:'Codex',a:'A save could be reported successful when localStorage failed and an IndexedDB write later failed; storage-size messaging also implied an unconfirmed write was durable',b:'The save path treated IndexedDB API support as proof of persistence and resolved put requests before the transaction completed',c:'Await the IndexedDB fallback transaction before acknowledging a save, show a persistent error if both stores fail, and resolve IndexedDB writes only after transaction completion'});
   BUGS.unshift({d:'2026-12-09 --:-- (UTC+6)',v:'11.27.3',w:'Codex',a:'Concurrent sync could restore a day as closed after an admin reopened it and could overwrite newer wallet corrections',b:'Day merges used closed-state OR logic, while wallet opening and manual balance merges preferred remote values without per-record revisions',c:'Stamp modified day rows, wallet opening rows and individual wallet balances with monotonic revisions; merge by revision with deterministic tie-breaking and retain a null close marker for reopen actions'});
@@ -10667,7 +10716,7 @@ if ('serviceWorker' in navigator) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.27.4"></script>
-<script src="sync.js?v=11.27.4"></script>
+<script src="diag.js?v=11.28.0"></script>
+<script src="sync.js?v=11.28.0"></script>
 </body>
 </html>

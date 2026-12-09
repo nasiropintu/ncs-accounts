@@ -139,6 +139,47 @@ var NcsSupaAuth = (function () {
     return completeAuthSession(data);
   }
 
+  function toBase64Url(bytes) {
+    var str = '';
+    for (var i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+    return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  async function createPkcePair() {
+    var rnd = new Uint8Array(32);
+    crypto.getRandomValues(rnd);
+    var codeVerifier = toBase64Url(rnd);
+    var digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codeVerifier));
+    var codeChallenge = toBase64Url(new Uint8Array(digest));
+    return { codeVerifier: codeVerifier, codeChallenge: codeChallenge };
+  }
+
+  function buildGoogleOAuthUrl(redirectTo, codeChallenge) {
+    var c = getConfig();
+    if (!isSupabaseEnabled()) throw new Error('Supabase auth is not enabled');
+    return c.url + '/auth/v1/authorize?provider=google'
+      + '&redirect_to=' + encodeURIComponent(redirectTo)
+      + '&code_challenge=' + encodeURIComponent(codeChallenge)
+      + '&code_challenge_method=S256';
+  }
+
+  async function exchangeCodeForSession(authCode, codeVerifier) {
+    var c = getConfig();
+    if (!isSupabaseEnabled()) throw new Error('Supabase auth is not enabled');
+    if (!authCode || !codeVerifier) throw new Error('Missing OAuth code or PKCE verifier');
+    var res = await fetch(c.url + '/auth/v1/token?grant_type=pkce', {
+      method: 'POST',
+      headers: {
+        apikey: c.anonKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ auth_code: authCode, code_verifier: codeVerifier })
+    });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.error_description || data.msg || 'Google OAuth exchange failed');
+    return completeAuthSession(data);
+  }
+
   async function signInWithGoogleIdToken(idToken, nonce) {
     var c = getConfig();
     if (!isSupabaseEnabled()) throw new Error('Supabase auth is not enabled');
@@ -258,6 +299,9 @@ var NcsSupaAuth = (function () {
     hasPermission: hasPermission,
     signInWithPassword: signInWithPassword,
     signInWithGoogleIdToken: signInWithGoogleIdToken,
+    createPkcePair: createPkcePair,
+    buildGoogleOAuthUrl: buildGoogleOAuthUrl,
+    exchangeCodeForSession: exchangeCodeForSession,
     refreshSession: refreshSession,
     signOut: signOut,
     listProfiles: listProfiles,

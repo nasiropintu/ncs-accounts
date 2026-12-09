@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, dialog, shell, protocol, net, session, ipcMain } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const fs = require('fs');
+const http = require('http');
 const os = require('os');
 const path = require('path');
 const { Readable } = require('stream');
@@ -330,6 +331,65 @@ app.whenReady().then(() => {
     } catch (e) {
       return { ok: false, material: 'none', supported: false };
     }
+  });
+
+  ipcMain.handle('ncs:google-oauth', async (_evt, opts) => {
+    const supaUrl = String((opts && opts.supaUrl) || '').replace(/\/+$/, '');
+    const codeChallenge = String((opts && opts.codeChallenge) || '');
+    if (!/^https:\/\//.test(supaUrl) || !codeChallenge) {
+      throw new Error('Invalid Supabase OAuth parameters');
+    }
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const server = http.createServer((req, res) => {
+        try {
+          const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+          if (reqUrl.pathname !== '/callback') {
+            res.writeHead(404);
+            res.end('Not found');
+            return;
+          }
+          const code = reqUrl.searchParams.get('code');
+          const err = reqUrl.searchParams.get('error_description') || reqUrl.searchParams.get('error');
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end('<!doctype html><html><body style="font-family:system-ui,sans-serif;text-align:center;padding:48px"><h2>' +
+            (err ? 'Sign-in failed' : 'Sign-in complete') +
+            '</h2><p>You can close this tab and return to NCS Accounts.</p><script>setTimeout(()=>window.close(),1200)</script></body></html>');
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            server.close();
+            if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.focus(); }
+            if (err) reject(new Error(err));
+            else if (code) resolve({ code });
+            else reject(new Error('No authorization code returned'));
+          }
+        } catch (e) {
+          res.writeHead(400);
+          res.end('Bad request');
+        }
+      });
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          try { server.close(); } catch (e) {}
+          reject(new Error('Google Sign-In timed out'));
+        }
+      }, 120000);
+      server.listen(0, '127.0.0.1', () => {
+        const addr = server.address();
+        const redirectTo = `http://127.0.0.1:${addr.port}/callback`;
+        const authUrl = `${supaUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}&code_challenge=${encodeURIComponent(codeChallenge)}&code_challenge_method=S256`;
+        shell.openExternal(authUrl).catch((e) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            try { server.close(); } catch (x) {}
+            reject(e);
+          }
+        });
+      });
+    });
   });
 
   buildMenu();

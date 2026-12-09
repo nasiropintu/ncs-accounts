@@ -33,6 +33,16 @@ patch(M,
   '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n' +
   '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />',
   'android.permission.CAMERA');
+patch(M,
+  '<category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>',
+  '<category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n' +
+  '            <intent-filter>\n' +
+  '                <action android:name="android.intent.action.VIEW" />\n' +
+  '                <category android:name="android.intent.category.DEFAULT" />\n' +
+  '                <category android:name="android.intent.category.BROWSABLE" />\n' +
+  '                <data android:scheme="com.ncs.accounts" android:host="auth" />\n' +
+  '            </intent-filter>',
+  'android:scheme="com.ncs.accounts"');
 
 const G = 'android/app/build.gradle';
 patch(G, "apply plugin: 'com.android.application'",

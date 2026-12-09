@@ -125,4 +125,42 @@ describe('NcsSupaAuth — Phase 1 config, identity & role permissions', () => {
     assert.equal(lastMethod, 'PATCH');
     assert.equal(updated.role, 'accountant');
   });
+
+  it('creates PKCE pair, builds Google OAuth URL, and exchanges code for session', async () => {
+    globalThis.NCS_CONFIG = {
+      AUTH_MODE: 'supabase',
+      SUPABASE_URL: 'https://abcdef123456.supabase.co',
+      SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.valid_placeholder_key'
+    };
+
+    const pkce = await NcsSupaAuth.createPkcePair();
+    assert.ok(pkce.codeVerifier && pkce.codeChallenge);
+    const url = NcsSupaAuth.buildGoogleOAuthUrl('http://127.0.0.1:4321/callback', pkce.codeChallenge);
+    assert.ok(url.includes('provider=google'));
+    assert.ok(url.includes('code_challenge_method=S256'));
+
+    globalThis.fetch = async (u) => {
+      if (String(u).includes('grant_type=pkce')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            access_token: 'pkce_tok',
+            refresh_token: 'pkce_ref',
+            expires_in: 3600,
+            user: { id: 'g-1', email: 'owner@gmail.com' }
+          })
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ([{ id: 'g-1', username: 'owner', email: 'owner@gmail.com', full_name: 'Owner', role: 'admin', active: true }])
+      };
+    };
+
+    const res = await NcsSupaAuth.exchangeCodeForSession('auth_code_1', pkce.codeVerifier);
+    assert.equal(res.profile.role, 'admin');
+    assert.equal(NcsSupaAuth.getCachedAuth().session.access_token, 'pkce_tok');
+  });
 });

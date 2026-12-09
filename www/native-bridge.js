@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var REPO = 'nasiropintu/ncs-accounts';
-  var NATIVE_VERSION = '11.27.4';
+  var NATIVE_VERSION = '11.28.0';
 
   var cap = window.Capacitor;
   var isAndroid = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -25,9 +25,66 @@
     }
   } catch (e) {}
 
-  if (!isAndroid) return; // Windows needs nothing else: Electron handles print, downloads and updates itself.
+  if (!isAndroid) {
+    window.NcsNativeAuth = {
+      signInWithGoogle: function (supaUrl, codeChallenge) {
+        if (!window.NCS_ELECTRON || typeof window.NCS_ELECTRON.googleOAuth !== 'function') {
+          return Promise.reject(new Error('Electron OAuth bridge unavailable'));
+        }
+        return window.NCS_ELECTRON.googleOAuth({ supaUrl: supaUrl, codeChallenge: codeChallenge });
+      }
+    };
+    return; // Windows needs nothing else: Electron handles print, downloads and updates itself.
+  }
 
   var P = cap.Plugins || {};
+
+  window.NcsNativeAuth = {
+    signInWithGoogle: function (supaUrl, codeChallenge) {
+      return new Promise(function (resolve, reject) {
+        if (!P.App || typeof P.App.addListener !== 'function') {
+          return reject(new Error('Capacitor App plugin unavailable'));
+        }
+        var settled = false;
+        var timer = null;
+        var handle = null;
+        function cleanup() {
+          if (timer) { clearTimeout(timer); timer = null; }
+          if (handle && typeof handle.remove === 'function') {
+            try { handle.remove(); } catch (e) {}
+          }
+        }
+        Promise.resolve(P.App.addListener('appUrlOpen', function (data) {
+          var urlStr = data && data.url ? String(data.url) : '';
+          if (urlStr.indexOf('com.ncs.accounts://auth/callback') !== 0) return;
+          if (settled) return;
+          settled = true;
+          cleanup();
+          try {
+            var u = new URL(urlStr);
+            var code = u.searchParams.get('code');
+            var err = u.searchParams.get('error_description') || u.searchParams.get('error');
+            if (err) reject(new Error(err));
+            else if (code) resolve({ code: code });
+            else reject(new Error('No authorization code returned'));
+          } catch (e) {
+            reject(e);
+          }
+        })).then(function (h) {
+          handle = h;
+          timer = setTimeout(function () {
+            if (!settled) { settled = true; cleanup(); reject(new Error('Google Sign-In timed out')); }
+          }, 120000);
+          var redirectTo = 'com.ncs.accounts://auth/callback';
+          var authUrl = String(supaUrl || '').replace(/\/+$/, '') +
+            '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirectTo) +
+            '&code_challenge=' + encodeURIComponent(codeChallenge) +
+            '&code_challenge_method=S256';
+          window.open(authUrl, '_system');
+        }).catch(reject);
+      });
+    }
+  };
 
   // ---- Tiny notice bar (own styles, does not touch the app's CSS) ----
   function notice(text, btnText, onBtn) {
