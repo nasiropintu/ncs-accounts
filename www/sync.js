@@ -557,7 +557,11 @@
           const originalSave = window.save;
           window.save = function() {
             const result = originalSave.apply(this, arguments);
-            schedulePush();
+            if (result && typeof result.then === 'function') {
+              result.then(function(ok) { if (ok !== false) schedulePush(); });
+            } else if (result !== false) {
+              schedulePush();
+            }
             return result;
           };
           window._syncWrapped = true;

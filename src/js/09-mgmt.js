@@ -189,12 +189,12 @@ function adjustSingleWallet(targetKey){
     +'<div class="f"><label>'+lb('Reason (required)','কারণ (আবশ্যক)')+'</label>'
     +'<input id="swa_r" maxlength="120" placeholder="'+lb('e.g. counted actual balance','যেমন: গণনা করে প্রকৃত ব্যালেন্স')+'" autocomplete="off"></div>'
     +'<button type="button" class="ghost" id="swa_zero" style="margin-top:4px;color:var(--neg);font-size:12px;height:28px">🔴 '+lb('Reset to zero','শূন্যে রিসেট করুন')+'</button>'
-    ,function(){
+    ,async function(){
       var r=$('swa_r').value.trim(),nv=+$('swa_v').value;
       if(!r||isNaN(nv)||nv<0){if(!r)$('swa_r').style.borderColor='var(--neg)';return false}
-      S.wManual[targetKey]=r2(nv);
+      var old=S.wManual[targetKey],oldU=S.wManualU&&S.wManualU[targetKey];S.wManual[targetKey]=r2(nv);
       lg('Wallet set (manual)',wN(targetKey)+' → '+tk(nv)+' · '+r);
-      save();
+      if(!await save()){S.wManual[targetKey]=old;if(oldU==null)delete S.wManualU[targetKey];else S.wManualU[targetKey]=oldU;primeMetaSigs();return false}
       renderWalletCards();
       if(CUR==='acc')render();
       ltoast(lb('Balance saved','ব্যালেন্স সংরক্ষিত')+': '+wN(targetKey)+' = '+tk(nv));
@@ -202,11 +202,12 @@ function adjustSingleWallet(targetKey){
   /* Reset to zero button */
   setTimeout(function(){
     var z=$('swa_zero');
-    if(z)z.onclick=function(){
+    if(z)z.onclick=async function(){
       if(!confirm(lb('Reset ','রিসেট করবেন? ')+wN(targetKey)+lb(' to zero?',' শূন্যে?')))return;
+      var old=S.wManual[targetKey],oldU=S.wManualU&&S.wManualU[targetKey];
       S.wManual[targetKey]=0;
       lg('Wallet reset to zero',wN(targetKey));
-      save();
+      if(!await save()){S.wManual[targetKey]=old;if(oldU==null)delete S.wManualU[targetKey];else S.wManualU[targetKey]=oldU;primeMetaSigs();return}
       renderWalletCards();
       if(CUR==='acc')render();
       ltoast(lb('Reset to zero','শূন্যে রিসেট')+': '+wN(targetKey));
@@ -279,17 +280,17 @@ function walletAdjust(){
   var h='<div class="mut" style="font-size:12.5px;margin-bottom:10px">'+lb('Set the actual balance for each wallet. These values are stored directly and displayed as-is.','প্রতিটি ওয়ালেটের প্রকৃত ব্যালেন্স সরাসরি এখানে লিখুন।')+'</div>'
     +'<div class="f"><label>'+lb('Reason (required)','কারণ (আবশ্যক)')+'</label><input id="wa_r" maxlength="120" autocomplete="off"></div>'
     +Object.keys(WLT).map(function(k){return'<div class="f"><label>'+esc(wN(k))+'</label><input class="wa-k" data-k="'+k+'" type="number" inputmode="decimal" min="0" step="any" value="'+wManBal(k)+'"></div>'}).join('');
-  ask(lb('Set all wallet balances','সব ওয়ালেট ব্যালেন্স নির্ধারণ'),h,function(){
+  ask(lb('Set all wallet balances','সব ওয়ালেট ব্যালেন্স নির্ধারণ'),h,async function(){
     var r=$('wa_r').value.trim();
     if(!r){$('wa_r').style.borderColor='var(--neg)';return false}
-    var changed=[];
+    var changed=[],oldManual=Object.assign({},S.wManual),oldManualU=Object.assign({},S.wManualU||{});
     document.querySelectorAll('.wa-k').forEach(function(i){
       var k=i.dataset.k,nv=r2(Math.max(0,+i.value||0));
       if(nv!==wManBal(k))changed.push(wN(k)+': '+tk(wManBal(k))+'→'+tk(nv));
       S.wManual[k]=nv;
     });
     lg('Wallet balances set (manual)',r+(changed.length?' · '+changed.join(', '):''));
-    save();
+    if(!await save()){S.wManual=oldManual;S.wManualU=oldManualU;primeMetaSigs();return false}
     renderWalletCards();
     if(CUR==='acc')render();
     ltoast(lb('All wallet balances saved','সব ওয়ালেট ব্যালেন্স সংরক্ষিত'));
@@ -301,7 +302,7 @@ async function askPinForWallet(d,r,vals){
     +'<div class="f"><label>Admin PIN</label><input id="wa_pin" type="password" inputmode="numeric" autocomplete="off"></div>'
     ,async function(){
       if(!(await ck(S.users.admin,$('wa_pin').value))){$('wa_pin').value='';$('wa_pin').placeholder=lb('Wrong PIN','ভুল পিন');return false}
-      doSaveWalletOpening(d,r,vals,U.name);
+      return await doSaveWalletOpening(d,r,vals,U.name);
     },lb('Confirm','নিশ্চিত'));
   $('wa_pin').focus();
 }
@@ -355,7 +356,8 @@ function isWalletCollision(eid){
   });
 }
 
-function doSaveWalletOpening(d,r,vals,pinBy){
+async function doSaveWalletOpening(d,r,vals,pinBy){
+  var oldDates=(S.walletDates||[]).slice(),oldPending=JSON.parse(JSON.stringify(S.pending||[])),oldLog=(S.log||[]).slice();
   /* Compute prev WITHOUT the anchor for this exact date so discrepancy
      reflects deviation from the pure transaction-based running balance,
      not from a previously-saved (now-being-replaced) anchor. */
@@ -371,7 +373,7 @@ function doSaveWalletOpening(d,r,vals,pinBy){
   var collisions=checkWalletCollisions();
   var anyDisc=Object.keys(disc).some(function(k){return Math.abs(disc[k])>0.5});
   lg('Wallet adjustment (prime)',d+' · '+r+(pinBy?' · PIN':'')+(collisions.length?' · '+collisions.length+' collision(s)':'')+(anyDisc?' · discrepancy':''));
-  save();
+  if(!await save()){S.walletDates=oldDates;S.pending=oldPending;S.log=oldLog;primeMetaSigs();return false}
   if(collisions.length){
     ltoast(lb('Adjustment applied (Prime). ','সমন্বয় কার্যকর হয়েছে (প্রাইম)। ')+collisions.length+lb(' collision(s) queued for review','টি লেনদেন রিভিউ কিউতে রাখা হয়েছে'));
   } else {
@@ -380,6 +382,7 @@ function doSaveWalletOpening(d,r,vals,pinBy){
   renderWalletCards();
   if(CUR==='acc')render();
   setTimeout(openWltSettings,50);
+  return true;
 }
 
 function getCardSettings(){
@@ -726,7 +729,7 @@ function changeAdminPin(){
       if(!(await ck(S.users.admin,cur))){$('pin0').value='';$('pin0').style.borderColor='var(--neg)';$('pin0').placeholder=lb('Wrong PIN','ভুল পিন');return false}
       var old=S.users.admin;S.users.admin=await mk(nu);
       lg('Admin PIN changed','');
-      if(!save()){S.users.admin=old;S.log.shift();ltoast(lb('Could not save.','সংরক্ষণ হয়নি'));return false}
+      if(!await save()){S.users.admin=old;S.log.shift();ltoast(lb('Could not save.','সংরক্ষণ হয়নি'));return false}
       ltoast(lb('Admin PIN changed','পরিবর্তন হয়েছে'));
     },lb('Save','সংরক্ষণ'));
   $('pin0').focus();

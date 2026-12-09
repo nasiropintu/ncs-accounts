@@ -19,10 +19,24 @@ if(!Array.isArray(S.counts))S.counts=[];
 const ENC=(window.NCS_CONFIG||{}).enc;
 if(!S.sync&&window.NCS_CONFIG&&/^https:\/\//.test(NCS_CONFIG.url||'')&&NCS_CONFIG.key)S.sync={url:NCS_CONFIG.url,key:NCS_CONFIG.key};
 const LH=new Map(),sig=x=>JSON.stringify(x,(k,v)=>k==='u'?undefined:v),COLS=['entries','products','bills','moves','cust','ltx','atts','tasks'];
+let META_SIGS={days:{},walletDates:{},wManual:{}};
 function ensureCols(){COLS.forEach(c=>{S[c]=S[c]||[]});S.days=S.days||{};S.log=S.log||[]}
-function primeLH(){LH.clear();COLS.forEach(c=>S[c].forEach(x=>LH.set(c+x.id,sig(x))));if(S.users)LH.set('users',sig(S.users))}
+function metaSig(x){return JSON.stringify(x,(k,v)=>k==='u'?undefined:v)}
+function primeMetaSigs(){
+  META_SIGS={days:{},walletDates:{},wManual:{}};
+  Object.keys(S.days||{}).forEach(k=>META_SIGS.days[k]=metaSig(S.days[k]));
+  (S.walletDates||[]).forEach(x=>{if(x&&x.d)META_SIGS.walletDates[x.d]=metaSig(x)});
+  Object.keys(S.wManual||{}).forEach(k=>META_SIGS.wManual[k]=metaSig(S.wManual[k]));
+}
+function primeLH(){LH.clear();COLS.forEach(c=>S[c].forEach(x=>LH.set(c+x.id,sig(x))));if(S.users)LH.set('users',sig(S.users));primeMetaSigs()}
 function stampChanged(){
-  const now = (window.NcsSync && typeof window.NcsSync.nextU === 'function') ? window.NcsSync.nextU() : Math.max(Date.now(), (S._lastU||0)+1);
+  let maxU=Number(S._lastU)||0;
+  COLS.forEach(c=>S[c].forEach(x=>{maxU=Math.max(maxU,Number(x.u)||0)}));
+  if(S.users)maxU=Math.max(maxU,Number(S.users.u)||0);
+  Object.keys(S.days||{}).forEach(k=>{maxU=Math.max(maxU,Number(S.days[k]&&S.days[k].u)||0)});
+  (S.walletDates||[]).forEach(x=>{maxU=Math.max(maxU,Number(x&&x.u)||0)});
+  Object.keys(S.wManualU||{}).forEach(k=>{maxU=Math.max(maxU,Number(S.wManualU[k])||0)});
+  const now=Math.max(Date.now(),maxU+1,(window.NcsSync&&typeof window.NcsSync.nextU==='function')?window.NcsSync.nextU():0);
   if (S._lastU === undefined || S._lastU < now) S._lastU = now;
   COLS.forEach(c=>S[c].forEach(x=>{
     const k=c+x.id,j=sig(x);
@@ -38,6 +52,20 @@ function stampChanged(){
       LH.set('users',j);
     }
   }
+  Object.keys(S.days||{}).forEach(k=>{
+    const j=metaSig(S.days[k]);
+    if(META_SIGS.days[k]!==j)S.days[k].u=now;
+  });
+  (S.walletDates||[]).forEach(x=>{
+    if(!x||!x.d)return;
+    const j=metaSig(x);
+    if(META_SIGS.walletDates[x.d]!==j)x.u=now;
+  });
+  S.wManualU=S.wManualU||{};
+  Object.keys(S.wManual||{}).forEach(k=>{
+    if(META_SIGS.wManual[k]!==metaSig(S.wManual[k]))S.wManualU[k]=now;
+  });
+  primeMetaSigs();
 }
 ensureCols();primeLH();
 
@@ -45,6 +73,7 @@ const NcsDB = (function() {
   const DB_NAME = 'ncs_idb_v1';
   const STORE_NAME = 'state';
   let dbPromise = null;
+  let writeQueue=Promise.resolve();
 
   function isSupported() {
     try {
@@ -95,20 +124,25 @@ const NcsDB = (function() {
       });
     },
     set: function(key, val) {
-      return getDB().then(function(db) {
+      const write=writeQueue.then(function(){return getDB()}).then(function(db) {
         if (!db) return false;
         return new Promise(function(resolve) {
+          let settled=false;
+          const finish=function(ok){if(settled)return;settled=true;resolve(ok)};
           try {
             const tx = db.transaction(STORE_NAME, 'readwrite');
             const store = tx.objectStore(STORE_NAME);
-            const req = store.put(val, key);
-            req.onsuccess = function() { resolve(true); };
-            req.onerror = function() { resolve(false); };
+            store.put(val, key);
+            tx.oncomplete = function() { finish(true); };
+            tx.onerror = function() { finish(false); };
+            tx.onabort = function() { finish(false); };
           } catch (e) {
-            resolve(false);
+            finish(false);
           }
         });
       });
+      writeQueue=write.then(function(){},function(){});
+      return write;
     }
   };
 })();
@@ -131,6 +165,7 @@ if (typeof window !== 'undefined' && NcsDB.isSupported()) {
   });
 }
 
+let storageFailureActive=false;
 function storageNotice(message){
   let box=document.getElementById('ncsStorageNotice');
   if(!message){if(box)box.style.display='none';return}
@@ -148,7 +183,8 @@ function storageNotice(message){
   box.style.display='flex';
 }
 
-const persist=()=>{
+const persist=async()=>{
+  let sStr='';
   try{
     if(storageLoadError){
       if(rawStorageAtLoad===null)throw new Error('Could not preserve the unreadable saved data');
@@ -157,37 +193,44 @@ const persist=()=>{
       recoveryRaw=rawStorageAtLoad;
       storageLoadError=null;
     }
-    const sStr=JSON.stringify(S);
+    sStr=JSON.stringify(S);
     if(sStr.length>4000000&&!window._storageWarnDismissed){
-      storageNotice(lb('Storage advisory: Data size is high ('+Math.round(sStr.length/1024)+' KB). Saved securely in browser IndexedDB. Consider exporting a backup JSON soon.','স্টোরেজ নোটিশ: ডেটার আকার ('+Math.round(sStr.length/1024)+' KB)। ব্রাউজারের IndexedDB ডেটাবেসে নিরাপদে জমা হচ্ছে।'));
+      storageNotice(lb('Storage advisory: Data size is high ('+Math.round(sStr.length/1024)+' KB). Consider exporting a backup JSON soon.','স্টোরেজ নোটিশ: ডেটার আকার ('+Math.round(sStr.length/1024)+' KB)। শিগগিরই একটি ব্যাকআপ JSON ডাউনলোড করুন.'));
     }
     let lsOk=true;
     try {
       localStorage.setItem(KEY,sStr);
     } catch(lsErr) {
       lsOk=false;
-      console.warn('localStorage.setItem quota reached, persisting to IndexedDB...', lsErr);
+      console.warn('localStorage.setItem failed; the synchronous save could not confirm persistence', lsErr);
     }
-    if (NcsDB.isSupported()) {
-      NcsDB.set(KEY, S);
-    }
-    return lsOk || NcsDB.isSupported();
-  }catch(e){
-    console.error('Local save failed',e);
-    if (NcsDB.isSupported()) {
-      NcsDB.set(KEY, S);
+    if(lsOk){
+      if(NcsDB.isSupported())NcsDB.set(KEY,JSON.parse(sStr)).then(function(ok){if(!ok)console.warn('IndexedDB mirror write failed; localStorage copy is intact')}).catch(function(err){console.warn('IndexedDB mirror write failed; localStorage copy is intact',err)});
+      if(storageFailureActive){storageNotice('');storageFailureActive=false}
       return true;
     }
-    storageNotice('Could not save to this device. Free browser storage and try again.');
+    if(NcsDB.isSupported()){
+      storageFailureActive=true;
+      storageNotice('Browser storage is full. Saving to IndexedDB…');
+      const idbOk=await NcsDB.set(KEY,JSON.parse(sStr));
+      if(idbOk){storageNotice('Saved to IndexedDB. Browser storage is full; download a backup and free space.');return true}
+    }
+    storageFailureActive=true;
+    storageNotice('Save failed: browser storage is full or unavailable. Changes are only in memory. Download a backup, free space, and try again.');
+    return false;
+  }catch(e){
+    console.error('Local save failed',e);
+    storageFailureActive=true;
+    storageNotice('Save failed: browser storage is full or unavailable. Download a backup and free space.');
     return false;
   }
 };
  
-const save=()=>{
+const save=async()=>{
     S.rev=(S.rev||0)+1;
     try{ledReconcile()}catch(e){console.error('Ledger link failed',e)}
     stampChanged();
-    const ok=persist();
+    const ok=await persist();
     if(ok)schedule();
     return ok;
 };

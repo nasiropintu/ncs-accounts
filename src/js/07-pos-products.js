@@ -104,20 +104,21 @@ function checkout(){const T=total();if(!C.lines.length)return;
     (cash?`<label>${pm?'Notes and coins paid out':'Notes and coins received'} <button class="ghost pbtn" data-exact="1">Exact</button></label>`+DEN.map(d=>`<div class="dn"><span>${d}</span><button data-m="${d}">−</button><b>${ck.rec[d]||0}</b><button data-pl="${d}">+</button></div>`).join('')+
       `<div class="prow"><span>${pm?'Paid':'Received'}</span><b>${tk(rec)}</b></div>`+(ch>=0?`<div class="prow"><span>${pm?'Change from supplier':'Change to give'}</span><b class="ok">${tk(ch)}</b></div>${ch?`<div class="mut">${txtD(split(ch))}</div>`:''}`:`<div class="prow bad"><span>Short by</span><b>${tk(-ch)}</b></div>`):'');
     ck.ok=cash?rec>=T:true};
-  dlg(pm?'Pay supplier':'Charge',' ',async()=>{if(ck.pay==='Due'&&!pm){if(posCust(ck)===false)return false}else if(ck.pay==='Due'&&!ck.party.trim())return false;if(ck.pay==='Cash'&&!ck.ok)return false;finishBill(ck);toast('Saved')},pm?'Confirm payment':'Confirm sale');
+  dlg(pm?'Pay supplier':'Charge',' ',async()=>{if(ck.pay==='Due'&&!pm){if(posCust(ck)===false)return false}else if(ck.pay==='Due'&&!ck.party.trim())return false;if(ck.pay==='Cash'&&!ck.ok)return false;if(!await finishBill(ck))return false;toast('Saved')},pm?'Confirm payment':'Confirm sale');
   draw();
   $('ob').onchange=e=>{if(e.target.id==='cpc'){ck.cu=e.target.value;draw()}};
   $('ob').oninput=e=>{if(e.target.id==='cpn')ck.party=e.target.value;if(e.target.id==='cph')ck.phone=e.target.value};
   $('ob').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.pay){ck.pay=d.pay;if(d.pay==='Mobile Banking'&&!ck.w)ck.w='bk'}if(d.w)ck.w=d.w;if(d.pl)ck.rec[d.pl]=(ck.rec[d.pl]||0)+1;if(d.m)ck.rec[d.m]=Math.max(0,(ck.rec[d.m]||0)-1);if(d.exact)ck.rec=split(T);draw()}}
-function finishBill(ck){const pm=C.mode==='purchase',T=total(),rec=ck.pay==='Cash'?ck.rec:{},chg=ck.pay==='Cash'?split(sumD(ck.rec)-T):{};
+async function finishBill(ck){const pm=C.mode==='purchase',T=total(),rec=ck.pay==='Cash'?ck.rec:{},chg=ck.pay==='Cash'?split(sumD(ck.rec)-T):{};
+  const old={seq:D.seq,rev:S.rev,bills:JSON.parse(JSON.stringify(S.bills)),entries:JSON.parse(JSON.stringify(S.entries)),moves:JSON.parse(JSON.stringify(S.moves)),parties:JSON.parse(JSON.stringify(S.parties||{})),log:JSON.parse(JSON.stringify(S.log||[]))};
   D.seq++;dsave();const no=D.dev+D.seq,items=C.lines.map(l=>l.qty+'× '+l.name).join(', '),id=uid();
   const party=(ck.party||'').trim(),phone=(ck.phone||'').trim(),addr=(ck.addr||'').trim(),ty=pm?'Purchase':'Sale',gross=sub(),disc=+C.disc||0,discPct=gross?disc/gross*100:0;
   const b={id,no,d:bizDate(),t:nowT(),ts:Date.now(),user:U.name,mode:C.mode,desc:'POS #'+no+': '+items,lines:C.lines,subtotal:gross,disc:disc,discPct:discPct,...(discPct>5?{discountReview:{state:'pending',pct:discPct,by:U.name,at:Date.now(),note:'Discount exceeds 5% of bill subtotal'}}:{}),total:T,pay:ck.pay,party,phone,addr,rec,chg,...(ck.pay==='Mobile Banking'&&!pm?{w:ck.w||'bk'}:{}),...(ck.cuId&&!pm?{cu:ck.cuId}:{})};
   S.bills.unshift(b);S.entries.push({id,d:b.d,t:b.t,type:ty,desc:b.desc.slice(0,200),cat:'POS',pay:ck.pay,amt:T,by:U.name,party,phone,pos:1,act:null,...(b.w?{w:b.w}:{}),...(b.cu?{cu:b.cu}:{})});
   C.lines.forEach((l,i)=>{if(l.pid)S.moves.push({id:id+'-'+i,pid:l.pid,q:(pm?1:-1)*l.qty,ref:id,t:pm?'in':'sale',d:b.d})});
   if(party)(S.parties[ty]=S.parties[ty]||{})[party]=phone;
-  lg('POS bill','#'+no+' '+tk(T)+' '+ck.pay);save();Sound.chaChing();saveCheck();C.lines=[];C.disc=0;C.dpct=0;C.dm='a';renderGrid();renderCart()}
+  lg('POS bill','#'+no+' '+tk(T)+' '+ck.pay);if(!await save()){D.seq=old.seq;dsave();S.rev=old.rev;S.bills=old.bills;S.entries=old.entries;S.moves=old.moves;S.parties=old.parties;S.log=old.log;primeLH();return false}Sound.chaChing();saveCheck();C.lines=[];C.disc=0;C.dpct=0;C.dm='a';renderGrid();renderCart();return true}
 $('bPay').onclick=checkout;$('fab').onclick=checkout;
 
 // --- Bengali Amount in Words ---

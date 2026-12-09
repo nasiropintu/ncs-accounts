@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.21.0 | ncs-v89 | 20:55 UTC+6
+# NCS Accounts — Handover | v11.27.3 | ncs-v92 | 2026-12-09
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.21.0** (`versionCode 112100`) |
-| **Service worker cache** | `ncs-v89` |
-| **Last entry** | 2026-11-20 20:55 (UTC+6)
+| **Current version** | **v11.27.3** (`versionCode 112703`) |
+| **Service worker cache** | `ncs-v92` |
+| **Last entry** | 2026-12-09 (UTC+6)
 | **Contributors** | Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -364,6 +364,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
 
+### v11.27.3 · 2026-12-09 · Codex
+**Fail-closed local save acknowledgement and conflict-safe day/wallet merges.**
+- Save acknowledgement now depends on either a successful localStorage write or a completed IndexedDB fallback transaction. If neither store confirms the write, the app shows a persistent warning that changes are only in memory.
+- Modified day rows, dated wallet openings, and individual manual wallet balances receive monotonic revisions. Equal-epoch sync chooses the latest revision and uses a stable tie-break for equal revisions.
+- Reopening a day stores `closed: null`, so a stale closed marker cannot override the versioned reopen on another device.
+- Bumped app/package version to 11.27.3 and service-worker cache to ncs-v92. Build output was regenerated; tests were not run.
+
 ### v11.21.0 · 2026-11-20 20:55 · Antigravity
 **Unified Vector Header App Icon Across All Platforms & Green Removal.**
 - **Vector Header Monitor Icon:** Generated high-resolution icons using the exact vector geometry of the header monitor logo (`top-brand-svg`), featuring the crisp dark slate monitor outline (`#0F172A`), soft mint interior (`#EEF8F5`), white ID card (`#FFFFFF`), avatar silhouette, and dual analytics bars (`#0F766E` and `#10B981`).
@@ -641,6 +648,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+
+### v11.27.3 · 2026-12-09 · Codex
+- **Symptom:** a storage failure could be reported as a successful save even though the IndexedDB fallback had not committed.
+- **Cause:** IndexedDB availability was treated as proof of a durable write, and the put request resolved before transaction completion.
+- **Fix:** use the localStorage success or the completed IndexedDB fallback transaction as the save acknowledgement, show a persistent warning if both fail, and wait for transaction completion for IndexedDB writes.
+- **Symptom:** sync could re-close a reopened day or overwrite a newer wallet correction.
+- **Cause:** day merge used closed-state OR logic; dated openings and manual wallet balances had no per-record conflict revisions.
+- **Fix:** version day rows, wallet opening rows, and per-wallet manual values; merge by revision with a deterministic tie-break and retain an explicit null close marker for reopen actions.
 
 ### v11.15.0 · 2026-11-05 16:35 · Codex
 - **Symptom:** weekday and weather controls appeared as pills, date formats were abbreviated and labeled, the clock sat too close to its dates, Bismillah and greeting touched, prayer status was heavy, and the theme icon changed to a layered mark.
