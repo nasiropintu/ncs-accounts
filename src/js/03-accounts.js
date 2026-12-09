@@ -440,7 +440,7 @@ function applyTheme(){
   document.addEventListener('click',function(e){if(wrap&&!wrap.contains(e.target)&&!panel.contains(e.target))close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();
- $('set').onclick=()=>ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div><div class="f"><label>${lb('Google Sheet sync URL (Web App)','গুগল শিট সিঙ্ক URL (ওয়েব অ্যাপ)')}</label><input id="s4" value="${esc(syncUrl())}"></div><div class="f"><label>${lb('Sync API Key / Token','সিঙ্ক এপিআই কী / টোকেন')}</label><input id="s5" type="password" value="${esc(syncKey())}"></div><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="testSyncConn" style="height:32px;font-size:12.5px">⚡ ${lb('Test Connection','সংযোগ পরীক্ষা')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Clear Credentials','ক্রেডেনশিয়াল মুছুন')}</button><div id="testSyncStatus" style="font-size:12.5px"></div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> <button type="button" class="ghost" id="ssu">${lb('Secure sync setup','সিকিউর সিঙ্ক সেটআপ')}</button> <button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।')} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}const u4=$('s4').value.trim(),k5=$('s5').value.trim();if(u4&&k5){S.sync={url:u4,key:k5};try{localStorage.setItem('ncs_sync_url',u4);localStorage.setItem('ncs_sync_key',k5)}catch(e){}}else{S.sync=null;try{localStorage.removeItem('ncs_sync_url');localStorage.removeItem('ncs_sync_key')}catch(e){}}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'));
+ $('set').onclick=()=>{const supaMode=typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled();const legacySyncHtml=supaMode?'':`<div class="f"><label>${lb('Google Sheet sync URL (Web App)','গুগল শিট সিঙ্ক URL (ওয়েব অ্যাপ)')}</label><input id="s4" value="${esc(syncUrl())}"></div><div class="f"><label>${lb('Sync API Key / Token','সিঙ্ক এপিআই কী / টোকেন')}</label><input id="s5" type="password" value="${esc(syncKey())}"></div><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="testSyncConn" style="height:32px;font-size:12.5px">⚡ ${lb('Test Connection','সংযোগ পরীক্ষা')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Clear Credentials','ক্রেডেনশিয়াল মুছুন')}</button><div id="testSyncStatus" style="font-size:12.5px"></div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> <button type="button" class="ghost" id="ssu">${lb('Secure sync setup','সিকিউর সিঙ্ক সেটআপ')}</button> `;const backupHint=supaMode?lb('Backups are JSON files you download to keep an offline copy. Data is stored locally and synced with Supabase cloud.','ব্যাকআপ হলো অফলাইন কপির জন্য ডাউনলোড করা JSON ফাইল। তথ্য লোকালে সংরক্ষিত থাকে এবং সুপাবেস ক্লাউডে সিঙ্ক হয়।'):lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}if(!supaMode&&$('s4')&&$('s5')){const u4=$('s4').value.trim(),k5=$('s5').value.trim();if(u4&&k5){S.sync={url:u4,key:k5};try{localStorage.setItem('ncs_sync_url',u4);localStorage.setItem('ncs_sync_key',k5)}catch(e){}}else{S.sync=null;try{localStorage.removeItem('ncs_sync_url');localStorage.removeItem('ncs_sync_key')}catch(e){}}}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
  $('ob').addEventListener('click', async e => {
     if (e.target.id === 'testSyncConn') {
       const u = $('s4') ? $('s4').value.trim() : syncUrl();
@@ -589,21 +589,61 @@ async function legacyH(p,salt,forceFallback=false){const b=new TextEncoder().enc
 const mk=async p=>{const s=rnd(16);return{s,h:await H(p,s),alg:'pbkdf2-sha256',i:PIN_ITER}};
 const ck=async(o,p)=>o&&o.alg==='pbkdf2-sha256'&&Number.isInteger(o.i)&&o.i>=100000&&o.i<=1000000?o.h===await H(p,o.s,o.i):!!o&&o.alg!=='pbkdf2-sha256'&&o.h===await legacyH(p,o.s,String(o.h).startsWith('x'));
 
+function setSupaUser(authRes){
+  const p=authRes.profile,s=authRes.session;
+  U={id:p.id,name:p.full_name||p.username,username:p.username,role:p.role||'cashier',email:p.email||s.email||'',supa:true};
+  exp=s.expires_at||(Date.now()+864e5);
+}
 function lockUI(mode,msg){
   var _rd=$('roleDropdown');if(_rd)_rd.setAttribute('hidden','');
   const lk=$('lk');lk.hidden=false;
   const F=(id,l,t)=>`<div class="f"><label>${l}</label><input id="${id}" type="${t||'password'}" ${t?'':'inputmode="numeric" '}autocomplete="off"></div>`;
   let h,btn='Unlock',title='Sign in';
-  if(mode==='connect'){title='Connect to shop';btn='Connect';h='<p>Enter the shop passphrase to connect this device. You only need to do this once.</p>'+F('pw','Shop passphrase','password')}
+  if(mode==='supabase'){
+    title='Sign in to NCS';btn='Sign in';
+    h=`<div class="f"><label>Staff ID or Email</label><input id="sid" type="text" placeholder="admin or name@gmail.com" autocomplete="username"></div>`
+      +`<div class="f"><label>Password</label><input id="spw" type="password" autocomplete="current-password"></div>`;
+  }
+  else if(mode==='connect'){title='Connect to shop';btn='Connect';h='<p>Enter the shop passphrase to connect this device. You only need to do this once.</p>'+F('pw','Shop passphrase','password')}
   else if(mode==='first'){title='Create admin PIN';btn='Create';h=F('p1','Admin PIN (6+ digits)')+F('p2','Confirm PIN')}
   else if(mode==='recover'){title='Reset admin PIN';btn='Reset';h=F('rc','Recovery code','text')+F('p1','New PIN (6+ digits)')+F('p2','Confirm PIN')}
   else if(mode==='code'){title='Recovery code';btn='Continue';h=`<p>Write this code down. It is the only way to reset the admin PIN.</p><h2 style="letter-spacing:.15em;text-align:center">${msg}</h2>`}
   else h=`<div class="f"><label>User</label><select id="lu"><option value="admin">Admin</option>${S.users.staff.filter(x=>x.on).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>`+F('p1','PIN');
-  lk.innerHTML=`<div class="dlg"><div style="text-align:center;margin-bottom:8px"><img class="lg-b" src="logo-full-black.png" style="height:96px" alt=""><img class="lg-w" src="logo-full-white.png" style="height:96px" alt=""></div><h3>${title}</h3>${h}<div id="le" class="neg"></div><div class="oa">${mode==='login'?'<button class="ghost" id="fg">Forgot admin PIN</button>':''}<button class="go" id="lgo">${btn}</button></div></div>`;
+  const actions=mode==='supabase'
+    ?'<button class="ghost" id="sgg" type="button">Continue with Google</button><button class="go" id="lgo" type="button">Sign in</button>'
+    :(mode==='login'?'<button class="ghost" id="fg">Forgot admin PIN</button>':'')+'<button class="go" id="lgo">'+btn+'</button>';
+  lk.innerHTML=`<div class="dlg"><div style="text-align:center;margin-bottom:8px"><img class="lg-b" src="logo-full-black.png" style="height:96px" alt=""><img class="lg-w" src="logo-full-white.png" style="height:96px" alt=""></div><h3>${title}</h3>${h}<div id="le" class="neg"></div><div class="oa">${actions}</div></div>`;
   const err=t=>{try{Sound.buzz()}catch(e){}$('le').textContent=t},v=id=>$(id)?$(id).value:'';
-  if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();
+  if($('sid'))$('sid').focus();else if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();
   if($('fg'))$('fg').onclick=()=>lockUI('recover');
+  if($('sgg'))$('sgg').onclick=async()=>{
+    err('');
+    const nativeAuth=window.NcsNativeAuth;
+    if(!nativeAuth||typeof nativeAuth.signInWithGoogle!=='function'){
+      return err('Google Sign-In requires the native Android/Electron OAuth bridge. Use Staff ID & Password for now.');
+    }
+    $('sgg').disabled=true;
+    try{
+      const g=await nativeAuth.signInWithGoogle();
+      if(!g||!g.idToken)throw new Error('Google Sign-In cancelled');
+      const res=await NcsSupaAuth.signInWithGoogleIdToken(g.idToken,g.nonce);
+      setSupaUser(res);lg('Login (Google)',U.username);enter();
+    }catch(ex){err(ex&&ex.message?ex.message:'Google Sign-In failed')}
+    finally{if($('sgg'))$('sgg').disabled=false}
+  };
   const go=async()=>{
+    if(mode==='supabase'){
+      err('');
+      const id=v('sid').trim(),pw=v('spw');
+      if(!id||!pw)return err('Enter your Staff ID / email and password');
+      $('lgo').disabled=true;
+      try{
+        const res=await NcsSupaAuth.signInWithPassword(id,pw);
+        setSupaUser(res);lg('Login',U.username+' ('+U.role+')');enter();
+      }catch(ex){err(ex&&ex.message?ex.message:'Sign in failed')}
+      finally{if($('lgo'))$('lgo').disabled=false}
+      return;
+    }
     if(mode==='connect'){try{const c=await decCfg(ENC,v('pw'));S.sync={url:c.url,key:c.key};persist();return start()}catch(e){return err('Wrong passphrase')}}
     if(mode==='code'){startSess();return enter()}
     if(mode==='first'||mode==='recover'){const a=v('p1');if(!/^\d{6,}$/.test(a)||a!==v('p2'))return err('PINs must match and be 6+ digits');
@@ -617,8 +657,8 @@ function lockUI(mode,msg){
   };
   $('lgo').onclick=go;lk.onkeydown=e=>{if(e.key==='Enter')go()}
 }
-function enter(){LRN=S.rebootN||0;$('lk').hidden=true;$('lk').innerHTML='';$('set').hidden=$('und').hidden=!isA();$('rpb').hidden=!(isA()||role()==='accountant');if($('stf'))$('stf').hidden=!isA();if($('logb'))$('logb').hidden=!(isA()||role()==='accountant');$('who').textContent=isA()?'Admin':U.name+' · '+role();if($('tppVidSec'))$('tppVidSec').hidden=!(_isElectron&&isA());reset();render();bump();pull();buildTabs();updateSndBtn()}
-function lock(){try{localStorage.removeItem(SESS)}catch(e){}U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;if(S.users)lockUI('login')}
+function enter(){LRN=S.rebootN||0;$('lk').hidden=true;$('lk').innerHTML='';$('set').hidden=$('und').hidden=!isA();$('rpb').hidden=!(isA()||role()==='accountant');if($('stf'))$('stf').hidden=!isA();if($('logb'))$('logb').hidden=!(isA()||role()==='accountant');$('who').textContent=isA()?'Admin':U.name+' · '+role();if($('tppVidSec'))$('tppVidSec').hidden=!(_isElectron&&isA());reset();render();bump();pull();if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()&&typeof NcsSupaSync!=='undefined'){NcsSupaSync.startRealtime(()=>pull())}buildTabs();updateSndBtn()}
+function lock(){if(typeof NcsSupaSync!=='undefined')NcsSupaSync.stopRealtime();if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()){NcsSupaAuth.signOut();U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;lockUI('supabase');return}try{localStorage.removeItem(SESS)}catch(e){}U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;if(S.users)lockUI('login')}
 const bump=()=>{};setInterval(()=>{if(U&&Date.now()>exp)lock()},60000);
 ['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,bump));
 $('lockb').onclick=lock;
@@ -631,14 +671,58 @@ $('daybar').addEventListener('change',async e=>{var before=S.days[cur]?JSON.pars
 $('daybar').addEventListener('click',e=>{const b=e.target.id;
   if(b==='cls'){if(!(S.days[cur]&&S.days[cur].prep))return ask('Close Day','<p>Tick "Prepared" before closing the day.</p>',()=>{},'OK');
     ask('Close Day',`<p>Lock ${label(cur)}? Entries cannot be changed until an admin reopens it.</p>`,async()=>{var before=JSON.parse(JSON.stringify(S.days[cur]||{}));S.days[cur].closed={by:U.name,ts:stamp()};lg('Close day',label(cur));if(!await save()){S.days[cur]=before;primeMetaSigs();return false}{const x=new Date(cur+'T00:00:00');x.setDate(x.getDate()+1);cur=iso(x)}reset();render()},'Close Day')}
-  if(b==='reo')ask('Reopen day','<div class="f"><label>Reason (required)</label><input id="rr" maxlength="100"></div><div class="f"><label>Admin PIN</label><input id="rp" type="password" inputmode="numeric" autocomplete="off"></div>',async()=>{
-    const r=$('rr').value.trim();if(!r||!(await ck(S.users.admin,$('rp').value))){$('rp').value='';$('rp').placeholder='Reason or PIN is wrong';return false}
+  if(b==='reo')ask('Reopen day',`<div class="f"><label>Reason (required)</label><input id="rr" maxlength="100"></div><div class="f"><label>${U&&U.supa?'Admin password':'Admin PIN'}</label><input id="rp" type="password" ${U&&U.supa?'':'inputmode="numeric" '}autocomplete="off"></div>`,async()=>{
+    const r=$('rr').value.trim(),pw=$('rp').value;
+    let ok=false;
+    if(r){
+      if(U&&U.supa&&typeof NcsSupaAuth!=='undefined'){try{await NcsSupaAuth.signInWithPassword(U.email||U.username,pw);ok=true}catch(ex){ok=false}}
+      else if(S.users&&S.users.admin){ok=await ck(S.users.admin,pw)}
+    }
+    if(!ok){$('rp').value='';$('rp').placeholder='Reason or credentials wrong';return false}
     var before=JSON.parse(JSON.stringify(S.days[cur]));S.days[cur].closed=null;lg('Reopen day',label(cur)+' — '+r);if(!await save()){S.days[cur]=before;primeMetaSigs();return false}render()},'Reopen')});
 
-function staffUI(){ask('Staff',S.users.staff.map(x=>`<div class="sr"><span>${esc(x.name)} <small class="mut">· ${x.role||'cashier'}</small>${x.on?'':' <span class="b v">Off</span>'}</span><span><button class="lnk" data-s="o" data-i="${x.id}">Role</button><button class="lnk" data-s="t" data-i="${x.id}">${x.on?'Deactivate':'Activate'}</button><button class="lnk" data-s="r" data-i="${x.id}">Reset PIN</button></span></div>`).join('')+'<div class="f" style="margin-top:12px"><label>New staff name</label><input id="sn" maxlength="40"></div><div class="f"><label>Role</label><select id="sr"><option value="cashier">Cashier (POS and ledger entry)</option><option value="keeper">Stock manager (Products and More only)</option><option value="accountant">Accountant (accounts, ledger, stock and cash; read-only)</option></select></div><div class="f"><label>PIN (6+ digits)</label><input id="sp" type="password" inputmode="numeric" autocomplete="off"></div>',async()=>{
+let _supaProfiles=[];
+async function staffUI(){
+  if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()){
+    ask(lb('Staff & Roles','কর্মী ও ভূমিকা'),'<p class="mut">'+lb('Loading staff profiles…','কর্মী তালিকা লোড হচ্ছে…')+'</p>',()=>{},lb('Close','বন্ধ'),1);
+    try{
+      _supaProfiles=await NcsSupaAuth.listProfiles();
+      const rows=_supaProfiles.map(p=>{
+        const labelName=esc(p.full_name||p.username||p.email);
+        const sub=esc(p.email||p.username||'');
+        const self=U&&U.id===p.id;
+        return `<div class="sr"><span>${labelName} <small class="mut">· ${esc(p.role)} · ${sub}</small>${p.active?'':' <span class="b v">Off</span>'}</span><span><button class="lnk" data-sp="role" data-i="${esc(p.id)}">${lb('Role','ভূমিকা')}</button>${self?'':`<button class="lnk" data-sp="act" data-i="${esc(p.id)}">${p.active?lb('Deactivate','নিষ্ক্রিয়'):lb('Activate','সক্রিয়')}</button>`}</span></div>`;
+      }).join('');
+      const hint='<p class="mut" style="font-size:12px;margin-top:12px">'+lb('To add a new login, create the user in Supabase Authentication → Users and insert their UID into public.profiles.','নতুন স্টাফ যোগ করতে Supabase Authentication → Users থেকে ইউজার তৈরি করে public.profiles টেবিলে যুক্ত করুন।')+'</p>';
+      ask(lb('Staff & Roles','কর্মী ও ভূমিকা'),(rows||'<p class="mut">No profiles found.</p>')+hint,()=>{},lb('Close','বন্ধ'),1);
+    }catch(ex){
+      ask(lb('Staff & Roles','কর্মী ও ভূমিকা'),'<p class="neg">'+esc(ex&&ex.message?ex.message:'Failed to load profiles (check internet connection)')+'</p>',()=>{},lb('Close','বন্ধ'),1);
+    }
+    return;
+  }
+  ask('Staff',S.users.staff.map(x=>`<div class="sr"><span>${esc(x.name)} <small class="mut">· ${x.role||'cashier'}</small>${x.on?'':' <span class="b v">Off</span>'}</span><span><button class="lnk" data-s="o" data-i="${x.id}">Role</button><button class="lnk" data-s="t" data-i="${x.id}">${x.on?'Deactivate':'Activate'}</button><button class="lnk" data-s="r" data-i="${x.id}">Reset PIN</button></span></div>`).join('')+'<div class="f" style="margin-top:12px"><label>New staff name</label><input id="sn" maxlength="40"></div><div class="f"><label>Role</label><select id="sr"><option value="cashier">Cashier (POS and ledger entry)</option><option value="keeper">Stock manager (Products and More only)</option><option value="accountant">Accountant (accounts, ledger, stock and cash; read-only)</option></select></div><div class="f"><label>PIN (6+ digits)</label><input id="sp" type="password" inputmode="numeric" autocomplete="off"></div>',async()=>{
   const nm=$('sn').value.trim(),p=$('sp').value;if(!nm&&!p)return;if(!nm||!/^\d{6,}$/.test(p))return false;
-  S.users.staff.push({id:Date.now(),name:nm,on:1,role:$('sr').value,...await mk(p)});lg('Add staff',nm);save()},'Add staff')}
- $('ob').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const x=S.users.staff.find(y=>y.id==b.dataset.i);
+  S.users.staff.push({id:Date.now(),name:nm,on:1,role:$('sr').value,...await mk(p)});lg('Add staff',nm);save()},'Add staff')
+}
+ $('ob').addEventListener('click',async e=>{
+  const sb=e.target.closest('[data-sp]');
+  if(sb&&typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()){
+    const prof=_supaProfiles.find(y=>y.id===sb.dataset.i);if(!prof)return;
+    sb.disabled=true;
+    try{
+      if(sb.dataset.sp==='role'){
+        const nextRole={cashier:'keeper',keeper:'accountant',accountant:'admin',admin:'cashier'}[prof.role||'cashier']||'cashier';
+        await NcsSupaAuth.updateProfile(prof.id,{role:nextRole});
+        lg('Change staff role',(prof.username||prof.email)+' → '+nextRole);
+      }else if(sb.dataset.sp==='act'){
+        await NcsSupaAuth.updateProfile(prof.id,{active:!prof.active});
+        lg((!prof.active?'Activate':'Deactivate')+' staff',prof.username||prof.email);
+      }
+      save();staffUI();
+    }catch(ex){alert(ex&&ex.message?ex.message:'Failed to update staff profile');sb.disabled=false}
+    return;
+  }
+  const b=e.target.closest('[data-s]');if(!b)return;const x=S.users.staff.find(y=>y.id==b.dataset.i);
   if(b.dataset.s==='o'){x.role={cashier:'keeper',keeper:'accountant'}[x.role||'cashier']||'cashier';lg('Change role',x.name+' → '+x.role);save();staffUI()}
   else if(b.dataset.s==='t'){x.on=!x.on;lg((x.on?'Activate':'Deactivate')+' staff',x.name);save();staffUI()}
    else ask('Reset PIN — '+x.name,'<div class="f"><label>New PIN (6+ digits)</label><input id="np" type="password" inputmode="numeric" autocomplete="off"></div>',async()=>{if(!/^\d{6,}$/.test($('np').value))return false;Object.assign(x,await mk($('np').value));lg('Reset staff PIN',x.name);save();setTimeout(staffUI,0)},'Reset')});
@@ -713,7 +797,8 @@ async function dlFile(name,data){try{if(typeof claude!=='undefined'){const dl=aw
 const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings'];
 const syncUrl=()=>localStorage.getItem('ncs_sync_url')||(S.sync&&S.sync.url)||(window.NCS_CONFIG&&(window.NCS_CONFIG.API_URL||window.NCS_CONFIG.url))||'';
 const syncKey=()=>localStorage.getItem('ncs_sync_key')||(S.sync&&S.sync.key)||(window.NCS_CONFIG&&(window.NCS_CONFIG.API_TOKEN||window.NCS_CONFIG.key))||'';
-const SY=()=>!!(syncUrl()&&syncKey());
+const isSupaSync=()=>typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()&&typeof NcsSupaSync!=='undefined';
+const SY=()=>isSupaSync()?!!NcsSupaAuth.getCachedAuth():!!(syncUrl()&&syncKey());
 const isDirty=()=>(S.rev||0)!==(S.synced||0);
 let st='off',tm,busy=false;
 function setSt(x){st=x;var c=x==='ok'?'ok':x==='pend'?'pend':(x==='offl'||x==='conf')?'bad':'off',lab={off:'Off',ok:'Synced',pend:'Pending',offl:'Offline',conf:'Conflict'}[x];
@@ -770,7 +855,9 @@ if(typeof document!=='undefined'){
 }
 
 function schedule(){
-  if(!SY())return;setSt('pend');clearTimeout(tm);tm=setTimeout(()=>push(),600);
+  if(!SY())return;
+  if(isSupaSync())NcsSupaSync.enqueueFromState(S);
+  setSt('pend');clearTimeout(tm);tm=setTimeout(()=>push(),600);
 }
 
 const HEAD=['Date','Time','Type','Description','Category','Payment','Amount','Previous Cash','Cash Balance','Actual Cash','Difference','Status','Entered by','Party','Phone'];
@@ -800,7 +887,23 @@ const getRemote=async()=>{
 
 async function push(isRecovery,tries){
   tries=tries||0;
-  if(!SY()||!U||busy)return;busy=true;
+  if(!SY()||!U||busy)return;
+  if(isSupaSync()){
+    busy=true;
+    try{
+      const res=await NcsSupaSync.push(S);
+      if(res&&res.ok){
+        S.synced=S.rev||0;persist();
+        setSt(NcsSupaSync.hasPendingOutbox()?'pend':'ok');
+        if(!NcsSupaSync.hasPendingOutbox()){try{Sound.chime()}catch(e){}}
+      }else{
+        setSt(res&&res.offline?'offl':'pend');
+      }
+    }catch(e){setSt('offl')}
+    busy=false;
+    return;
+  }
+  busy=true;
   try{
     const sn=Object.keys(S.days||{}).filter(d=>S.days[d]&&S.days[d].closed&&!(S.snaps||[]).includes(d));
     const nl=(S.log||[]).filter(l=>l.i>(S.logSent||0)).reverse();
@@ -879,6 +982,22 @@ async function importPos(){
 
 async function pull(force){
   if(!SY()||busy)return;
+  if(isSupaSync()){
+    busy=true;
+    try{
+      if(NcsSupaSync.hasPendingOutbox())await NcsSupaSync.push(S);
+      const res=await NcsSupaSync.pull(S,COLS,!!force);
+      if(res&&res.ok){
+        ensureCols();primeLH();persist();
+        if(U){if(CUR==='acc')reset();redrawActiveView()}
+        setSt(NcsSupaSync.hasPendingOutbox()?'pend':'ok');
+      }else{
+        setSt('offl');
+      }
+    }catch(e){setSt('offl')}
+    busy=false;
+    return;
+  }
   try{const r=await getRemote();if(r.ok===false)return badKey();if(!r.ok)throw 0;
     if(r.rev>(S.synced||0)){if(isDirty()){if(mergeRemoteFrom(r))push();else setSt('conf');return}applyRemote(r)}
     else if(isDirty()||(!r.rev&&S.entries.length))push();else setSt('ok');importPos();importCatalog()
@@ -907,7 +1026,7 @@ $('ob').addEventListener('click',async e=>{
   }
 });
 setInterval(()=>{if(U&&!document.hidden)pull()},15000);
-addEventListener('online',()=>{if(U)pull()});
+addEventListener('online',()=>{if(U){push();pull()}});
 document.addEventListener('visibilitychange',()=>{if(U&&!document.hidden)pull()});
 setSt(SY()?(isDirty()?'pend':'ok'):'off');
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
@@ -929,4 +1048,11 @@ function resume(){try{const q=JSON.parse(localStorage.getItem(SESS)||'null');if(
   if(!r||r.h!==q.h)return false;U=q.u;exp=q.exp;
   try{enter()}catch(e){console.error('Session enter failed',e)}
   return true}catch(e){console.error('Session restore failed',e);return false}}
-async function start(){if(ENC&&!SY()){lockUI('connect');return}if(!S.users&&SY()){try{const r=await getRemote();if(r.ok&&r.rev&&r.state)applyRemote(r)}catch(e){}}if(S.users&&resume())return;S.users?lockUI('login'):lockUI('first')}
+async function start(){
+  if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()){
+    const authRes=await NcsSupaAuth.refreshSession();
+    if(authRes){setSupaUser(authRes);try{enter()}catch(e){console.error('Supabase session enter failed',e)}return}
+    lockUI('supabase');return;
+  }
+  if(ENC&&!SY()){lockUI('connect');return}if(!S.users&&SY()){try{const r=await getRemote();if(r.ok&&r.rev&&r.state)applyRemote(r)}catch(e){}}if(S.users&&resume())return;S.users?lockUI('login'):lockUI('first')
+}

@@ -22,7 +22,7 @@ function mgmtUI(){
   var bugN = (S.bugReportsV12 && Array.isArray(S.bugReportsV12)) ? S.bugReportsV12.length : 0;
   v.innerHTML =
     '<div class="card more-card"><h3 class="more-sec-title">'+lb('Staff & Operations','কর্মী ও প্রশাসন')+'</h3><div class="more-grid">' +
-    B('staff', lb('Staff and roles','কর্মী ও ভূমিকা'), lb('Add staff, roles & PINs','কর্মী যোগ ও অনুমতি'), icStaff) +
+    B('staff', lb('Staff and roles','কর্মী ও ভূমিকা'), (typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled())?lb('Manage staff & permissions','কর্মী ও অনুমতি পরিচালনা'):lb('Add staff, roles & PINs','কর্মী যোগ ও অনুমতি'), icStaff) +
     B('reports', lb('Reports Hub','রিপোর্ট হাব'), lb('Statements, day/week/month & CSV','স্টেটমেন্ট ও রিপোর্ট'), icRep) +
     B('reviewq', lb('Review Queue','রিভিউ কিউ') + (rqN ? ' ('+rqN+')' : ''), lb('Reconciliation, stock & voids','যাচাই ও অনুমোদন'), icRev) +
     B('bugsv12', lb('Tab Bug Reports (v12)','ট্যাব বাগ ও চাহিদা রিপোর্ট') + (bugN ? ' ('+bugN+')' : ''), lb('Review markdown & status by tab','ট্যাবভিত্তিক রিপোর্ট ও মার্কডাউন'), icBug) +
