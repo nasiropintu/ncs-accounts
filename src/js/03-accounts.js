@@ -589,10 +589,11 @@ async function legacyH(p,salt,forceFallback=false){const b=new TextEncoder().enc
 const mk=async p=>{const s=rnd(16);return{s,h:await H(p,s),alg:'pbkdf2-sha256',i:PIN_ITER}};
 const ck=async(o,p)=>o&&o.alg==='pbkdf2-sha256'&&Number.isInteger(o.i)&&o.i>=100000&&o.i<=1000000?o.h===await H(p,o.s,o.i):!!o&&o.alg!=='pbkdf2-sha256'&&o.h===await legacyH(p,o.s,String(o.h).startsWith('x'));
 
+let _syncRebootBaseline=false;
 function setSupaUser(authRes){
   const p=authRes.profile,s=authRes.session;
   U={id:p.id,name:p.full_name||p.username,username:p.username,role:p.role||'cashier',email:p.email||s.email||'',supa:true};
-  exp=s.expires_at||(Date.now()+864e5);
+  exp=Date.now()+30*864e5;
 }
 function lockUI(mode,msg){
   var _rd=$('roleDropdown');if(_rd)_rd.setAttribute('hidden','');
@@ -660,9 +661,9 @@ function lockUI(mode,msg){
   };
   $('lgo').onclick=go;lk.onkeydown=e=>{if(e.key==='Enter')go()}
 }
-function enter(){LRN=S.rebootN||0;$('lk').hidden=true;$('lk').innerHTML='';$('set').hidden=$('und').hidden=!isA();$('rpb').hidden=!(isA()||role()==='accountant');if($('stf'))$('stf').hidden=!isA();if($('logb'))$('logb').hidden=!(isA()||role()==='accountant');$('who').textContent=isA()?'Admin':U.name+' · '+role();if($('tppVidSec'))$('tppVidSec').hidden=!(_isElectron&&isA());reset();render();bump();pull();if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()&&typeof NcsSupaSync!=='undefined'){NcsSupaSync.startRealtime(()=>pull())}buildTabs();updateSndBtn()}
+function enter(){LRN=S.rebootN||0;_syncRebootBaseline=true;$('lk').hidden=true;$('lk').innerHTML='';$('set').hidden=$('und').hidden=!isA();$('rpb').hidden=!(isA()||role()==='accountant');if($('stf'))$('stf').hidden=!isA();if($('logb'))$('logb').hidden=!(isA()||role()==='accountant');$('who').textContent=isA()?'Admin':U.name+' · '+role();if($('tppVidSec'))$('tppVidSec').hidden=!(_isElectron&&isA());reset();render();bump();pull();if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()&&typeof NcsSupaSync!=='undefined'){NcsSupaSync.startRealtime(()=>pull())}buildTabs();updateSndBtn()}
 function lock(){if(typeof NcsSupaSync!=='undefined')NcsSupaSync.stopRealtime();if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()){NcsSupaAuth.signOut();U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;lockUI('supabase');return}try{localStorage.removeItem(SESS)}catch(e){}U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;if(S.users)lockUI('login')}
-const bump=()=>{};setInterval(()=>{if(U&&Date.now()>exp)lock()},60000);
+const bump=()=>{};setInterval(async()=>{if(!U||Date.now()<=exp)return;if(U.supa&&typeof NcsSupaAuth!=='undefined'){const r=await NcsSupaAuth.refreshSession();if(r){setSupaUser(r);return}}lock()},60000);
 ['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,bump));
 $('lockb').onclick=lock;
 
@@ -991,6 +992,7 @@ async function pull(force){
       if(NcsSupaSync.hasPendingOutbox())await NcsSupaSync.push(S);
       const res=await NcsSupaSync.pull(S,COLS,!!force);
       if(res&&res.ok){
+        if(_syncRebootBaseline){LRN=S.rebootN||0;_syncRebootBaseline=false;}
         ensureCols();primeLH();persist();
         if(U){if(CUR==='acc')reset();redrawActiveView()}
         setSt(NcsSupaSync.hasPendingOutbox()?'pend':'ok');
