@@ -620,7 +620,7 @@ function lockUI(mode,msg,prefill){
   }
   else if(mode==='set-device-pin'){
     title='Create your device PIN';btn='Save PIN';
-    h='<p class="mut">Choose a 4–6 digit PIN for quick sign-in on this device. You can use Google or your password on another device.</p>'+F('p1','4–6 digit PIN')+F('p2','Confirm PIN');
+    h='<p class="mut">Choose a new 4–6 digit PIN and enter it twice. This PIN is only for this device; your account password remains your recovery sign-in.</p>'+F('p1','4–6 digit PIN')+F('p2','Confirm PIN');
   }
   else if(mode==='change-password'){
     title='Set your NCS password';btn='Save password';
@@ -654,6 +654,7 @@ function lockUI(mode,msg,prefill){
     }
     $('sgg').disabled=true;
     try{
+      if(!await NcsSupaAuth.isGoogleProviderEnabled())throw new Error('Google sign-in is not enabled for this Supabase project. Use your staff email and password, or ask the admin to configure Google OAuth in Supabase.');
       const pkce=await NcsSupaAuth.createPkcePair();
       const g=await nativeAuth.signInWithGoogle(NcsSupaAuth.getConfig().url,pkce.codeChallenge);
       let res=null;
@@ -693,7 +694,10 @@ function lockUI(mode,msg,prefill){
     if(mode==='set-device-pin'){
       const pin=v('p1');
       if(!/^\d{4,6}$/.test(pin)||pin!==v('p2'))return err('PINs must match and contain 4–6 digits');
-      try{await NcsSupaAuth.setDevicePin(U.id,pin);enter()}catch(ex){err(ex&&ex.message?ex.message:'Could not save the device PIN')}
+      const saveBtn=$('lgo');saveBtn.disabled=true;saveBtn.textContent='Saving PIN…';
+      try{await NcsSupaAuth.setDevicePin(U.id,pin)}catch(ex){err(ex&&ex.message?ex.message:'Could not save the device PIN');saveBtn.disabled=false;saveBtn.textContent='Save PIN';return}
+      $('le').textContent='PIN saved. Opening your account…';
+      try{enter()}catch(ex){console.error('PIN saved but app could not open',ex);lockUI('device-pin',null,U&&U.id)}
       return;
     }
     if(mode==='change-password'){

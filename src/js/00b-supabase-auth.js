@@ -94,10 +94,13 @@ var NcsSupaAuth = (function () {
     var store = nativeStore();
     if (store) {
       await store.set(raw);
+      if (await store.get() !== raw) throw new Error('The device did not confirm saving your PIN. Please restart the app and try again.');
       return;
     }
     var st = getStorage();
-    if (st) st.setItem(DEVICE_STORE_FALLBACK_KEY, raw);
+    if (!st) throw new Error('Device storage is unavailable. Reopen NCS Accounts and try again.');
+    st.setItem(DEVICE_STORE_FALLBACK_KEY, raw);
+    if (st.getItem(DEVICE_STORE_FALLBACK_KEY) !== raw) throw new Error('The device did not confirm saving your PIN. Please reopen the app and try again.');
   }
 
   async function initializeDeviceStore() {
@@ -176,6 +179,7 @@ var NcsSupaAuth = (function () {
   async function setDevicePin(userId, pin) {
     await initializeDeviceStore();
     if (!userId || !/^\d{4,6}$/.test(String(pin || ''))) throw new Error('PIN must be 4 to 6 digits');
+    if (typeof crypto === 'undefined' || !crypto.subtle || typeof TextEncoder === 'undefined') throw new Error('Secure PIN setup is unavailable in this app window. Update and reopen NCS Accounts, then try again.');
     var salt = new Uint8Array(16);
     crypto.getRandomValues(salt);
     var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
@@ -310,6 +314,15 @@ var NcsSupaAuth = (function () {
       + '&redirect_to=' + encodeURIComponent(redirectTo)
       + '&code_challenge=' + encodeURIComponent(codeChallenge)
       + '&code_challenge_method=S256';
+  }
+
+  async function isGoogleProviderEnabled() {
+    var c = getConfig();
+    if (!isSupabaseEnabled()) throw new Error('Supabase auth is not enabled');
+    var res = await fetch(c.url + '/auth/v1/settings', { headers: { apikey: c.anonKey, Accept: 'application/json' } });
+    if (!res.ok) throw new Error('Could not check Google sign-in settings (HTTP ' + res.status + ')');
+    var settings = await res.json();
+    return !!(settings && settings.external && settings.external.google);
   }
 
   async function exchangeCodeForSession(authCode, codeVerifier) {
@@ -497,6 +510,7 @@ var NcsSupaAuth = (function () {
     signInWithGoogleIdToken: signInWithGoogleIdToken,
     createPkcePair: createPkcePair,
     buildGoogleOAuthUrl: buildGoogleOAuthUrl,
+    isGoogleProviderEnabled: isGoogleProviderEnabled,
     exchangeCodeForSession: exchangeCodeForSession,
     refreshSession: refreshSession,
     signOut: signOut,

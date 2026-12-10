@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.2 | ncs-v99 | 2026-12-10
+# NCS Accounts — Handover | v11.30.3 | ncs-v100 | 2026-12-10
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.2** (`versionCode 113002`) |
-| **Service worker cache** | `ncs-v99` |
+| **Current version** | **v11.30.3** (`versionCode 113003`) |
+| **Service worker cache** | `ncs-v100` |
 | **Last entry** | 2026-12-10 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -383,6 +383,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - New staff creation and forced temporary-password changes still require the one-time login migration and function deployment.
 - Build output regenerated; tests not run.
 
+### v11.30.3 · 2026-12-10 · Codex
+**Verify device PIN saves and detect disabled Google login.**
+- PIN save now confirms that native protected storage or browser storage returns the saved value; the screen shows progress and the actual storage error if it fails.
+- Google sign-in checks the Supabase public auth settings first and explains when Google OAuth is not enabled, instead of opening a browser that will wait until timeout.
+- Enabling Google still requires a Google OAuth web client ID and secret in Supabase. These credentials are not stored in the app.
+- Build output regenerated; tests not run.
+
 ### v11.27.4 · 2026-12-09 · Codex
 **POST-only sync credentials and hardened Electron file access.**
 - Removed GET credential fallbacks and moved the legacy delta pull credentials into the POST body.
@@ -691,6 +698,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - **Symptom:** a correct account password was followed by `Failed to load user profile (HTTP 400)` and PIN setup could not continue.
 - **Cause:** the profile query requested `needs_password_change` before the one-time SQL migration had added that column.
 - **Fix:** retry the profile query without the optional column on HTTP 400 and default the flag to false for existing accounts.
+
+### v11.30.3 · 2026-12-10 · Codex
+- **Symptom:** users could not tell whether PIN save was working; Google login could hang until timeout when disabled.
+- **Cause:** PIN persistence had no progress/read-back confirmation, and OAuth launched without checking provider availability.
+- **Fix:** add PIN save progress and store verification; preflight Supabase auth settings and show a Google provider configuration message.
 
 ### v11.27.3 · 2026-12-09 · Codex
 - **Symptom:** a storage failure could be reported as a successful save even though the IndexedDB fallback had not committed.

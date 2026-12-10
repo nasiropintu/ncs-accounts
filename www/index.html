@@ -3154,10 +3154,13 @@ var NcsSupaAuth = (function () {
     var store = nativeStore();
     if (store) {
       await store.set(raw);
+      if (await store.get() !== raw) throw new Error('The device did not confirm saving your PIN. Please restart the app and try again.');
       return;
     }
     var st = getStorage();
-    if (st) st.setItem(DEVICE_STORE_FALLBACK_KEY, raw);
+    if (!st) throw new Error('Device storage is unavailable. Reopen NCS Accounts and try again.');
+    st.setItem(DEVICE_STORE_FALLBACK_KEY, raw);
+    if (st.getItem(DEVICE_STORE_FALLBACK_KEY) !== raw) throw new Error('The device did not confirm saving your PIN. Please reopen the app and try again.');
   }
 
   async function initializeDeviceStore() {
@@ -3236,6 +3239,7 @@ var NcsSupaAuth = (function () {
   async function setDevicePin(userId, pin) {
     await initializeDeviceStore();
     if (!userId || !/^\d{4,6}$/.test(String(pin || ''))) throw new Error('PIN must be 4 to 6 digits');
+    if (typeof crypto === 'undefined' || !crypto.subtle || typeof TextEncoder === 'undefined') throw new Error('Secure PIN setup is unavailable in this app window. Update and reopen NCS Accounts, then try again.');
     var salt = new Uint8Array(16);
     crypto.getRandomValues(salt);
     var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
@@ -3370,6 +3374,15 @@ var NcsSupaAuth = (function () {
       + '&redirect_to=' + encodeURIComponent(redirectTo)
       + '&code_challenge=' + encodeURIComponent(codeChallenge)
       + '&code_challenge_method=S256';
+  }
+
+  async function isGoogleProviderEnabled() {
+    var c = getConfig();
+    if (!isSupabaseEnabled()) throw new Error('Supabase auth is not enabled');
+    var res = await fetch(c.url + '/auth/v1/settings', { headers: { apikey: c.anonKey, Accept: 'application/json' } });
+    if (!res.ok) throw new Error('Could not check Google sign-in settings (HTTP ' + res.status + ')');
+    var settings = await res.json();
+    return !!(settings && settings.external && settings.external.google);
   }
 
   async function exchangeCodeForSession(authCode, codeVerifier) {
@@ -3557,6 +3570,7 @@ var NcsSupaAuth = (function () {
     signInWithGoogleIdToken: signInWithGoogleIdToken,
     createPkcePair: createPkcePair,
     buildGoogleOAuthUrl: buildGoogleOAuthUrl,
+    isGoogleProviderEnabled: isGoogleProviderEnabled,
     exchangeCodeForSession: exchangeCodeForSession,
     refreshSession: refreshSession,
     signOut: signOut,
@@ -5199,7 +5213,7 @@ function lockUI(mode,msg,prefill){
   }
   else if(mode==='set-device-pin'){
     title='Create your device PIN';btn='Save PIN';
-    h='<p class="mut">Choose a 4–6 digit PIN for quick sign-in on this device. You can use Google or your password on another device.</p>'+F('p1','4–6 digit PIN')+F('p2','Confirm PIN');
+    h='<p class="mut">Choose a new 4–6 digit PIN and enter it twice. This PIN is only for this device; your account password remains your recovery sign-in.</p>'+F('p1','4–6 digit PIN')+F('p2','Confirm PIN');
   }
   else if(mode==='change-password'){
     title='Set your NCS password';btn='Save password';
@@ -5233,6 +5247,7 @@ function lockUI(mode,msg,prefill){
     }
     $('sgg').disabled=true;
     try{
+      if(!await NcsSupaAuth.isGoogleProviderEnabled())throw new Error('Google sign-in is not enabled for this Supabase project. Use your staff email and password, or ask the admin to configure Google OAuth in Supabase.');
       const pkce=await NcsSupaAuth.createPkcePair();
       const g=await nativeAuth.signInWithGoogle(NcsSupaAuth.getConfig().url,pkce.codeChallenge);
       let res=null;
@@ -5272,7 +5287,10 @@ function lockUI(mode,msg,prefill){
     if(mode==='set-device-pin'){
       const pin=v('p1');
       if(!/^\d{4,6}$/.test(pin)||pin!==v('p2'))return err('PINs must match and contain 4–6 digits');
-      try{await NcsSupaAuth.setDevicePin(U.id,pin);enter()}catch(ex){err(ex&&ex.message?ex.message:'Could not save the device PIN')}
+      const saveBtn=$('lgo');saveBtn.disabled=true;saveBtn.textContent='Saving PIN…';
+      try{await NcsSupaAuth.setDevicePin(U.id,pin)}catch(ex){err(ex&&ex.message?ex.message:'Could not save the device PIN');saveBtn.disabled=false;saveBtn.textContent='Save PIN';return}
+      $('le').textContent='PIN saved. Opening your account…';
+      try{enter()}catch(ex){console.error('PIN saved but app could not open',ex);lockUI('device-pin',null,U&&U.id)}
       return;
     }
     if(mode==='change-password'){
@@ -11571,7 +11589,7 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.2';
+  APP_VERSION='11.30.3';
   VERS.unshift({v:'11.29.0',d:'2026-12-10',t:'BRAMS Module, Task Schedule Edit & Reliability Tests'});
   UPC.unshift({v:'11.29.0',s:'Done',t:['Added Birth Registration (BRAMS) module with separate Govt Fee / Service Charge payments, receipts & reports','Added Board View & Task Details Edit button and BRAMS <-> Task Schedule linking','Added production-linked persistence, task, BRAMS & integration tests']});
   VERS.unshift({v:'11.30.0',d:'2026-12-10',t:'Staff Password Onboarding & Device PIN Sign-In',by:'Codex',n:['Added admin-managed staff account creation without per-user Supabase dashboard work','Added first-sign-in password change, Google/email sign-in, and 4–6 digit per-device PIN unlock','Stored native sign-in sessions with Windows protected storage and Android Keystore']});
@@ -11580,8 +11598,11 @@ function saveCheck(){if(document.documentElement.dataset.rm)return;var d=documen
   UPC.unshift({v:'11.30.1',s:'Done',t:['First-time device PIN setup is now explicit for saved accounts that do not yet have a PIN']});
   VERS.unshift({v:'11.30.2',d:'2026-12-10',t:'Allow PIN Setup Before the Profile Migration',by:'Codex',n:['Existing accounts can finish sign-in and set a device PIN when the optional needs_password_change profile field is not installed yet']});
   UPC.unshift({v:'11.30.2',s:'Done',t:['Profile loading falls back for existing accounts when the login-overhaul SQL migration has not been applied']});
+  VERS.unshift({v:'11.30.3',d:'2026-12-10',t:'Verify PIN Storage and Explain Google OAuth Setup',by:'Codex',n:['Device PIN save now confirms persisted storage and displays progress or actionable storage errors','Google sign-in checks project provider availability first and explains when Supabase Google OAuth is not configured']});
+  UPC.unshift({v:'11.30.3',s:'Done',t:['Improved PIN save feedback and persistence confirmation','Replaced Google OAuth timeout with a clear provider-not-enabled message']});
   BUGS.unshift({d:'2026-12-10 --:-- (UTC+6)',v:'11.30.2',w:'Codex',a:'Correct account password still failed with Failed to load user profile (HTTP 400), blocking PIN setup',b:'Profile loading selected needs_password_change before the one-time login-overhaul migration had added that optional column',c:'Retry the existing profile query without needs_password_change on HTTP 400 and default the flag to false for existing accounts'});
   BUGS.unshift({d:'2026-12-10 --:-- (UTC+6)',v:'11.30.1',w:'Codex',a:'A previously saved account with no device PIN opened a PIN unlock prompt without explaining how to set one',b:'The startup screen treated every cached account as an established PIN account even when no local PIN hash existed',c:'Show an explicit PIN setup action for accounts without a PIN and require one password or Google sign-in before setting it'});
+  BUGS.unshift({d:'2026-12-10 --:-- (UTC+6)',v:'11.30.3',w:'Codex',a:'Users could not tell whether a device PIN was being saved, while Google sign-in could hang until timeout when the provider was disabled',b:'The PIN flow did not report progress or confirm that the OS/browser store returned the saved data; OAuth started without checking the Supabase provider setting',c:'Show save progress and storage verification errors; check the public Supabase auth settings before starting Google OAuth'});
   BUGS.unshift({d:'2026-12-09 23:20 (UTC+6)',v:'11.28.1',w:'Antigravity',a:'Fresh PWA and Android installs automatically logged out ~4 seconds after Supabase sign-in',b:'enter() initialized LRN=0 before initial pull() fetched shop_settings.reboot_n (>0), triggering the 4s rebootN>LRN auto-logout check',c:'Sync LRN to S.rebootN on the first post-login pull and keep Supabase sessions alive via refreshSession()'});
   VERS.unshift({v:'11.28.1',d:'2026-12-09',t:'Fix Auto-Logout After Login on Fresh Android & PWA Installs',by:'Antigravity',n:['Synced initial LRN baseline on first post-login pull so historical shop_settings.reboot_n no longer triggers a false logout after 4 seconds','Refreshed Supabase sessions cleanly instead of locking on short access-token expiry']});
   UPC.unshift({v:'11.28.1',s:'Done',t:['Fixed 4-second auto-logout after login on fresh Android & PWA installs']});
@@ -11838,7 +11859,7 @@ if ('serviceWorker' in navigator) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.2"></script>
-<script src="sync.js?v=11.30.2"></script>
+<script src="diag.js?v=11.30.3"></script>
+<script src="sync.js?v=11.30.3"></script>
 </body>
 </html>
