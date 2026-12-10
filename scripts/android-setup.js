@@ -73,6 +73,7 @@ patch(G, '        release {\n            minifyEnabled false',
 const J = 'android/app/src/main/java/com/ncs/accounts/';
 fs.copyFileSync(path.join(root, 'native/android-java/MainActivity.java'), path.join(root, J + 'MainActivity.java'));
 fs.copyFileSync(path.join(root, 'native/android-java/NativePrintPlugin.java'), path.join(root, J + 'NativePrintPlugin.java'));
+fs.copyFileSync(path.join(root, 'native/android-java/SecureStorePlugin.java'), path.join(root, J + 'SecureStorePlugin.java'));
 
 copyDir(path.join(root, 'native/android-res'), path.join(root, 'android/app/src/main/res'));
 write('android/app/src/main/res/values/ic_launcher_background.xml',

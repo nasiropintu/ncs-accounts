@@ -4,6 +4,11 @@
 var NcsSupaAuth = (function () {
   var SESSION_KEY = 'ncs_supa_session_v1';
   var PROFILE_KEY = 'ncs_supa_profile_v1';
+  var DEVICE_STORE_KEY = 'ncs_device_auth_v2';
+  var DEVICE_STORE_FALLBACK_KEY = 'ncs_device_auth_fallback_v2';
+  var deviceState = { activeId: null, accounts: {}, pins: {}, pinLocks: {} };
+  var deviceStoreReady = false;
+  var deviceStorePromise = null;
 
   var ROLE_PERMISSIONS = {
     admin: ['read', 'create_entry', 'edit_entry', 'void_entry', 'close_day', 'reopen_day', 'manage_products', 'manage_staff', 'manage_settings'],
@@ -65,16 +70,160 @@ var NcsSupaAuth = (function () {
     }
   }
 
+  function nativeStore() {
+    if (typeof window === 'undefined') return null;
+    if (window.NCS_ELECTRON && typeof window.NCS_ELECTRON.authStoreGet === 'function') {
+      return {
+        get: function () { return window.NCS_ELECTRON.authStoreGet(); },
+        set: function (value) { return window.NCS_ELECTRON.authStoreSet(value); },
+        clear: function () { return window.NCS_ELECTRON.authStoreClear(); }
+      };
+    }
+    if (window.NcsNativeAuth && typeof window.NcsNativeAuth.authStoreGet === 'function') {
+      return {
+        get: function () { return window.NcsNativeAuth.authStoreGet(); },
+        set: function (value) { return window.NcsNativeAuth.authStoreSet(value); },
+        clear: function () { return window.NcsNativeAuth.authStoreClear(); }
+      };
+    }
+    return null;
+  }
+
+  async function persistDeviceState() {
+    var raw = JSON.stringify(deviceState);
+    var store = nativeStore();
+    if (store) {
+      await store.set(raw);
+      return;
+    }
+    var st = getStorage();
+    if (st) st.setItem(DEVICE_STORE_FALLBACK_KEY, raw);
+  }
+
+  async function initializeDeviceStore() {
+    if (deviceStoreReady) return;
+    if (deviceStorePromise) return deviceStorePromise;
+    deviceStorePromise = (async function () {
+      var raw = null, store = nativeStore();
+      try {
+        if (store) raw = await store.get();
+        else {
+          var st = getStorage();
+          raw = st && st.getItem(DEVICE_STORE_FALLBACK_KEY);
+        }
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            deviceState = Object.assign({ activeId: null, accounts: {}, pins: {}, pinLocks: {} }, parsed);
+          }
+        }
+      } catch (e) {
+        deviceState = { activeId: null, accounts: {}, pins: {}, pinLocks: {} };
+      }
+
+      // Migrate the previous single-account localStorage session to the protected device store.
+      var oldSession = loadJson(SESSION_KEY), oldProfile = loadJson(PROFILE_KEY);
+      if (oldSession && oldProfile && oldProfile.id && !deviceState.accounts[oldProfile.id]) {
+        deviceState.accounts[oldProfile.id] = { session: oldSession, profile: oldProfile };
+        deviceState.activeId = oldProfile.id;
+        saveJson(SESSION_KEY, null);
+        saveJson(PROFILE_KEY, null);
+        await persistDeviceState();
+      }
+      deviceStoreReady = true;
+    })();
+    try { await deviceStorePromise; }
+    finally { deviceStorePromise = null; }
+  }
+
   function getCachedAuth() {
-    var session = loadJson(SESSION_KEY);
-    var profile = loadJson(PROFILE_KEY);
+    var account = deviceStoreReady && deviceState.activeId ? deviceState.accounts[deviceState.activeId] : null;
+    var session = account && account.session || loadJson(SESSION_KEY);
+    var profile = account && account.profile || loadJson(PROFILE_KEY);
     if (!session || !profile || !profile.active) return null;
     return { session: session, profile: profile };
   }
 
-  function clearSession() {
+  async function clearSession(userId) {
+    await initializeDeviceStore();
+    var id = userId || deviceState.activeId;
+    if (id) {
+      delete deviceState.accounts[id];
+      delete deviceState.pins[id];
+      delete deviceState.pinLocks[id];
+    }
+    if (deviceState.activeId === id) deviceState.activeId = null;
     saveJson(SESSION_KEY, null);
     saveJson(PROFILE_KEY, null);
+    await persistDeviceState();
+  }
+
+  function listDeviceAccounts() {
+    if (!deviceStoreReady) {
+      var oldProfile = loadJson(PROFILE_KEY), oldSession = loadJson(SESSION_KEY);
+      return oldProfile && oldSession ? [{ id: oldProfile.id, username: oldProfile.username, full_name: oldProfile.full_name, email: oldProfile.email, role: oldProfile.role, hasPin: false }] : [];
+    }
+    return Object.keys(deviceState.accounts || {}).map(function (id) {
+      var a = deviceState.accounts[id], p = a && a.profile || {};
+      return { id: id, username: p.username || '', full_name: p.full_name || p.username || p.email || '', email: p.email || '', role: p.role || '', hasPin: !!deviceState.pins[id] };
+    }).filter(function (p) { return p.id; });
+  }
+
+  function hasDevicePin(userId) {
+    return !!(deviceStoreReady && deviceState.pins && deviceState.pins[userId]);
+  }
+
+  async function setDevicePin(userId, pin) {
+    await initializeDeviceStore();
+    if (!userId || !/^\d{4,6}$/.test(String(pin || ''))) throw new Error('PIN must be 4 to 6 digits');
+    var salt = new Uint8Array(16);
+    crypto.getRandomValues(salt);
+    var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: 310000, hash: 'SHA-256' }, key, 256);
+    deviceState.pins[userId] = {
+      salt: Array.from(salt).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''),
+      hash: Array.from(new Uint8Array(bits)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''),
+      iterations: 310000
+    };
+    delete deviceState.pinLocks[userId];
+    await persistDeviceState();
+  }
+
+  async function verifyDevicePin(userId, pin) {
+    await initializeDeviceStore();
+    var lock = deviceState.pinLocks[userId] || { attempts: 0, until: 0 };
+    if (Date.now() < lock.until) throw new Error('Too many attempts. Try again later.');
+    var record = deviceState.pins[userId];
+    if (!record || !/^\d{4,6}$/.test(String(pin || ''))) return false;
+    var salt = new Uint8Array((record.salt.match(/.{2}/g) || []).map(function (x) { return parseInt(x, 16); }));
+    var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: record.iterations || 310000, hash: 'SHA-256' }, key, 256);
+    var hash = Array.from(new Uint8Array(bits)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    var ok = hash.length === record.hash.length, diff = 0;
+    for (var i = 0; i < hash.length; i++) diff |= hash.charCodeAt(i) ^ record.hash.charCodeAt(i);
+    ok = ok && diff === 0;
+    if (ok) delete deviceState.pinLocks[userId];
+    else {
+      lock.attempts++;
+      if (lock.attempts >= 5) { lock.attempts = 0; lock.until = Date.now() + 60000; }
+      deviceState.pinLocks[userId] = lock;
+    }
+    await persistDeviceState();
+    return ok;
+  }
+
+  async function activateDeviceAccount(userId) {
+    await initializeDeviceStore();
+    if (!deviceState.accounts[userId]) throw new Error('This account is not saved on this device');
+    deviceState.activeId = userId;
+    await persistDeviceState();
+    return getCachedAuth();
+  }
+
+  async function lockDeviceAccount() {
+    await initializeDeviceStore();
+    deviceState.activeId = null;
+    await persistDeviceState();
   }
 
   function hasPermission(role, action) {
@@ -86,7 +235,7 @@ var NcsSupaAuth = (function () {
   async function fetchProfile(accessToken, userId) {
     var c = getConfig();
     if (!c.url || !c.anonKey) throw new Error('Supabase is not configured');
-    var endpoint = c.url + '/rest/v1/profiles?id=eq.' + encodeURIComponent(userId) + '&select=id,username,email,full_name,role,active&limit=1';
+    var endpoint = c.url + '/rest/v1/profiles?id=eq.' + encodeURIComponent(userId) + '&select=id,username,email,full_name,role,active,needs_password_change&limit=1';
     var res = await fetch(endpoint, {
       method: 'GET',
       headers: {
@@ -107,6 +256,7 @@ var NcsSupaAuth = (function () {
     if (!sessionData || !sessionData.access_token || !sessionData.user || !sessionData.user.id) {
       throw new Error('Invalid auth session response');
     }
+    await initializeDeviceStore();
     var profile = await fetchProfile(sessionData.access_token, sessionData.user.id);
     var storedSession = {
       access_token: sessionData.access_token,
@@ -115,8 +265,9 @@ var NcsSupaAuth = (function () {
       user_id: sessionData.user.id,
       email: sessionData.user.email || profile.email || ''
     };
-    saveJson(SESSION_KEY, storedSession);
-    saveJson(PROFILE_KEY, profile);
+    deviceState.accounts[profile.id] = { session: storedSession, profile: profile };
+    deviceState.activeId = profile.id;
+    await persistDeviceState();
     return { session: storedSession, profile: profile };
   }
 
@@ -219,7 +370,7 @@ var NcsSupaAuth = (function () {
       if (!res.ok) {
         // Explicit server rejection (revoked/expired refresh token)
         if (res.status === 400 || res.status === 401) {
-          clearSession();
+          await clearSession();
           return null;
         }
         return cached;
@@ -235,7 +386,7 @@ var NcsSupaAuth = (function () {
   async function signOut() {
     var cached = getCachedAuth();
     var c = getConfig();
-    clearSession();
+    await clearSession(cached && cached.profile && cached.profile.id);
     if (cached && cached.session && cached.session.access_token && isSupabaseEnabled()) {
       try {
         await fetch(c.url + '/auth/v1/logout', {
@@ -290,11 +441,58 @@ var NcsSupaAuth = (function () {
     return Array.isArray(rows) ? rows[0] : rows;
   }
 
+  async function updatePassword(password) {
+    if (String(password || '').length < 10) throw new Error('Password must be at least 10 characters');
+    var auth = getCachedAuth(), c = getConfig();
+    if (!auth || !auth.session || !auth.session.access_token) throw new Error('Sign in again before changing your password');
+    var res = await fetch(c.url + '/auth/v1/user', {
+      method: 'PUT',
+      headers: { apikey: c.anonKey, Authorization: 'Bearer ' + auth.session.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: String(password) })
+    });
+    var data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error(data.message || data.msg || 'Could not update password');
+    var resFlag = await fetch(c.url + '/functions/v1/manage-staff', {
+      method: 'POST',
+      headers: { apikey: c.anonKey, Authorization: 'Bearer ' + auth.session.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'clear_password_flag' })
+    });
+    if (!resFlag.ok) throw new Error('Password changed, but could not finish first-time setup. Sign in again or contact an admin.');
+    var profile = Object.assign({}, auth.profile, { needs_password_change: false });
+    if (profile && deviceState.accounts[auth.profile.id]) {
+      deviceState.accounts[auth.profile.id].profile = profile;
+      await persistDeviceState();
+    }
+    return getCachedAuth();
+  }
+
+  async function createStaff(payload) {
+    var auth = getCachedAuth(), c = getConfig();
+    if (!auth || auth.profile.role !== 'admin') throw new Error('Only an admin can add staff');
+    var res = await fetch(c.url + '/functions/v1/manage-staff', {
+      method: 'POST',
+      headers: { apikey: c.anonKey, Authorization: 'Bearer ' + auth.session.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ action: 'create' }, payload || {}))
+    });
+    var data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error(data.error || 'Could not add staff (HTTP ' + res.status + ')');
+    return data;
+  }
+
   return {
     getConfig: getConfig,
     isSupabaseEnabled: isSupabaseEnabled,
     normalizeLoginEmail: normalizeLoginEmail,
     getCachedAuth: getCachedAuth,
+    initialize: initializeDeviceStore,
+    listDeviceAccounts: listDeviceAccounts,
+    hasDevicePin: hasDevicePin,
+    setDevicePin: setDevicePin,
+    verifyDevicePin: verifyDevicePin,
+    activateDeviceAccount: activateDeviceAccount,
+    lockDeviceAccount: lockDeviceAccount,
     clearSession: clearSession,
     hasPermission: hasPermission,
     signInWithPassword: signInWithPassword,
@@ -305,7 +503,9 @@ var NcsSupaAuth = (function () {
     refreshSession: refreshSession,
     signOut: signOut,
     listProfiles: listProfiles,
-    updateProfile: updateProfile
+    updateProfile: updateProfile,
+    updatePassword: updatePassword,
+    createStaff: createStaff
   };
 })();
 

@@ -595,6 +595,12 @@ function setSupaUser(authRes){
   U={id:p.id,name:p.full_name||p.username,username:p.username,role:p.role||'cashier',email:p.email||s.email||'',supa:true};
   exp=Date.now()+30*864e5;
 }
+function continueSupaAuth(authRes){
+  setSupaUser(authRes);
+  if(authRes.profile&&authRes.profile.needs_password_change){lockUI('change-password');return}
+  if(NcsSupaAuth.hasDevicePin(U.id)){enter();return}
+  lockUI('set-device-pin');
+}
 function lockUI(mode,msg){
   var _rd=$('roleDropdown');if(_rd)_rd.setAttribute('hidden','');
   const lk=$('lk');lk.hidden=false;
@@ -605,18 +611,36 @@ function lockUI(mode,msg){
     h=`<div class="f"><label>Staff ID or Email</label><input id="sid" type="text" placeholder="admin or name@gmail.com" autocomplete="username"></div>`
       +`<div class="f"><label>Password</label><input id="spw" type="password" autocomplete="current-password"></div>`;
   }
+  else if(mode==='device-pin'){
+    const accounts=NcsSupaAuth.listDeviceAccounts();
+    title='Welcome back';btn='Unlock';
+    h=`<div class="f"><label>Staff account</label><select id="deviceUser">${accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name||a.username||a.email)}${a.role?' · '+esc(a.role):''}</option>`).join('')}</select></div>`+F('p1','4–6 digit device PIN')+
+      `<p class="mut" style="font-size:12px">This PIN unlocks this device only.</p>`;
+  }
+  else if(mode==='set-device-pin'){
+    title='Create your device PIN';btn='Save PIN';
+    h='<p class="mut">Choose a 4–6 digit PIN for quick sign-in on this device. You can use Google or your password on another device.</p>'+F('p1','4–6 digit PIN')+F('p2','Confirm PIN');
+  }
+  else if(mode==='change-password'){
+    title='Set your NCS password';btn='Save password';
+    h='<p class="mut">Set a private NCS password before using this account.</p>'+F('cp1','New password (10+ characters)','password')+F('cp2','Confirm password','password');
+  }
   else if(mode==='connect'){title='Connect to shop';btn='Connect';h='<p>Enter the shop passphrase to connect this device. You only need to do this once.</p>'+F('pw','Shop passphrase','password')}
   else if(mode==='first'){title='Create admin PIN';btn='Create';h=F('p1','Admin PIN (6+ digits)')+F('p2','Confirm PIN')}
   else if(mode==='recover'){title='Reset admin PIN';btn='Reset';h=F('rc','Recovery code','text')+F('p1','New PIN (6+ digits)')+F('p2','Confirm PIN')}
   else if(mode==='code'){title='Recovery code';btn='Continue';h=`<p>Write this code down. It is the only way to reset the admin PIN.</p><h2 style="letter-spacing:.15em;text-align:center">${msg}</h2>`}
   else h=`<div class="f"><label>User</label><select id="lu"><option value="admin">Admin</option>${S.users.staff.filter(x=>x.on).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>`+F('p1','PIN');
   const actions=mode==='supabase'
-    ?'<button class="ghost" id="sgg" type="button">Continue with Google</button><button class="go" id="lgo" type="button">Sign in</button>'
-    :(mode==='login'?'<button class="ghost" id="fg">Forgot admin PIN</button>':'')+'<button class="go" id="lgo">'+btn+'</button>';
+    ?'<button class="ghost" id="sgg" type="button">Continue with Google</button><button class="go" id="lgo" type="button">Sign in</button>'+(NcsSupaAuth.listDeviceAccounts().length?'<button class="ghost" id="savedAccounts" type="button">Back to saved accounts</button>':'')
+    :mode==='device-pin'
+      ?'<button class="go" id="lgo" type="button">Unlock</button><button class="ghost" id="newAccount" type="button">Sign in with another account</button>'
+      :'<button class="go" id="lgo">'+btn+'</button>';
   lk.innerHTML=`<div class="dlg"><div style="text-align:center;margin-bottom:8px"><img class="lg-b" src="logo-full-black.png" style="height:96px" alt=""><img class="lg-w" src="logo-full-white.png" style="height:96px" alt=""></div><h3>${title}</h3>${h}<div id="le" class="neg"></div><div class="oa">${actions}</div></div>`;
   const err=t=>{try{Sound.buzz()}catch(e){}$('le').textContent=t},v=id=>$(id)?$(id).value:'';
-  if($('sid'))$('sid').focus();else if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();
+  if($('sid'))$('sid').focus();else if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();else if($('cp1'))$('cp1').focus();
   if($('fg'))$('fg').onclick=()=>lockUI('recover');
+  if($('savedAccounts'))$('savedAccounts').onclick=()=>lockUI('device-pin');
+  if($('newAccount'))$('newAccount').onclick=()=>lockUI('supabase');
   if($('sgg'))$('sgg').onclick=async()=>{
     err('');
     const nativeAuth=window.NcsNativeAuth;
@@ -631,7 +655,7 @@ function lockUI(mode,msg){
       if(g&&g.code)res=await NcsSupaAuth.exchangeCodeForSession(g.code,pkce.codeVerifier);
       else if(g&&g.idToken)res=await NcsSupaAuth.signInWithGoogleIdToken(g.idToken,g.nonce);
       else throw new Error('Google Sign-In cancelled');
-      setSupaUser(res);lg('Login (Google)',U.username);enter();
+      continueSupaAuth(res);lg('Login (Google)',U.username);
     }catch(ex){err(ex&&ex.message?ex.message:'Google Sign-In failed')}
     finally{if($('sgg'))$('sgg').disabled=false}
   };
@@ -643,8 +667,35 @@ function lockUI(mode,msg){
       $('lgo').disabled=true;
       try{
         const res=await NcsSupaAuth.signInWithPassword(id,pw);
-        setSupaUser(res);lg('Login',U.username+' ('+U.role+')');enter();
+        continueSupaAuth(res);lg('Login',U.username+' ('+U.role+')');
       }catch(ex){err(ex&&ex.message?ex.message:'Sign in failed')}
+      finally{if($('lgo'))$('lgo').disabled=false}
+      return;
+    }
+    if(mode==='device-pin'){
+      err('');
+      const id=v('deviceUser'),pin=v('p1');
+      try{
+        const account=await NcsSupaAuth.activateDeviceAccount(id);
+        if(NcsSupaAuth.hasDevicePin(id)&&!await NcsSupaAuth.verifyDevicePin(id,pin))return err('Incorrect PIN');
+        const authRes=await NcsSupaAuth.refreshSession();
+        if(!authRes)throw new Error('Session expired. Sign in with your password or Google.');
+        if(!NcsSupaAuth.hasDevicePin(id)){continueSupaAuth(authRes);return}
+        continueSupaAuth(authRes);
+      }catch(ex){err(ex&&ex.message?ex.message:'Could not unlock this account')}
+      return;
+    }
+    if(mode==='set-device-pin'){
+      const pin=v('p1');
+      if(!/^\d{4,6}$/.test(pin)||pin!==v('p2'))return err('PINs must match and contain 4–6 digits');
+      try{await NcsSupaAuth.setDevicePin(U.id,pin);enter()}catch(ex){err(ex&&ex.message?ex.message:'Could not save the device PIN')}
+      return;
+    }
+    if(mode==='change-password'){
+      const pw=v('cp1');
+      if(pw.length<10||pw!==v('cp2'))return err('Passwords must match and contain at least 10 characters');
+      $('lgo').disabled=true;
+      try{const res=await NcsSupaAuth.updatePassword(pw);continueSupaAuth(res)}catch(ex){err(ex&&ex.message?ex.message:'Could not update password')}
       finally{if($('lgo'))$('lgo').disabled=false}
       return;
     }
@@ -662,7 +713,7 @@ function lockUI(mode,msg){
   $('lgo').onclick=go;lk.onkeydown=e=>{if(e.key==='Enter')go()}
 }
 function enter(){LRN=S.rebootN||0;_syncRebootBaseline=true;$('lk').hidden=true;$('lk').innerHTML='';$('set').hidden=$('und').hidden=!isA();$('rpb').hidden=!(isA()||role()==='accountant');if($('stf'))$('stf').hidden=!isA();if($('logb'))$('logb').hidden=!(isA()||role()==='accountant');$('who').textContent=isA()?'Admin':U.name+' · '+role();if($('tppVidSec'))$('tppVidSec').hidden=!(_isElectron&&isA());reset();render();bump();pull();if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()&&typeof NcsSupaSync!=='undefined'){NcsSupaSync.startRealtime(()=>pull())}buildTabs();updateSndBtn()}
-function lock(){if(typeof NcsSupaSync!=='undefined')NcsSupaSync.stopRealtime();if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()){NcsSupaAuth.signOut();U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;lockUI('supabase');return}try{localStorage.removeItem(SESS)}catch(e){}U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;if(S.users)lockUI('login')}
+function lock(){if(typeof NcsSupaSync!=='undefined')NcsSupaSync.stopRealtime();if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()){U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;NcsSupaAuth.lockDeviceAccount().then(()=>lockUI('device-pin'));return}try{localStorage.removeItem(SESS)}catch(e){}U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;if(S.users)lockUI('login')}
 const bump=()=>{};setInterval(async()=>{if(!U||Date.now()<=exp)return;if(U.supa&&typeof NcsSupaAuth!=='undefined'){const r=await NcsSupaAuth.refreshSession();if(r){setSupaUser(r);return}}lock()},60000);
 ['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,bump));
 $('lockb').onclick=lock;
@@ -697,8 +748,22 @@ async function staffUI(){
         const self=U&&U.id===p.id;
         return `<div class="sr"><span>${labelName} <small class="mut">· ${esc(p.role)} · ${sub}</small>${p.active?'':' <span class="b v">Off</span>'}</span><span><button class="lnk" data-sp="role" data-i="${esc(p.id)}">${lb('Role','ভূমিকা')}</button>${self?'':`<button class="lnk" data-sp="act" data-i="${esc(p.id)}">${p.active?lb('Deactivate','নিষ্ক্রিয়'):lb('Activate','সক্রিয়')}</button>`}</span></div>`;
       }).join('');
-      const hint='<p class="mut" style="font-size:12px;margin-top:12px">'+lb('To add a new login, create the user in Supabase Authentication → Users and insert their UID into public.profiles.','নতুন স্টাফ যোগ করতে Supabase Authentication → Users থেকে ইউজার তৈরি করে public.profiles টেবিলে যুক্ত করুন।')+'</p>';
-      ask(lb('Staff & Roles','কর্মী ও ভূমিকা'),(rows||'<p class="mut">No profiles found.</p>')+hint,()=>{},lb('Close','বন্ধ'),1);
+      const add='<h4>'+lb('Add staff / user','নতুন কর্মী / ব্যবহারকারী')+'</h4>'
+        +'<div class="f"><label>Staff ID</label><input id="staffId" maxlength="32" autocomplete="off"></div>'
+        +'<div class="f"><label>Full name</label><input id="staffName" maxlength="80"></div>'
+        +'<div class="f"><label>Email</label><input id="staffEmail" type="email" autocomplete="off"></div>'
+        +'<div class="f"><label>Role</label><select id="staffRole"><option value="cashier">Cashier</option><option value="keeper">Stock manager</option><option value="accountant">Accountant</option></select></div>'
+        +'<p class="mut" style="font-size:12px">A temporary password will be shown once. The new user must change it at first sign-in.</p>';
+      ask(lb('Staff & Roles','কর্মী ও ভূমিকা'),(rows||'<p class="mut">No profiles found.</p>')+add,async()=>{
+        const payload={username:$('staffId').value.trim(),full_name:$('staffName').value.trim(),email:$('staffEmail').value.trim(),role:$('staffRole').value};
+        if(!payload.username||!payload.full_name||!payload.email){alert('Enter a staff ID, full name, and email.');return false}
+        try{
+          const created=await NcsSupaAuth.createStaff(payload);
+          lg('Add staff',payload.username+' · '+payload.role);
+          ask('Staff account created','<p>Share this temporary password with '+esc(payload.full_name)+'. It will only be shown now.</p><p style="font-size:20px;font-weight:700;word-break:break-all">'+esc(created.temporaryPassword||'')+'</p><p class="mut">They must change it after signing in.</p>',()=>{staffUI()},'Done',1);
+          return false;
+        }catch(ex){alert(ex&&ex.message?ex.message:'Could not create staff account');return false}
+      },lb('Add staff','কর্মী যোগ'),1);
     }catch(ex){
       ask(lb('Staff & Roles','কর্মী ও ভূমিকা'),'<p class="neg">'+esc(ex&&ex.message?ex.message:'Failed to load profiles (check internet connection)')+'</p>',()=>{},lb('Close','বন্ধ'),1);
     }
@@ -817,7 +882,7 @@ function setSt(x){st=x;var c=x==='ok'?'ok':x==='pend'?'pend':(x==='offl'||x==='c
       syncEl.innerHTML='<i class="sdot '+c+'" aria-hidden="true"></i>'+txt;
     }
     syncEl.setAttribute('aria-label',lb('Sync status: ','সিঙ্ক অবস্থা: ')+txt);
-    syncEl.title=c==='ok'?'All changes are synced':c==='pend'?'Saving changes…':x==='conf'?'Sync conflict — tap to resolve':c==='bad'?'Offline — will sync when back online':'Sync is not set up on this device';
+    syncEl.title=c==='ok'?'All changes are synced':c==='pend'?'Saving changes…':x==='conf'?'Sync conflict — tap to resolve':c==='bad'?('Offline — will sync when back online'+(window._lastSyncError?' ('+window._lastSyncError+')':'')):'Sync is not set up on this device';
   }
   if(topSync){
     topSync.innerHTML='<i class="sdot '+c+'" aria-hidden="true"></i><span>'+txt+'</span>';
@@ -838,7 +903,7 @@ async function triggerSync(){
   }
   isManualSyncing = true;
   setSt('pend');
-  if(typeof ltoast === 'function') ltoast(lb('Syncing with Google…', 'গুগলের সাথে সিঙ্ক হচ্ছে…'));
+  if(typeof ltoast === 'function') ltoast(isSupaSync() ? lb('Syncing…', 'সিঙ্ক হচ্ছে…') : lb('Syncing with Google…', 'গুগলের সাথে সিঙ্ক হচ্ছে…'));
   try{
     await push();
     await pull(true);
@@ -897,13 +962,16 @@ async function push(isRecovery,tries){
     try{
       const res=await NcsSupaSync.push(S);
       if(res&&res.ok){
+        window._lastSyncError='';
         S.synced=S.rev||0;persist();
         setSt(NcsSupaSync.hasPendingOutbox()?'pend':'ok');
         if(!NcsSupaSync.hasPendingOutbox()){try{Sound.chime()}catch(e){}}
       }else{
+        window._lastSyncError=(res&&res.error&&res.error.message)||(res&&res.reason)||'push_failed';
+        if(res&&res.error)console.error('Supabase push failed:',res.error);
         setSt(res&&res.offline?'offl':'pend');
       }
-    }catch(e){setSt('offl')}
+    }catch(e){window._lastSyncError=e&&e.message?e.message:String(e);console.error('Supabase push error:',e);setSt('offl')}
     busy=false;
     return;
   }
@@ -992,14 +1060,24 @@ async function pull(force){
       if(NcsSupaSync.hasPendingOutbox())await NcsSupaSync.push(S);
       const res=await NcsSupaSync.pull(S,COLS,!!force);
       if(res&&res.ok){
+        window._lastSyncError='';
         if(_syncRebootBaseline){LRN=S.rebootN||0;_syncRebootBaseline=false;}
         ensureCols();primeLH();persist();
         if(U){if(CUR==='acc')reset();redrawActiveView()}
         setSt(NcsSupaSync.hasPendingOutbox()?'pend':'ok');
       }else{
+        window._lastSyncError=(res&&res.reason)||'pull_failed';
+        console.warn('Supabase pull returned not ok:',res);
         setSt('offl');
       }
-    }catch(e){setSt('offl')}
+    }catch(e){
+      window._lastSyncError=e&&e.message?e.message:String(e);
+      console.error('Supabase pull error:',e);
+      if(e&&(e.authExpired||e.status===401)&&typeof ltoast==='function'){
+        ltoast(lb('Session expired — please sign out and sign in again','সেশন শেষ হয়েছে — অনুগ্রহ করে পুনরায় লগইন করুন'));
+      }
+      setSt('offl');
+    }
     busy=false;
     return;
   }
@@ -1055,8 +1133,8 @@ function resume(){try{const q=JSON.parse(localStorage.getItem(SESS)||'null');if(
   return true}catch(e){console.error('Session restore failed',e);return false}}
 async function start(){
   if(typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled()){
-    const authRes=await NcsSupaAuth.refreshSession();
-    if(authRes){setSupaUser(authRes);try{enter()}catch(e){console.error('Supabase session enter failed',e)}return}
+    await NcsSupaAuth.initialize();
+    if(NcsSupaAuth.listDeviceAccounts().length){lockUI('device-pin');return}
     lockUI('supabase');return;
   }
   if(ENC&&!SY()){lockUI('connect');return}if(!S.users&&SY()){try{const r=await getRemote();if(r.ok&&r.rev&&r.state)applyRemote(r)}catch(e){}}if(S.users&&resume())return;S.users?lockUI('login'):lockUI('first')

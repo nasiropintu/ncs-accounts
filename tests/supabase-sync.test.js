@@ -112,4 +112,29 @@ describe('NcsSupaSync — Phase 2 offline outbox & delta sync', () => {
     assert.equal(S.entries.some((e) => e.id === 102 && e.amt === 120), true);
     assert.equal(NcsSupaSync.getCursor().lastPullU, 2005);
   });
+
+  it('keeps sync online when optional brams table returns HTTP 404 on pull and push', async () => {
+    const S = {
+      epoch: 0,
+      entries: [{ id: 201, d: '2026-12-10', t: '12:00', type: 'Sale', desc: 'Print', pay: 'Cash', amt: 20, u: 3001 }],
+      bills: [], products: [], moves: [], cust: [], ltx: [], atts: [], tasks: [],
+      brams: [{ id: 'br_1', serial: 'BR-2026-0001', applicantName: 'Test', u: 3002 }],
+      days: {}, walletDates: [], counts: [], pending: [], history: [], log: []
+    };
+
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes('/rest/v1/brams')) {
+        return { ok: false, status: 404, text: async () => 'table not found', json: async () => ({}) };
+      }
+      return { ok: true, status: 200, text: async () => '', json: async () => ([]) };
+    };
+
+    const pushRes = await NcsSupaSync.push(S);
+    assert.equal(pushRes.ok, true);
+    assert.equal(pushRes.pushed, 1);
+
+    const pullRes = await NcsSupaSync.pull(S, ['entries', 'bills', 'products', 'moves', 'cust', 'ltx', 'atts', 'tasks', 'brams']);
+    assert.equal(pullRes.ok, true);
+  });
 });

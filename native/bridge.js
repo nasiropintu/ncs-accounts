@@ -32,7 +32,10 @@
           return Promise.reject(new Error('Electron OAuth bridge unavailable'));
         }
         return window.NCS_ELECTRON.googleOAuth({ supaUrl: supaUrl, codeChallenge: codeChallenge });
-      }
+      },
+      authStoreGet: function () { return window.NCS_ELECTRON.authStoreGet(); },
+      authStoreSet: function (value) { return window.NCS_ELECTRON.authStoreSet(value); },
+      authStoreClear: function () { return window.NCS_ELECTRON.authStoreClear(); }
     };
     return; // Windows needs nothing else: Electron handles print, downloads and updates itself.
   }
@@ -40,6 +43,9 @@
   var P = cap.Plugins || {};
 
   window.NcsNativeAuth = {
+    authStoreGet: function () { return P.SecureStore.get().then(function (r) { return r && r.value || null; }); },
+    authStoreSet: function (value) { return P.SecureStore.set({ value: value }).then(function (r) { if (!r || !r.ok) throw new Error('Could not save secure device data'); }); },
+    authStoreClear: function () { return P.SecureStore.clear(); },
     signInWithGoogle: function (supaUrl, codeChallenge) {
       return new Promise(function (resolve, reject) {
         if (!P.App || typeof P.App.addListener !== 'function') {

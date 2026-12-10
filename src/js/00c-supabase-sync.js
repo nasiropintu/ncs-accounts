@@ -356,8 +356,17 @@ var NcsSupaSync = (function () {
         if (!err.status) return { ok: false, offline: true, error: err };
         // RLS/403 on a specific table shouldn't trap the whole outbox forever
         if (err.status === 403) {
+          if (tbl === 'brams' && typeof console !== 'undefined') {
+            console.warn('Supabase table "brams" denied this role (HTTP 403); keeping its changes queued while other tables sync.');
+            continue;
+          }
           g.keys.forEach(function (k) { delete box[k]; });
           saveOutbox(box);
+          continue;
+        }
+        // Missing optional/new table (e.g. brams before SQL migration) shouldn't block other tables
+        if (err.status === 404 && tbl === 'brams') {
+          if (typeof console !== 'undefined') console.warn('Supabase table "brams" not found (HTTP 404); skipping cloud push for brams.');
           continue;
         }
         return { ok: false, error: err };
@@ -389,7 +398,16 @@ var NcsSupaSync = (function () {
         return supaSelectSince(cfg, refreshed.session.access_token, table, sinceU, hasUCol, true);
       }
     }
-    if (!res.ok) throw new Error('Supabase select failed (' + table + ' HTTP ' + res.status + ')');
+    if ((res.status === 403 || res.status === 404) && table === 'brams') {
+      if (typeof console !== 'undefined') console.warn('Supabase table "brams" unavailable to this role (HTTP ' + res.status + '); skipping cloud pull for brams.');
+      return [];
+    }
+    if (!res.ok) {
+      var err = new Error('Supabase select failed (' + table + ' HTTP ' + res.status + ')');
+      err.status = res.status;
+      if (res.status === 401) err.authExpired = true;
+      throw err;
+    }
     return await res.json();
   }
 

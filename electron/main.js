@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog, shell, protocol, net, session, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, protocol, net, session, ipcMain, safeStorage } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const fs = require('fs');
 const http = require('http');
@@ -177,6 +177,31 @@ function setupUpdater() {
 }
 
 app.whenReady().then(() => {
+  const authStorePath = path.join(app.getPath('userData'), 'ncs-auth-store.bin');
+  const checkAuthStoreSender = (evt) => {
+    const senderUrl = evt.senderFrame && evt.senderFrame.url || '';
+    if (!senderUrl.startsWith('app://ncs/')) throw new Error('Unauthorized auth store access');
+    if (!safeStorage.isEncryptionAvailable()) throw new Error('OS secure storage is unavailable');
+  };
+  ipcMain.handle('ncs:auth-store-get', async (evt) => {
+    checkAuthStoreSender(evt);
+    try { return safeStorage.decryptString(await fs.promises.readFile(authStorePath)); }
+    catch (e) { if (e && e.code === 'ENOENT') return null; throw e; }
+  });
+  ipcMain.handle('ncs:auth-store-set', async (evt, value) => {
+    checkAuthStoreSender(evt);
+    if (typeof value !== 'string' || value.length > 2000000) throw new Error('Invalid auth store data');
+    const tmp = authStorePath + '.tmp';
+    await fs.promises.writeFile(tmp, safeStorage.encryptString(value), { mode: 0o600 });
+    await fs.promises.rename(tmp, authStorePath);
+    return true;
+  });
+  ipcMain.handle('ncs:auth-store-clear', async (evt) => {
+    checkAuthStoreSender(evt);
+    try { await fs.promises.unlink(authStorePath); } catch (e) { if (!e || e.code !== 'ENOENT') throw e; }
+    return true;
+  });
+
   app.setAppUserModelId('com.ncs.accounts');
   loadVideoGrants();
 

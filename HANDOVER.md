@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.29.0 | ncs-v96 | 2026-12-10
+# NCS Accounts — Handover | v11.30.0 | ncs-v97 | 2026-12-10
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.29.0** (`versionCode 112900`) |
-| **Service worker cache** | `ncs-v96` |
-| **Last entry** | 2026-12-09 (UTC+6)
+| **Current version** | **v11.30.0** (`versionCode 113000`) |
+| **Service worker cache** | `ncs-v97` |
+| **Last entry** | 2026-12-10 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -363,6 +363,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.0 · 2026-12-10 · Codex
+**Staff password onboarding and device PIN sign-in.**
+- Added first sign-in with email/password or Google, mandatory temporary-password replacement, and a 4–6 digit per-device PIN for later unlocks.
+- Added More → Staff & Roles account creation for cashier, stock manager, and accountant accounts. The Edge Function creates Auth and profile records using its server-side service key and returns a one-time temporary password.
+- Added encrypted native session storage using Windows protected storage and Android Keystore; web/PWA uses browser storage.
+- Added `supabase/login-overhaul.sql` and `supabase/functions/manage-staff/index.ts`. Apply the migration and deploy the function once before enabling this release; do not put a service key in app configuration.
+- Build output regenerated; tests not run.
+
 ### v11.27.4 · 2026-12-09 · Codex
 **POST-only sync credentials and hardened Electron file access.**
 - Removed GET credential fallbacks and moved the legacy delta pull credentials into the POST body.
