@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.0 | ncs-v97 | 2026-12-10
+# NCS Accounts — Handover | v11.30.1 | ncs-v98 | 2026-12-10
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.0** (`versionCode 113000`) |
-| **Service worker cache** | `ncs-v97` |
+| **Current version** | **v11.30.1** (`versionCode 113001`) |
+| **Service worker cache** | `ncs-v98` |
 | **Last entry** | 2026-12-10 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -371,6 +371,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Added `supabase/login-overhaul.sql` and `supabase/functions/manage-staff/index.ts`. Apply the migration and deploy the function once before enabling this release; do not put a service key in app configuration.
 - Build output regenerated; tests not run.
 
+### v11.30.1 · 2026-12-10 · Codex
+**Make first-time device PIN setup clear.**
+- If a saved account has no PIN on this device, the lock screen now says so and offers an explicit setup action.
+- Setting the PIN requires a password or Google sign-in first. PINs remain per-device; admins do not set a user's device PIN remotely.
+- Build output regenerated; tests not run.
+
 ### v11.27.4 · 2026-12-09 · Codex
 **POST-only sync credentials and hardened Electron file access.**
 - Removed GET credential fallbacks and moved the legacy delta pull credentials into the POST body.
@@ -669,6 +675,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+
+### v11.30.1 · 2026-12-10 · Codex
+- **Symptom:** a saved account without a device PIN showed only a PIN unlock prompt.
+- **Cause:** startup assumed every cached account already had a device PIN.
+- **Fix:** identify accounts with no PIN, offer PIN setup, and require password or Google re-authentication before creating it.
 
 ### v11.27.3 · 2026-12-09 · Codex
 - **Symptom:** a storage failure could be reported as a successful save even though the IndexedDB fallback had not committed.

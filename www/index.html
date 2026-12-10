@@ -5182,21 +5182,22 @@ function continueSupaAuth(authRes){
   if(NcsSupaAuth.hasDevicePin(U.id)){enter();return}
   lockUI('set-device-pin');
 }
-function lockUI(mode,msg){
+function lockUI(mode,msg,prefill){
   var _rd=$('roleDropdown');if(_rd)_rd.setAttribute('hidden','');
   const lk=$('lk');lk.hidden=false;
   const F=(id,l,t)=>`<div class="f"><label>${l}</label><input id="${id}" type="${t||'password'}" ${t?'':'inputmode="numeric" '}autocomplete="off"></div>`;
   let h,btn='Unlock',title='Sign in';
   if(mode==='supabase'){
-    title='Sign in to NCS';btn='Sign in';
-    h=`<div class="f"><label>Staff ID or Email</label><input id="sid" type="text" placeholder="admin or name@gmail.com" autocomplete="username"></div>`
+    title=prefill?'Sign in to set your device PIN':'Sign in to NCS';btn='Sign in';
+    h=(prefill?'<p class="mut">Sign in once with your account password or Google. Then you can create a PIN for this device.</p>':'')+`<div class="f"><label>Staff ID or Email</label><input id="sid" type="text" placeholder="admin or name@gmail.com" autocomplete="username"></div>`
       +`<div class="f"><label>Password</label><input id="spw" type="password" autocomplete="current-password"></div>`;
   }
   else if(mode==='device-pin'){
     const accounts=NcsSupaAuth.listDeviceAccounts();
-    title='Welcome back';btn='Unlock';
-    h=`<div class="f"><label>Staff account</label><select id="deviceUser">${accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name||a.username||a.email)}${a.role?' · '+esc(a.role):''}</option>`).join('')}</select></div>`+F('p1','4–6 digit device PIN')+
-      `<p class="mut" style="font-size:12px">This PIN unlocks this device only.</p>`;
+    const chosen=accounts.find(a=>a.id===prefill)||accounts[0],pinReady=!!(chosen&&NcsSupaAuth.hasDevicePin(chosen.id));
+    title=pinReady?'Welcome back':'Set up this device';btn=pinReady?'Unlock':'Set up PIN';
+    h=`<div class="f"><label>Staff account</label><select id="deviceUser">${accounts.map(a=>`<option value="${esc(a.id)}"${chosen&&a.id===chosen.id?' selected':''}>${esc(a.full_name||a.username||a.email)}${a.role?' · '+esc(a.role):''}</option>`).join('')}</select></div>`+
+      (pinReady?F('p1','4–6 digit device PIN')+'<p class="mut" style="font-size:12px">This PIN unlocks this device only.</p>':'<p class="mut">No PIN has been set for this account on this device yet. Sign in with your password or Google once to create one.</p>');
   }
   else if(mode==='set-device-pin'){
     title='Create your device PIN';btn='Save PIN';
@@ -5214,14 +5215,18 @@ function lockUI(mode,msg){
   const actions=mode==='supabase'
     ?'<button class="ghost" id="sgg" type="button">Continue with Google</button><button class="go" id="lgo" type="button">Sign in</button>'+(NcsSupaAuth.listDeviceAccounts().length?'<button class="ghost" id="savedAccounts" type="button">Back to saved accounts</button>':'')
     :mode==='device-pin'
-      ?'<button class="go" id="lgo" type="button">Unlock</button><button class="ghost" id="newAccount" type="button">Sign in with another account</button>'
+      ?(NcsSupaAuth.hasDevicePin((NcsSupaAuth.listDeviceAccounts().find(a=>a.id===prefill)||NcsSupaAuth.listDeviceAccounts()[0]||{}).id)
+        ?'<button class="go" id="lgo" type="button">Unlock</button><button class="ghost" id="newAccount" type="button">Sign in with another account</button>'
+        :'<button class="go" id="pinSetup" type="button">Set up PIN</button><button class="ghost" id="newAccount" type="button">Sign in with another account</button>')
       :'<button class="go" id="lgo">'+btn+'</button>';
   lk.innerHTML=`<div class="dlg"><div style="text-align:center;margin-bottom:8px"><img class="lg-b" src="logo-full-black.png" style="height:96px" alt=""><img class="lg-w" src="logo-full-white.png" style="height:96px" alt=""></div><h3>${title}</h3>${h}<div id="le" class="neg"></div><div class="oa">${actions}</div></div>`;
   const err=t=>{try{Sound.buzz()}catch(e){}$('le').textContent=t},v=id=>$(id)?$(id).value:'';
-  if($('sid'))$('sid').focus();else if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();else if($('cp1'))$('cp1').focus();
+  if($('sid')){$('sid').value=prefill||'';$('sid').focus()}else if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();else if($('cp1'))$('cp1').focus();
   if($('fg'))$('fg').onclick=()=>lockUI('recover');
   if($('savedAccounts'))$('savedAccounts').onclick=()=>lockUI('device-pin');
   if($('newAccount'))$('newAccount').onclick=()=>lockUI('supabase');
+  if($('deviceUser'))$('deviceUser').onchange=()=>lockUI('device-pin',null,$('deviceUser').value);
+  if($('pinSetup'))$('pinSetup').onclick=()=>{const a=NcsSupaAuth.listDeviceAccounts().find(x=>x.id===$('deviceUser').value);lockUI('supabase',null,a&&(a.username||a.email)||'')};
   if($('sgg'))$('sgg').onclick=async()=>{
     err('');
     const nativeAuth=window.NcsNativeAuth;
@@ -11568,11 +11573,14 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.0';
+  APP_VERSION='11.30.1';
   VERS.unshift({v:'11.29.0',d:'2026-12-10',t:'BRAMS Module, Task Schedule Edit & Reliability Tests'});
   UPC.unshift({v:'11.29.0',s:'Done',t:['Added Birth Registration (BRAMS) module with separate Govt Fee / Service Charge payments, receipts & reports','Added Board View & Task Details Edit button and BRAMS <-> Task Schedule linking','Added production-linked persistence, task, BRAMS & integration tests']});
   VERS.unshift({v:'11.30.0',d:'2026-12-10',t:'Staff Password Onboarding & Device PIN Sign-In',by:'Codex',n:['Added admin-managed staff account creation without per-user Supabase dashboard work','Added first-sign-in password change, Google/email sign-in, and 4–6 digit per-device PIN unlock','Stored native sign-in sessions with Windows protected storage and Android Keystore']});
   UPC.unshift({v:'11.30.0',s:'Done',t:['Admin adds cashier, stock manager, or accountant accounts in More → Staff & Roles','First sign-in sets a private password and 4–6 digit device PIN; later sign-ins can use the PIN','Windows and Android protect saved sessions with OS-backed encryption']});
+  VERS.unshift({v:'11.30.1',d:'2026-12-10',t:'Clear First-Time Device PIN Setup',by:'Codex',n:['Accounts without a device PIN now get an explicit setup path and a clear sign-in prompt instead of an empty PIN unlock form']});
+  UPC.unshift({v:'11.30.1',s:'Done',t:['First-time device PIN setup is now explicit for saved accounts that do not yet have a PIN']});
+  BUGS.unshift({d:'2026-12-10 --:-- (UTC+6)',v:'11.30.1',w:'Codex',a:'A previously saved account with no device PIN opened a PIN unlock prompt without explaining how to set one',b:'The startup screen treated every cached account as an established PIN account even when no local PIN hash existed',c:'Show an explicit PIN setup action for accounts without a PIN and require one password or Google sign-in before setting it'});
   BUGS.unshift({d:'2026-12-09 23:20 (UTC+6)',v:'11.28.1',w:'Antigravity',a:'Fresh PWA and Android installs automatically logged out ~4 seconds after Supabase sign-in',b:'enter() initialized LRN=0 before initial pull() fetched shop_settings.reboot_n (>0), triggering the 4s rebootN>LRN auto-logout check',c:'Sync LRN to S.rebootN on the first post-login pull and keep Supabase sessions alive via refreshSession()'});
   VERS.unshift({v:'11.28.1',d:'2026-12-09',t:'Fix Auto-Logout After Login on Fresh Android & PWA Installs',by:'Antigravity',n:['Synced initial LRN baseline on first post-login pull so historical shop_settings.reboot_n no longer triggers a false logout after 4 seconds','Refreshed Supabase sessions cleanly instead of locking on short access-token expiry']});
   UPC.unshift({v:'11.28.1',s:'Done',t:['Fixed 4-second auto-logout after login on fresh Android & PWA installs']});
@@ -11829,7 +11837,7 @@ if ('serviceWorker' in navigator) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.0"></script>
-<script src="sync.js?v=11.30.0"></script>
+<script src="diag.js?v=11.30.1"></script>
+<script src="sync.js?v=11.30.1"></script>
 </body>
 </html>

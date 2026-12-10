@@ -601,21 +601,22 @@ function continueSupaAuth(authRes){
   if(NcsSupaAuth.hasDevicePin(U.id)){enter();return}
   lockUI('set-device-pin');
 }
-function lockUI(mode,msg){
+function lockUI(mode,msg,prefill){
   var _rd=$('roleDropdown');if(_rd)_rd.setAttribute('hidden','');
   const lk=$('lk');lk.hidden=false;
   const F=(id,l,t)=>`<div class="f"><label>${l}</label><input id="${id}" type="${t||'password'}" ${t?'':'inputmode="numeric" '}autocomplete="off"></div>`;
   let h,btn='Unlock',title='Sign in';
   if(mode==='supabase'){
-    title='Sign in to NCS';btn='Sign in';
-    h=`<div class="f"><label>Staff ID or Email</label><input id="sid" type="text" placeholder="admin or name@gmail.com" autocomplete="username"></div>`
+    title=prefill?'Sign in to set your device PIN':'Sign in to NCS';btn='Sign in';
+    h=(prefill?'<p class="mut">Sign in once with your account password or Google. Then you can create a PIN for this device.</p>':'')+`<div class="f"><label>Staff ID or Email</label><input id="sid" type="text" placeholder="admin or name@gmail.com" autocomplete="username"></div>`
       +`<div class="f"><label>Password</label><input id="spw" type="password" autocomplete="current-password"></div>`;
   }
   else if(mode==='device-pin'){
     const accounts=NcsSupaAuth.listDeviceAccounts();
-    title='Welcome back';btn='Unlock';
-    h=`<div class="f"><label>Staff account</label><select id="deviceUser">${accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name||a.username||a.email)}${a.role?' · '+esc(a.role):''}</option>`).join('')}</select></div>`+F('p1','4–6 digit device PIN')+
-      `<p class="mut" style="font-size:12px">This PIN unlocks this device only.</p>`;
+    const chosen=accounts.find(a=>a.id===prefill)||accounts[0],pinReady=!!(chosen&&NcsSupaAuth.hasDevicePin(chosen.id));
+    title=pinReady?'Welcome back':'Set up this device';btn=pinReady?'Unlock':'Set up PIN';
+    h=`<div class="f"><label>Staff account</label><select id="deviceUser">${accounts.map(a=>`<option value="${esc(a.id)}"${chosen&&a.id===chosen.id?' selected':''}>${esc(a.full_name||a.username||a.email)}${a.role?' · '+esc(a.role):''}</option>`).join('')}</select></div>`+
+      (pinReady?F('p1','4–6 digit device PIN')+'<p class="mut" style="font-size:12px">This PIN unlocks this device only.</p>':'<p class="mut">No PIN has been set for this account on this device yet. Sign in with your password or Google once to create one.</p>');
   }
   else if(mode==='set-device-pin'){
     title='Create your device PIN';btn='Save PIN';
@@ -633,14 +634,18 @@ function lockUI(mode,msg){
   const actions=mode==='supabase'
     ?'<button class="ghost" id="sgg" type="button">Continue with Google</button><button class="go" id="lgo" type="button">Sign in</button>'+(NcsSupaAuth.listDeviceAccounts().length?'<button class="ghost" id="savedAccounts" type="button">Back to saved accounts</button>':'')
     :mode==='device-pin'
-      ?'<button class="go" id="lgo" type="button">Unlock</button><button class="ghost" id="newAccount" type="button">Sign in with another account</button>'
+      ?(NcsSupaAuth.hasDevicePin((NcsSupaAuth.listDeviceAccounts().find(a=>a.id===prefill)||NcsSupaAuth.listDeviceAccounts()[0]||{}).id)
+        ?'<button class="go" id="lgo" type="button">Unlock</button><button class="ghost" id="newAccount" type="button">Sign in with another account</button>'
+        :'<button class="go" id="pinSetup" type="button">Set up PIN</button><button class="ghost" id="newAccount" type="button">Sign in with another account</button>')
       :'<button class="go" id="lgo">'+btn+'</button>';
   lk.innerHTML=`<div class="dlg"><div style="text-align:center;margin-bottom:8px"><img class="lg-b" src="logo-full-black.png" style="height:96px" alt=""><img class="lg-w" src="logo-full-white.png" style="height:96px" alt=""></div><h3>${title}</h3>${h}<div id="le" class="neg"></div><div class="oa">${actions}</div></div>`;
   const err=t=>{try{Sound.buzz()}catch(e){}$('le').textContent=t},v=id=>$(id)?$(id).value:'';
-  if($('sid'))$('sid').focus();else if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();else if($('cp1'))$('cp1').focus();
+  if($('sid')){$('sid').value=prefill||'';$('sid').focus()}else if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();else if($('cp1'))$('cp1').focus();
   if($('fg'))$('fg').onclick=()=>lockUI('recover');
   if($('savedAccounts'))$('savedAccounts').onclick=()=>lockUI('device-pin');
   if($('newAccount'))$('newAccount').onclick=()=>lockUI('supabase');
+  if($('deviceUser'))$('deviceUser').onchange=()=>lockUI('device-pin',null,$('deviceUser').value);
+  if($('pinSetup'))$('pinSetup').onclick=()=>{const a=NcsSupaAuth.listDeviceAccounts().find(x=>x.id===$('deviceUser').value);lockUI('supabase',null,a&&(a.username||a.email)||'')};
   if($('sgg'))$('sgg').onclick=async()=>{
     err('');
     const nativeAuth=window.NcsNativeAuth;
