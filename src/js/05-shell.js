@@ -4,19 +4,20 @@ const ICO={
   led:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   home:'<path d="M3 9.5L12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 20V9.5z"/><path d="M9 21.5V12h6v9.5"/>',
   task:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 10 2 2 4-4"/><path d="M7 16h10"/>',
+  brams:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 11h6"/>',
   pos:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
   acc:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 2v4M16 2v4"/>',
   prod:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   more:'<circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/>'
 };
 const TABS={
-  admin:['home','task','led','pos','acc','more'],
+  admin:['home','task','brams','led','pos','acc','more'],
   keeper:['pos','task','more'],
-  accountant:['acc','led','task','pos','more'],
-  cashier:['pos','led','task','more']
+  accountant:['acc','brams','led','task','pos','more'],
+  cashier:['pos','brams','led','task','more']
 };
-const TL={home:'Overview',task:'Task Schedule',led:'Ledger',pos:'Counter',acc:'Accounts',more:'More'};
-const TL_BN={home:'ওভারভিউ',task:'কাজের তালিকা',led:'খতিয়ান',pos:'কাউন্টার',acc:'হিসাব',more:'আরও'};
+const TL={home:'Overview',task:'Task Schedule',brams:'Birth Reg.',led:'Ledger',pos:'Counter',acc:'Accounts',more:'More'};
+const TL_BN={home:'ওভারভিউ',task:'কাজের তালিকা',brams:'জন্ম নিবন্ধন',led:'খতিয়ান',pos:'কাউন্টার',acc:'হিসাব',more:'আরও'};
 let CUR=null;
 const role=()=>!U?'':U.role==='admin'?'admin':U.role==='accountant'?'accountant':U.role==='keeper'?'keeper':'cashier',canCost=()=>isA()||role()==='keeper'||role()==='accountant';
 
@@ -67,6 +68,7 @@ function go(v){
   if(v==='acc'){AV=false;if(!window._ncsDateTarget)cur=iso(new Date());window._ncsDateTarget=false;reset();render();try{applyCardSettings()}catch(e){}}
   if(v==='led')ledUI();
   if(v==='task'){if(typeof taskUI==='function')taskUI();}
+  if(v==='brams'){if(typeof bramsUI==='function')bramsUI();}
   if(v==='more')updateMoreTab();
   document.body.classList.toggle('kp',role()==='keeper');
   document.body.classList.toggle('ro',role()==='accountant');
@@ -372,7 +374,7 @@ function openPresetSettings() {
 
   showMain();
 }
-function redrawActiveView(){if(CUR==='home'){homeUI();try{applyCardSettings()}catch(e){}}else if(CUR==='pos'){POS.refresh();if(isCounterStock())POS.prodUI();}else if(CUR==='acc'){render();try{applyCardSettings()}catch(e){}}else if(CUR==='led')ledUI();else if(CUR==='task'){if(typeof taskUI==='function')taskUI();}else if(CUR==='more')updateMoreTab()}
+function redrawActiveView(){if(CUR==='home'){homeUI();try{applyCardSettings()}catch(e){}}else if(CUR==='pos'){POS.refresh();if(isCounterStock())POS.prodUI();}else if(CUR==='acc'){render();try{applyCardSettings()}catch(e){}}else if(CUR==='led')ledUI();else if(CUR==='task'){if(typeof taskUI==='function')taskUI();}else if(CUR==='brams'){if(typeof bramsUI==='function')bramsUI();}else if(CUR==='more')updateMoreTab()}
 function refreshCurrentView(){
   if(!U||!CUR)return;
   var svg=$('refresh').querySelector('svg');

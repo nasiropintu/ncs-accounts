@@ -35,4 +35,23 @@ describe('Production sync merge implementation', () => {
     mergeState(local, {epoch:10,entries:[{id:2,u:12,amt:75}]}, COLS);
     assert.deepEqual(local.entries.map(x=>x.id).sort(), [1,2]);
   });
+
+  it('keeps newer remote tombstone over stale local record on equal epoch', () => {
+    const local = base({entries:[{id:1,u:10,amt:50}]});
+    mergeState(local, {epoch:10,entries:[{id:1,u:25,amt:50,removed:1}]}, COLS);
+    assert.equal(local.entries.length, 1);
+    assert.equal(local.entries[0].removed, 1);
+    assert.equal(local.entries[0].u, 25);
+  });
+
+  it('ignores older remote epoch and replaces local on newer remote epoch', () => {
+    const local = base({epoch:10, entries:[{id:1,u:50,amt:50}]});
+    mergeState(local, {epoch:9, entries:[{id:2,u:99,amt:99}]}, COLS);
+    assert.equal(local.epoch, 10);
+    assert.deepEqual(local.entries.map(x=>x.id), [1]);
+
+    mergeState(local, {epoch:11, entries:[{id:3,u:100,amt:200}]}, COLS);
+    assert.equal(local.epoch, 11);
+    assert.deepEqual(local.entries.map(x=>x.id), [3]);
+  });
 });

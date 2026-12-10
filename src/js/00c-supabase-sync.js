@@ -13,7 +13,8 @@ var NcsSupaSync = (function () {
     cust: 'customers',
     ltx: 'ledger_tx',
     atts: 'attachments',
-    tasks: 'tasks'
+    tasks: 'tasks',
+    brams: 'brams'
   };
 
   var realtimeWs = null;
@@ -187,7 +188,7 @@ var NcsSupaSync = (function () {
     if (role === 'admin') return true;
     if (role === 'accountant') return tableName !== 'shop_settings';
     if (role === 'cashier') {
-      return ['entries', 'bills', 'customers', 'ledger_tx', 'moves', 'tasks'].indexOf(tableName) !== -1;
+      return ['entries', 'bills', 'customers', 'ledger_tx', 'moves', 'tasks', 'brams'].indexOf(tableName) !== -1;
     }
     if (role === 'keeper') {
       return ['products', 'moves', 'tasks'].indexOf(tableName) !== -1;

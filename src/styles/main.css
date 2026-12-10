@@ -1064,9 +1064,12 @@ button:active{transform:scale(.97)}
 .tc-meta-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut);padding:6px 0 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .tc-dates{display:flex;gap:8px}
 .tc-assignee{font-weight:600;color:var(--ink)}
-.tc-actions-bar{display:flex;justify-content:space-between;align-items:center}
-.tc-btn-open{background:none;border:0;color:var(--acc);font-size:12px;font-weight:600;padding:4px 6px;cursor:pointer;border-radius:6px}
-.tc-btn-open:hover{background:var(--soft)}
+.tc-actions-bar{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tc-left-btns{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tc-btn-open,.tc-btn-edit{background:none;border:0;color:var(--acc);font-size:12px;font-weight:600;padding:4px 6px;cursor:pointer;border-radius:6px}
+.tc-btn-open:hover,.tc-btn-edit:hover{background:var(--soft)}
+.tc-btn-edit{color:var(--mut)}
+.tc-btn-edit:hover{color:var(--ink)}
 .tc-advance-btns{display:flex;gap:4px}
 .tc-btn-nav{height:26px;width:26px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-weight:700;font-size:14px;padding:0;transition:all .12s ease}
 .tc-btn-nav:hover{border-color:var(--mut)}

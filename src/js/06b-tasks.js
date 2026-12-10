@@ -63,6 +63,33 @@ function getAllAssignees(){
   return list;
 }
 
+function matchesTaskSearch(t, q){
+  if(!q) return true;
+  var needle = q.trim().toLowerCase();
+  if(!needle) return true;
+  return (t.title||'').toLowerCase().includes(needle) ||
+    (t.desc||'').toLowerCase().includes(needle) ||
+    (t.assignee||'').toLowerCase().includes(needle) ||
+    (Array.isArray(t.tags) && t.tags.some(tag => String(tag).toLowerCase().includes(needle)));
+}
+
+function sortTasks(list){
+  return list.sort((a,b)=>{
+    if(TSK_SORT === 'deadline'){
+      var da = a.deadline || '9999-99-99', db = b.deadline || '9999-99-99';
+      return da.localeCompare(db);
+    }
+    if(TSK_SORT === 'priority'){
+      var pOrder = { urgent: 4, high: 3, medium: 2, low: 1 };
+      return (pOrder[b.priority]||0) - (pOrder[a.priority]||0);
+    }
+    if(TSK_SORT === 'progress'){
+      return (b.progress||0) - (a.progress||0);
+    }
+    return (b.u||0) - (a.u||0); // newest
+  });
+}
+
 function getFilteredTasks(){
   if(!Array.isArray(S.tasks)) S.tasks = [];
   var list = S.tasks.filter(t => !t.removed);
@@ -82,31 +109,10 @@ function getFilteredTasks(){
   }
   
   if(TSK_Q){
-    var q = TSK_Q.trim().toLowerCase();
-    list = list.filter(t => 
-      (t.title||'').toLowerCase().includes(q) ||
-      (t.desc||'').toLowerCase().includes(q) ||
-      (t.assignee||'').toLowerCase().includes(q) ||
-      (Array.isArray(t.tags) && t.tags.some(tag => tag.toLowerCase().includes(q)))
-    );
+    list = list.filter(t => matchesTaskSearch(t, TSK_Q));
   }
   
-  list.sort((a,b)=>{
-    if(TSK_SORT === 'deadline'){
-      var da = a.deadline || '9999-99-99', db = b.deadline || '9999-99-99';
-      return da.localeCompare(db);
-    }
-    if(TSK_SORT === 'priority'){
-      var pOrder = { urgent: 4, high: 3, medium: 2, low: 1 };
-      return (pOrder[b.priority]||0) - (pOrder[a.priority]||0);
-    }
-    if(TSK_SORT === 'progress'){
-      return (b.progress||0) - (a.progress||0);
-    }
-    return (b.u||0) - (a.u||0); // newest
-  });
-  
-  return list;
+  return sortTasks(list);
 }
 
 function taskUI(){
@@ -206,16 +212,13 @@ function renderBoardView(allTasks){
 
   return '<div class="task-kanban-board">' +
     columns.map(col => {
-      var colTasks = allTasks.filter(t => {
+      var colTasks = sortTasks(allTasks.filter(t => {
         if(t.stage !== col.id) return false;
         if(TSK_PRIORITY && t.priority !== TSK_PRIORITY) return false;
         if(TSK_ASSIGNEE && t.assignee !== TSK_ASSIGNEE) return false;
-        if(TSK_Q){
-          var q = TSK_Q.trim().toLowerCase();
-          return (t.title||'').toLowerCase().includes(q) || (t.desc||'').toLowerCase().includes(q) || (t.assignee||'').toLowerCase().includes(q);
-        }
+        if(TSK_Q && !matchesTaskSearch(t, TSK_Q)) return false;
         return true;
-      });
+      }));
 
       return '' +
       '<div class="task-column" data-col-stage="' + col.id + '" style="border-top:3px solid ' + col.border + '">' +
@@ -244,6 +247,7 @@ function renderTaskCard(t){
       taskDeadlineBadge(t) +
     '</div>' +
     '<div class="tc-title">' + esc(t.title) + '</div>' +
+    (t.bramsId ? '<div style="margin:4px 0"><button type="button" class="tc-btn-open" data-tact="open-brams" data-bid="' + esc(t.bramsId) + '" style="padding:2px 6px;font-size:11px;background:var(--soft)">📄 BRAMS · ' + esc(t.bramsSerial || 'Linked') + '</button></div>' : '') +
     (t.desc ? '<div class="tc-desc">' + esc(t.desc) + '</div>' : '') +
     
     /* Progress Bar */
@@ -263,7 +267,10 @@ function renderTaskCard(t){
     
     /* Quick Stage Advance Toolbar */
     '<div class="tc-actions-bar">' +
-      '<button type="button" class="tc-btn-open" data-tact="open" data-tid="' + t.id + '">' + lb('Details & Notes', 'বিস্তারিত ও নোট') + ' (' + (t.notes?t.notes.length:0) + ')</button>' +
+      '<div class="tc-left-btns">' +
+        '<button type="button" class="tc-btn-open" data-tact="open" data-tid="' + t.id + '">' + lb('Details & Notes', 'বিস্তারিত ও নোট') + ' (' + (t.notes?t.notes.length:0) + ')</button>' +
+        '<button type="button" class="tc-btn-edit" data-tact="edit" data-tid="' + t.id + '" title="' + lb('Edit Task', 'কাজ সম্পাদনা') + '">✏️ ' + lb('Edit', 'এডিট') + '</button>' +
+      '</div>' +
       '<div class="tc-advance-btns">' +
         (t.stage !== 'pending' ? '<button type="button" class="tc-btn-nav" data-tact="prev-stage" data-tid="' + t.id + '" title="' + lb('Previous Stage', 'পূর্ববর্তী ধাপ') + '">‹</button>' : '') +
         (t.stage !== 'complete' ? '<button type="button" class="tc-btn-nav primary" data-tact="next-stage" data-tid="' + t.id + '" title="' + lb('Advance Stage', 'পরবর্তী ধাপ') + '">›</button>' : '') +
@@ -305,6 +312,7 @@ function renderListView(tasks){
             '<td><span class="t-stage-chip" style="color:' + s.color + ';background:' + s.bg + '">' + s.icon + ' ' + (S.lang==='bn'?s.bn:s.en) + '</span></td>' +
             '<td class="d">' +
               '<b class="task-table-title" data-tact="open" data-tid="' + t.id + '">' + esc(t.title) + '</b>' +
+              (t.bramsId ? ' <button type="button" class="lnk" data-tact="open-brams" data-bid="' + esc(t.bramsId) + '" style="font-size:11px">📄 ' + esc(t.bramsSerial || 'BRAMS') + '</button>' : '') +
               (t.desc ? '<small class="mut">' + esc(t.desc) + '</small>' : '') +
               (t.tags && t.tags.length ? '<div class="task-tags-row">' + t.tags.map(tag=>'<span class="task-tag-chip">#'+esc(tag)+'</span>').join('') + '</div>' : '') +
             '</td>' +
@@ -398,6 +406,13 @@ function bindTaskEvents(){
       var actionBtn = e.target.closest('[data-tact]');
       if(!actionBtn) return;
       var act = actionBtn.dataset.tact;
+      if(act === 'open-brams'){
+        var bid = actionBtn.dataset.bid;
+        var bApp = Array.isArray(S.brams) ? S.brams.find(x => x.id === bid && !x.removed) : null;
+        if(bApp && typeof openBramsDetail === 'function') openBramsDetail(bApp);
+        else ltoast(lb('Linked BRAMS application not found', 'যুক্ত BRAMS আবেদন পাওয়া যায়নি'));
+        return;
+      }
       var tid = actionBtn.dataset.tid;
       var task = S.tasks.find(x => x.id === tid);
       if(!task) return;
@@ -476,6 +491,7 @@ function openTaskForm(task){
   };
 
   var assignees = getAllAssignees();
+  if(t.assignee && !assignees.includes(t.assignee)) assignees.push(t.assignee);
 
   var body = '' +
   '<div class="f"><label>' + lb('Task Title *', 'কাজের শিরোনাম *') + '</label><input id="tfTitle" value="' + esc(t.title) + '" required maxlength="120" placeholder="' + lb('e.g. Restock printer paper, Fix machine...', 'যেমন: ফটোকপি কাগজ অর্ডার, মেশিন মেরামত...') + '"></div>' +
@@ -592,10 +608,14 @@ function openTaskDetail(t){
         '<span class="t-stage-chip" style="color:' + s.color + ';background:' + s.bg + '">' + s.icon + ' ' + (S.lang==='bn'?s.bn:s.en) + '</span> ' +
         '<span class="tc-priority-chip" style="color:' + p.color + ';background:' + p.bg + '">' + (S.lang==='bn'?p.bn:p.en) + '</span>' +
       '</div>' +
-      taskDeadlineBadge(t) +
+      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+        taskDeadlineBadge(t) +
+        '<button type="button" class="ghost" id="tdBtnEdit" style="height:28px;font-size:12px;padding:0 10px">✏️ ' + lb('Edit', 'এডিট') + '</button>' +
+      '</div>' +
     '</div>' +
 
     '<h3 style="margin:0 0 8px;font-size:17px">' + esc(t.title) + '</h3>' +
+    (t.bramsId ? '<div style="margin:0 0 10px"><button type="button" class="ghost" id="tdBtnOpenBrams" style="height:28px;font-size:12px;padding:0 10px">📄 ' + lb('Open Linked BRAMS', 'যুক্ত BRAMS দেখুন') + ': ' + esc(t.bramsSerial || t.bramsId) + '</button></div>' : '') +
     (t.desc ? '<p style="margin:0 0 12px;font-size:13.5px;color:var(--mut);line-height:1.5">' + esc(t.desc) + '</p>' : '') +
 
     /* Progress interactive slider */
@@ -668,6 +688,17 @@ function openTaskDetail(t){
   }
 
   $('ob').onclick = function(e){
+    if(e.target.closest && e.target.closest('#tdBtnOpenBrams')){
+      var bApp = Array.isArray(S.brams) ? S.brams.find(x => x.id === t.bramsId && !x.removed) : null;
+      if(bApp && typeof openBramsDetail === 'function') openBramsDetail(bApp);
+      else ltoast(lb('Linked BRAMS application not found', 'যুক্ত BRAMS আবেদন পাওয়া যায়নি'));
+      return;
+    }
+    if(e.target.closest && e.target.closest('#tdBtnEdit')){
+      openTaskForm(t);
+      return;
+    }
+
     var stepBtn = e.target.closest('[data-prog-step]');
     if(stepBtn){
       var v = +stepBtn.dataset.progStep;
