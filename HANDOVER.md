@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.28.1 | ncs-v95 | 2026-12-09
+# NCS Accounts — Handover | v11.29.0 | ncs-v96 | 2026-12-10
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.28.1** (`versionCode 112801`) |
-| **Service worker cache** | `ncs-v95` |
+| **Current version** | **v11.29.0** (`versionCode 112900`) |
+| **Service worker cache** | `ncs-v96` |
 | **Last entry** | 2026-12-09 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
