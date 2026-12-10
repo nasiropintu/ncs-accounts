@@ -235,19 +235,17 @@ var NcsSupaAuth = (function () {
   async function fetchProfile(accessToken, userId) {
     var c = getConfig();
     if (!c.url || !c.anonKey) throw new Error('Supabase is not configured');
-    var endpoint = c.url + '/rest/v1/profiles?id=eq.' + encodeURIComponent(userId) + '&select=id,username,email,full_name,role,active,needs_password_change&limit=1';
-    var res = await fetch(endpoint, {
-      method: 'GET',
-      headers: {
-        apikey: c.anonKey,
-        Authorization: 'Bearer ' + accessToken,
-        Accept: 'application/json'
-      }
-    });
+    var base = c.url + '/rest/v1/profiles?id=eq.' + encodeURIComponent(userId) + '&select=id,username,email,full_name,role,active';
+    var headers = { apikey: c.anonKey, Authorization: 'Bearer ' + accessToken, Accept: 'application/json' };
+    var res = await fetch(base + ',needs_password_change&limit=1', { method: 'GET', headers: headers });
+    // Existing shops can sign in and set a local PIN before the optional onboarding
+    // migration is applied. New staff onboarding still requires that migration.
+    if (res.status === 400) res = await fetch(base + '&limit=1', { method: 'GET', headers: headers });
     if (!res.ok) throw new Error('Failed to load user profile (HTTP ' + res.status + ')');
     var rows = await res.json();
     var profile = Array.isArray(rows) ? rows[0] : null;
     if (!profile) throw new Error('Account is not registered in shop staff profiles');
+    if (typeof profile.needs_password_change !== 'boolean') profile.needs_password_change = false;
     if (!profile.active) throw new Error('Account is deactivated by admin');
     return profile;
   }

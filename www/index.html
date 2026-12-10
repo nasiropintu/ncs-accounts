@@ -3295,19 +3295,17 @@ var NcsSupaAuth = (function () {
   async function fetchProfile(accessToken, userId) {
     var c = getConfig();
     if (!c.url || !c.anonKey) throw new Error('Supabase is not configured');
-    var endpoint = c.url + '/rest/v1/profiles?id=eq.' + encodeURIComponent(userId) + '&select=id,username,email,full_name,role,active,needs_password_change&limit=1';
-    var res = await fetch(endpoint, {
-      method: 'GET',
-      headers: {
-        apikey: c.anonKey,
-        Authorization: 'Bearer ' + accessToken,
-        Accept: 'application/json'
-      }
-    });
+    var base = c.url + '/rest/v1/profiles?id=eq.' + encodeURIComponent(userId) + '&select=id,username,email,full_name,role,active';
+    var headers = { apikey: c.anonKey, Authorization: 'Bearer ' + accessToken, Accept: 'application/json' };
+    var res = await fetch(base + ',needs_password_change&limit=1', { method: 'GET', headers: headers });
+    // Existing shops can sign in and set a local PIN before the optional onboarding
+    // migration is applied. New staff onboarding still requires that migration.
+    if (res.status === 400) res = await fetch(base + '&limit=1', { method: 'GET', headers: headers });
     if (!res.ok) throw new Error('Failed to load user profile (HTTP ' + res.status + ')');
     var rows = await res.json();
     var profile = Array.isArray(rows) ? rows[0] : null;
     if (!profile) throw new Error('Account is not registered in shop staff profiles');
+    if (typeof profile.needs_password_change !== 'boolean') profile.needs_password_change = false;
     if (!profile.active) throw new Error('Account is deactivated by admin');
     return profile;
   }
@@ -11573,13 +11571,16 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.1';
+  APP_VERSION='11.30.2';
   VERS.unshift({v:'11.29.0',d:'2026-12-10',t:'BRAMS Module, Task Schedule Edit & Reliability Tests'});
   UPC.unshift({v:'11.29.0',s:'Done',t:['Added Birth Registration (BRAMS) module with separate Govt Fee / Service Charge payments, receipts & reports','Added Board View & Task Details Edit button and BRAMS <-> Task Schedule linking','Added production-linked persistence, task, BRAMS & integration tests']});
   VERS.unshift({v:'11.30.0',d:'2026-12-10',t:'Staff Password Onboarding & Device PIN Sign-In',by:'Codex',n:['Added admin-managed staff account creation without per-user Supabase dashboard work','Added first-sign-in password change, Google/email sign-in, and 4–6 digit per-device PIN unlock','Stored native sign-in sessions with Windows protected storage and Android Keystore']});
   UPC.unshift({v:'11.30.0',s:'Done',t:['Admin adds cashier, stock manager, or accountant accounts in More → Staff & Roles','First sign-in sets a private password and 4–6 digit device PIN; later sign-ins can use the PIN','Windows and Android protect saved sessions with OS-backed encryption']});
   VERS.unshift({v:'11.30.1',d:'2026-12-10',t:'Clear First-Time Device PIN Setup',by:'Codex',n:['Accounts without a device PIN now get an explicit setup path and a clear sign-in prompt instead of an empty PIN unlock form']});
   UPC.unshift({v:'11.30.1',s:'Done',t:['First-time device PIN setup is now explicit for saved accounts that do not yet have a PIN']});
+  VERS.unshift({v:'11.30.2',d:'2026-12-10',t:'Allow PIN Setup Before the Profile Migration',by:'Codex',n:['Existing accounts can finish sign-in and set a device PIN when the optional needs_password_change profile field is not installed yet']});
+  UPC.unshift({v:'11.30.2',s:'Done',t:['Profile loading falls back for existing accounts when the login-overhaul SQL migration has not been applied']});
+  BUGS.unshift({d:'2026-12-10 --:-- (UTC+6)',v:'11.30.2',w:'Codex',a:'Correct account password still failed with Failed to load user profile (HTTP 400), blocking PIN setup',b:'Profile loading selected needs_password_change before the one-time login-overhaul migration had added that optional column',c:'Retry the existing profile query without needs_password_change on HTTP 400 and default the flag to false for existing accounts'});
   BUGS.unshift({d:'2026-12-10 --:-- (UTC+6)',v:'11.30.1',w:'Codex',a:'A previously saved account with no device PIN opened a PIN unlock prompt without explaining how to set one',b:'The startup screen treated every cached account as an established PIN account even when no local PIN hash existed',c:'Show an explicit PIN setup action for accounts without a PIN and require one password or Google sign-in before setting it'});
   BUGS.unshift({d:'2026-12-09 23:20 (UTC+6)',v:'11.28.1',w:'Antigravity',a:'Fresh PWA and Android installs automatically logged out ~4 seconds after Supabase sign-in',b:'enter() initialized LRN=0 before initial pull() fetched shop_settings.reboot_n (>0), triggering the 4s rebootN>LRN auto-logout check',c:'Sync LRN to S.rebootN on the first post-login pull and keep Supabase sessions alive via refreshSession()'});
   VERS.unshift({v:'11.28.1',d:'2026-12-09',t:'Fix Auto-Logout After Login on Fresh Android & PWA Installs',by:'Antigravity',n:['Synced initial LRN baseline on first post-login pull so historical shop_settings.reboot_n no longer triggers a false logout after 4 seconds','Refreshed Supabase sessions cleanly instead of locking on short access-token expiry']});
@@ -11837,7 +11838,7 @@ if ('serviceWorker' in navigator) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.1"></script>
-<script src="sync.js?v=11.30.1"></script>
+<script src="diag.js?v=11.30.2"></script>
+<script src="sync.js?v=11.30.2"></script>
 </body>
 </html>

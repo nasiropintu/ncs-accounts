@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.1 | ncs-v98 | 2026-12-10
+# NCS Accounts — Handover | v11.30.2 | ncs-v99 | 2026-12-10
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.1** (`versionCode 113001`) |
-| **Service worker cache** | `ncs-v98` |
+| **Current version** | **v11.30.2** (`versionCode 113002`) |
+| **Service worker cache** | `ncs-v99` |
 | **Last entry** | 2026-12-10 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -377,6 +377,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Setting the PIN requires a password or Google sign-in first. PINs remain per-device; admins do not set a user's device PIN remotely.
 - Build output regenerated; tests not run.
 
+### v11.30.2 · 2026-12-10 · Codex
+**Allow existing accounts to set a device PIN before the schema migration.**
+- The profile request retries without `needs_password_change` when PostgREST returns HTTP 400, allowing existing accounts to sign in while the optional login migration is pending.
+- New staff creation and forced temporary-password changes still require the one-time login migration and function deployment.
+- Build output regenerated; tests not run.
+
 ### v11.27.4 · 2026-12-09 · Codex
 **POST-only sync credentials and hardened Electron file access.**
 - Removed GET credential fallbacks and moved the legacy delta pull credentials into the POST body.
@@ -680,6 +686,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - **Symptom:** a saved account without a device PIN showed only a PIN unlock prompt.
 - **Cause:** startup assumed every cached account already had a device PIN.
 - **Fix:** identify accounts with no PIN, offer PIN setup, and require password or Google re-authentication before creating it.
+
+### v11.30.2 · 2026-12-10 · Codex
+- **Symptom:** a correct account password was followed by `Failed to load user profile (HTTP 400)` and PIN setup could not continue.
+- **Cause:** the profile query requested `needs_password_change` before the one-time SQL migration had added that column.
+- **Fix:** retry the profile query without the optional column on HTTP 400 and default the flag to false for existing accounts.
 
 ### v11.27.3 · 2026-12-09 · Codex
 - **Symptom:** a storage failure could be reported as a successful save even though the IndexedDB fallback had not committed.
