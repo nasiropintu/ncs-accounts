@@ -34,7 +34,8 @@ var NcsSupaAuth = (function () {
     var anonKey = String(cfg.SUPABASE_ANON_KEY || '').trim();
     var mode = String(cfg.AUTH_MODE || 'legacy').trim().toLowerCase();
     var domain = String(cfg.SUPABASE_EMAIL_DOMAIN || 'ncs.local').trim().toLowerCase();
-    return { mode: mode, url: url, anonKey: anonKey, domain: domain };
+    var adminEmail = String(cfg.SUPABASE_ADMIN_EMAIL || '').trim().toLowerCase();
+    return { mode: mode, url: url, anonKey: anonKey, domain: domain, adminEmail: adminEmail };
   }
 
   function isSupabaseEnabled() {
@@ -46,7 +47,9 @@ var NcsSupaAuth = (function () {
     var raw = String(idOrEmail || '').trim().toLowerCase();
     if (!raw) return '';
     if (raw.indexOf('@') !== -1) return raw;
-    var domain = String(domainOverride || getConfig().domain || 'ncs.local').trim().toLowerCase();
+    var cfg = getConfig();
+    if (raw === 'admin' && cfg.adminEmail) return cfg.adminEmail;
+    var domain = String(domainOverride || cfg.domain || 'ncs.local').trim().toLowerCase();
     return raw.replace(/\s+/g, '') + '@' + domain;
   }
 

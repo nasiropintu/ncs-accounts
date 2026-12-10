@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.4 | ncs-v101 | 2026-12-10
+# NCS Accounts — Handover | v11.30.5 | ncs-v102 | 2026-12-10
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.4** (`versionCode 113004`) |
-| **Service worker cache** | `ncs-v101` |
+| **Current version** | **v11.30.5** (`versionCode 113005`) |
+| **Service worker cache** | `ncs-v102` |
 | **Last entry** | 2026-12-10 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -388,6 +388,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - PIN save now confirms that native protected storage or browser storage returns the saved value; the screen shows progress and the actual storage error if it fails.
 - Google sign-in checks the Supabase public auth settings first and explains when Google OAuth is not enabled, instead of opening a browser that will wait until timeout.
 - Enabling Google still requires a Google OAuth web client ID and secret in Supabase. These credentials are not stored in the app.
+- Build output regenerated; tests not run.
+
+### v11.30.5 · 2026-12-10 · Codex
+**Map the admin login shortcut to the configured admin email.**
+- The recording showed Supabase rejecting the login before PIN setup. The short ID `admin` was being converted to `admin@ncs.local`, even though the shop admin signs in with a Gmail address.
+- Added `SUPABASE_ADMIN_EMAIL` configuration and mapped only the short `admin` alias to that address. The user's password remains verified by Supabase.
+- Added the email to the local ignored `config.js`; the value is not committed.
 - Build output regenerated; tests not run.
 
 ### v11.30.4 · 2026-12-10 · Codex

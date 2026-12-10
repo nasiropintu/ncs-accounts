@@ -63,7 +63,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.4';
+  APP_VERSION='11.30.5';
+  VERS.unshift({v:'11.30.5',d:'2026-12-10',t:'Resolve the Admin Login Email Shortcut',by:'Codex',n:['The short admin login ID now maps to the configured Supabase admin email instead of the generic ncs.local address']});
+  UPC.unshift({v:'11.30.5',s:'Done',t:['Admin can sign in with the short ID when SUPABASE_ADMIN_EMAIL is configured']});
   VERS.unshift({v:'11.29.0',d:'2026-12-10',t:'BRAMS Module, Task Schedule Edit & Reliability Tests'});
   UPC.unshift({v:'11.29.0',s:'Done',t:['Added Birth Registration (BRAMS) module with separate Govt Fee / Service Charge payments, receipts & reports','Added Board View & Task Details Edit button and BRAMS <-> Task Schedule linking','Added production-linked persistence, task, BRAMS & integration tests']});
   VERS.unshift({v:'11.30.0',d:'2026-12-10',t:'Staff Password Onboarding & Device PIN Sign-In',by:'Codex',n:['Added admin-managed staff account creation without per-user Supabase dashboard work','Added first-sign-in password change, Google/email sign-in, and 4–6 digit per-device PIN unlock','Stored native sign-in sessions with Windows protected storage and Android Keystore']});
