@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.3 | ncs-v100 | 2026-12-10
+# NCS Accounts — Handover | v11.30.4 | ncs-v101 | 2026-12-10
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.3** (`versionCode 113003`) |
-| **Service worker cache** | `ncs-v100` |
+| **Current version** | **v11.30.4** (`versionCode 113004`) |
+| **Service worker cache** | `ncs-v101` |
 | **Last entry** | 2026-12-10 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -390,6 +390,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Enabling Google still requires a Google OAuth web client ID and secret in Supabase. These credentials are not stored in the app.
 - Build output regenerated; tests not run.
 
+### v11.30.4 · 2026-12-10 · Codex
+**Make PIN setup complete cleanly and add PIN changes in Settings.**
+- After successful login, staff can choose **Set PIN now** or continue without one and set it later in More → System Settings.
+- A PIN that was saved successfully now gets a dedicated confirmation screen if the main app throws while opening; the screen offers Continue and reports the app-opening error.
+- Added a signed-in System Settings action to set or change the current device PIN. The PIN remains device-specific and is stored as a salted verifier.
+- The requested `332211` is not embedded in the application or stored in Supabase as a shared default. After the update, enter it twice on the setup screen to set it on this device; use System Settings to change it later.
+- Build output regenerated; tests not run.
+
 ### v11.27.4 · 2026-12-09 · Codex
 **POST-only sync credentials and hardened Electron file access.**
 - Removed GET credential fallbacks and moved the legacy delta pull credentials into the POST body.
@@ -703,6 +711,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - **Symptom:** users could not tell whether PIN save was working; Google login could hang until timeout when disabled.
 - **Cause:** PIN persistence had no progress/read-back confirmation, and OAuth launched without checking provider availability.
 - **Fix:** add PIN save progress and store verification; preflight Supabase auth settings and show a Google provider configuration message.
+
+### v11.30.4 · 2026-12-10 · Codex
+- **Symptom:** saving a PIN could appear to jump back to unlock if the app failed while opening; there was no control for changing the Supabase device PIN later.
+- **Cause:** the PIN success path attempted to open the app immediately, and settings only included the legacy PIN action.
+- **Fix:** show a saved confirmation with a Continue action and add an authenticated System Settings control to change this device's PIN.
 
 ### v11.27.3 · 2026-12-09 · Codex
 - **Symptom:** a storage failure could be reported as a successful save even though the IndexedDB fallback had not committed.
