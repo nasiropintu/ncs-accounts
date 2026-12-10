@@ -63,7 +63,11 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.5';
+  APP_VERSION='11.30.7';
+  VERS.unshift({v:'11.30.7',d:'2026-12-11',t:'Remove Supabase Device PIN Setup',by:'Codex',n:['Supabase sign-in opens the app directly without any PIN setup prompt','Removed device PIN creation from the sign-in and Settings screens; accounts with an existing device PIN can still unlock with it']});
+  UPC.unshift({v:'11.30.7',s:'Done',t:['Removed Supabase device PIN setup flow','Successful email/password or Google login enters the app directly']});
+  VERS.unshift({v:'11.30.6',d:'2026-12-11',t:'Make PIN Setup Optional After Login',by:'Codex',n:['After successful Supabase sign-in, clearly offer Continue without PIN as the primary action; PIN can be set later in Settings']});
+  UPC.unshift({v:'11.30.6',s:'Done',t:['Clarified that a device PIN is optional and made Continue without PIN the primary post-login action']});
   VERS.unshift({v:'11.30.5',d:'2026-12-10',t:'Resolve the Admin Login Email Shortcut',by:'Codex',n:['The short admin login ID now maps to the configured Supabase admin email instead of the generic ncs.local address']});
   UPC.unshift({v:'11.30.5',s:'Done',t:['Admin can sign in with the short ID when SUPABASE_ADMIN_EMAIL is configured']});
   VERS.unshift({v:'11.29.0',d:'2026-12-10',t:'BRAMS Module, Task Schedule Edit & Reliability Tests'});

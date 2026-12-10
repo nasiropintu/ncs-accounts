@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.30.5 | ncs-v102 | 2026-12-10
+# NCS Accounts — Handover | v11.30.7 | ncs-v104 | 2026-12-11
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.5** (`versionCode 113005`) |
-| **Service worker cache** | `ncs-v102` |
-| **Last entry** | 2026-12-10 (UTC+6)
+| **Current version** | **v11.30.7** (`versionCode 113007`) |
+| **Service worker cache** | `ncs-v104` |
+| **Last entry** | 2026-12-11 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -388,6 +388,18 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - PIN save now confirms that native protected storage or browser storage returns the saved value; the screen shows progress and the actual storage error if it fails.
 - Google sign-in checks the Supabase public auth settings first and explains when Google OAuth is not enabled, instead of opening a browser that will wait until timeout.
 - Enabling Google still requires a Google OAuth web client ID and secret in Supabase. These credentials are not stored in the app.
+- Build output regenerated; tests not run.
+
+### v11.30.7 · 2026-12-11 · Codex
+**Remove device PIN setup from Supabase login.**
+- Successful Supabase sign-in now enters the app directly; there is no PIN choice or PIN creation step.
+- Removed device PIN creation from Settings and the auth API. Accounts that already have a device PIN can still unlock with it; accounts without one use their account password.
+- Build output regenerated; tests not run.
+
+### v11.30.6 · 2026-12-11 · Codex
+**Make it obvious that PIN setup can be skipped after login.**
+- Supabase logs show password auth succeeded and the profile fallback returned HTTP 200; the app had no subsequent data requests, consistent with it waiting at the post-login PIN choice screen.
+- The post-login screen now states "You are signed in" and marks the device PIN as optional. Its primary action is **Continue without PIN**; PIN setup remains available immediately or later in Settings.
 - Build output regenerated; tests not run.
 
 ### v11.30.5 · 2026-12-10 · Codex

@@ -179,23 +179,6 @@ var NcsSupaAuth = (function () {
     return !!(deviceStoreReady && deviceState.pins && deviceState.pins[userId]);
   }
 
-  async function setDevicePin(userId, pin) {
-    await initializeDeviceStore();
-    if (!userId || !/^\d{4,6}$/.test(String(pin || ''))) throw new Error('PIN must be 4 to 6 digits');
-    if (typeof crypto === 'undefined' || !crypto.subtle || typeof TextEncoder === 'undefined') throw new Error('Secure PIN setup is unavailable in this app window. Update and reopen NCS Accounts, then try again.');
-    var salt = new Uint8Array(16);
-    crypto.getRandomValues(salt);
-    var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
-    var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: 310000, hash: 'SHA-256' }, key, 256);
-    deviceState.pins[userId] = {
-      salt: Array.from(salt).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''),
-      hash: Array.from(new Uint8Array(bits)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''),
-      iterations: 310000
-    };
-    delete deviceState.pinLocks[userId];
-    await persistDeviceState();
-  }
-
   async function verifyDevicePin(userId, pin) {
     await initializeDeviceStore();
     var lock = deviceState.pinLocks[userId] || { attempts: 0, until: 0 };
@@ -503,7 +486,6 @@ var NcsSupaAuth = (function () {
     initialize: initializeDeviceStore,
     listDeviceAccounts: listDeviceAccounts,
     hasDevicePin: hasDevicePin,
-    setDevicePin: setDevicePin,
     verifyDevicePin: verifyDevicePin,
     activateDeviceAccount: activateDeviceAccount,
     lockDeviceAccount: lockDeviceAccount,

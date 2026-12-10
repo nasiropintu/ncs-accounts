@@ -441,24 +441,7 @@ function applyTheme(){
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();
  $('set').onclick=()=>{const supaMode=typeof NcsSupaAuth!=='undefined'&&NcsSupaAuth.isSupabaseEnabled();const legacySyncHtml=supaMode?'':`<div class="f"><label>${lb('Google Sheet sync URL (Web App)','গুগল শিট সিঙ্ক URL (ওয়েব অ্যাপ)')}</label><input id="s4" value="${esc(syncUrl())}"></div><div class="f"><label>${lb('Sync API Key / Token','সিঙ্ক এপিআই কী / টোকেন')}</label><input id="s5" type="password" value="${esc(syncKey())}"></div><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="testSyncConn" style="height:32px;font-size:12.5px">⚡ ${lb('Test Connection','সংযোগ পরীক্ষা')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Clear Credentials','ক্রেডেনশিয়াল মুছুন')}</button><div id="testSyncStatus" style="font-size:12.5px"></div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> <button type="button" class="ghost" id="ssu">${lb('Secure sync setup','সিকিউর সিঙ্ক সেটআপ')}</button> `;const backupHint=supaMode?lb('Backups are JSON files you download to keep an offline copy. Data is stored locally and synced with Supabase cloud.','ব্যাকআপ হলো অফলাইন কপির জন্য ডাউনলোড করা JSON ফাইল। তথ্য লোকালে সংরক্ষিত থাকে এবং সুপাবেস ক্লাউডে সিঙ্ক হয়।'):lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}if(!supaMode&&$('s4')&&$('s5')){const u4=$('s4').value.trim(),k5=$('s5').value.trim();if(u4&&k5){S.sync={url:u4,key:k5};try{localStorage.setItem('ncs_sync_url',u4);localStorage.setItem('ncs_sync_key',k5)}catch(e){}}else{S.sync=null;try{localStorage.removeItem('ncs_sync_url');localStorage.removeItem('ncs_sync_key')}catch(e){}}}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
- $('set').addEventListener('click',()=>setTimeout(()=>{
-   if(!U||!U.supa||!NcsSupaAuth.isSupabaseEnabled()||!$('ob'))return;
-   if($('changeDevicePin'))return;
-   const wrap=document.createElement('div');wrap.className='f';wrap.style.marginTop='12px';
-   wrap.innerHTML='<button type="button" class="ghost" id="changeDevicePin">Set or change this device PIN</button><small class="mut" style="display:block;margin-top:5px">PIN applies only to this device. Enter your new PIN twice.</small>';
-   $('ob').appendChild(wrap);
- },0));
  $('ob').addEventListener('click', async e => {
-    if(e.target.closest('#changeDevicePin')){
-      const uid=U&&U.id,email=U&&U.email||'';
-      ask('Change this device PIN','<p class="mut">For '+esc(email||'the signed-in account')+' on this device.</p><div class="f"><label>New PIN (4–6 digits)</label><input id="dcp1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div class="f"><label>Confirm new PIN</label><input id="dcp2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>',async()=>{
-        const pin=$('dcp1').value;
-        if(!/^\d{4,6}$/.test(pin)||pin!==$('dcp2').value){alert('PINs must match and contain 4–6 digits.');return false}
-        try{await NcsSupaAuth.setDevicePin(uid,pin);ltoast('Device PIN changed successfully');return true}
-        catch(ex){alert(ex&&ex.message?ex.message:'Could not save the device PIN');return false}
-      },'Save PIN',1);
-      return;
-    }
     if (e.target.id === 'testSyncConn') {
       const u = $('s4') ? $('s4').value.trim() : syncUrl();
       const k = $('s5') ? $('s5').value.trim() : syncKey();
@@ -615,8 +598,7 @@ function setSupaUser(authRes){
 function continueSupaAuth(authRes){
   setSupaUser(authRes);
   if(authRes.profile&&authRes.profile.needs_password_change){lockUI('change-password');return}
-  if(NcsSupaAuth.hasDevicePin(U.id)){enter();return}
-  lockUI('pin-choice');
+  enter();
 }
 function lockUI(mode,msg,prefill){
   var _rd=$('roleDropdown');if(_rd)_rd.setAttribute('hidden','');
@@ -624,28 +606,16 @@ function lockUI(mode,msg,prefill){
   const F=(id,l,t)=>`<div class="f"><label>${l}</label><input id="${id}" type="${t||'password'}" ${t?'':'inputmode="numeric" '}autocomplete="off"></div>`;
   let h,btn='Unlock',title='Sign in';
   if(mode==='supabase'){
-    title=prefill?'Sign in to set your device PIN':'Sign in to NCS';btn='Sign in';
-    h=(prefill?'<p class="mut">Sign in once with your account password or Google. Then you can create a PIN for this device.</p>':'')+`<div class="f"><label>Staff ID or Email</label><input id="sid" type="text" placeholder="admin or name@gmail.com" autocomplete="username"></div>`
+    title='Sign in to NCS';btn='Sign in';
+    h=`<div class="f"><label>Staff ID or Email</label><input id="sid" type="text" placeholder="admin or name@gmail.com" autocomplete="username"></div>`
       +`<div class="f"><label>Password</label><input id="spw" type="password" autocomplete="current-password"></div>`;
   }
   else if(mode==='device-pin'){
     const accounts=NcsSupaAuth.listDeviceAccounts();
     const chosen=accounts.find(a=>a.id===prefill)||accounts[0],pinReady=!!(chosen&&NcsSupaAuth.hasDevicePin(chosen.id));
-    title=pinReady?'Welcome back':'Set up this device';btn=pinReady?'Unlock':'Set up PIN';
+    title=pinReady?'Welcome back':'Sign in again';btn=pinReady?'Unlock':'Sign in with password';
     h=`<div class="f"><label>Staff account</label><select id="deviceUser">${accounts.map(a=>`<option value="${esc(a.id)}"${chosen&&a.id===chosen.id?' selected':''}>${esc(a.full_name||a.username||a.email)}${a.role?' · '+esc(a.role):''}</option>`).join('')}</select></div>`+
-      (pinReady?F('p1','4–6 digit device PIN')+'<p class="mut" style="font-size:12px">This PIN unlocks this device only.</p>':'<p class="mut">No PIN has been set for this account on this device yet. Sign in with your password or Google once to create one.</p>');
-  }
-  else if(mode==='set-device-pin'){
-    title='Create your device PIN';btn='Save PIN';
-    h='<p class="mut">Choose a new 4–6 digit PIN and enter it twice. This PIN is only for this device; your account password remains your recovery sign-in.</p>'+F('p1','4–6 digit PIN')+F('p2','Confirm PIN');
-  }
-  else if(mode==='pin-choice'){
-    title='Make sign-in quicker';btn='Set PIN now';
-    h='<p class="mut">Signed in as <b>'+esc(U&&U.email||U&&U.username||'Admin')+'</b>.</p><p class="mut">Set a 4–6 digit PIN for quick sign-in on this device, or skip it for now and set it later in More → System Settings.</p>'+(msg?'<p class="neg">'+esc(msg)+'</p>':'');
-  }
-  else if(mode==='pin-saved'){
-    title='PIN saved';btn='Continue';
-    h='<p class="pos">Your device PIN was saved successfully.</p><p class="mut">Use it the next time you open this device. Your account password is still available as a recovery sign-in.</p>'+(msg?'<p class="neg">The app could not finish opening: '+esc(msg)+'</p>':'');
+      (pinReady?F('p1','4–6 digit device PIN')+'<p class="mut" style="font-size:12px">This PIN unlocks this device only.</p>':'<p class="mut">No device PIN is set. Sign in with your account password to continue.</p>');
   }
   else if(mode==='change-password'){
     title='Set your NCS password';btn='Save password';
@@ -660,21 +630,16 @@ function lockUI(mode,msg,prefill){
     ?'<button class="ghost" id="sgg" type="button">Continue with Google</button><button class="go" id="lgo" type="button">Sign in</button>'+(NcsSupaAuth.listDeviceAccounts().length?'<button class="ghost" id="savedAccounts" type="button">Back to saved accounts</button>':'')
     :mode==='device-pin'
       ?(NcsSupaAuth.hasDevicePin((NcsSupaAuth.listDeviceAccounts().find(a=>a.id===prefill)||NcsSupaAuth.listDeviceAccounts()[0]||{}).id)
-        ?'<button class="go" id="lgo" type="button">Unlock</button><button class="ghost" id="newAccount" type="button">Sign in with another account</button>'
-        :'<button class="go" id="pinSetup" type="button">Set up PIN</button><button class="ghost" id="newAccount" type="button">Sign in with another account</button>')
-    :mode==='pin-choice'
-      ?'<button class="go" id="pinNow" type="button">Set PIN now</button><button class="ghost" id="pinLater" type="button">Set later in Settings</button>'
+        ?'<button class="go" id="lgo" type="button">Unlock</button><button class="ghost" id="newAccount" type="button">Sign in with password</button>'
+        :'<button class="go" id="newAccount" type="button">Sign in with password</button>')
       :'<button class="go" id="lgo">'+btn+'</button>';
   lk.innerHTML=`<div class="dlg"><div style="text-align:center;margin-bottom:8px"><img class="lg-b" src="logo-full-black.png" style="height:96px" alt=""><img class="lg-w" src="logo-full-white.png" style="height:96px" alt=""></div><h3>${title}</h3>${h}<div id="le" class="neg"></div><div class="oa">${actions}</div></div>`;
   const err=t=>{try{Sound.buzz()}catch(e){}$('le').textContent=t},v=id=>$(id)?$(id).value:'';
   if($('sid')){$('sid').value=prefill||'';$('sid').focus()}else if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();else if($('cp1'))$('cp1').focus();
   if($('fg'))$('fg').onclick=()=>lockUI('recover');
   if($('savedAccounts'))$('savedAccounts').onclick=()=>lockUI('device-pin');
-  if($('newAccount'))$('newAccount').onclick=()=>lockUI('supabase');
-  if($('pinNow'))$('pinNow').onclick=()=>lockUI('set-device-pin');
-  if($('pinLater'))$('pinLater').onclick=()=>{try{enter()}catch(ex){lockUI('pin-choice','Your account is signed in, but the app could not open: '+(ex&&ex.message?ex.message:'Please restart NCS Accounts.'))}};
+  if($('newAccount'))$('newAccount').onclick=()=>{const accounts=NcsSupaAuth.listDeviceAccounts(),a=accounts.find(x=>x.id===($('deviceUser')&&$('deviceUser').value))||accounts.find(x=>x.id===prefill)||accounts[0];lockUI('supabase',null,a&&(a.username||a.email)||'')};
   if($('deviceUser'))$('deviceUser').onchange=()=>lockUI('device-pin',null,$('deviceUser').value);
-  if($('pinSetup'))$('pinSetup').onclick=()=>{const a=NcsSupaAuth.listDeviceAccounts().find(x=>x.id===$('deviceUser').value);lockUI('supabase',null,a&&(a.username||a.email)||'')};
   if($('sgg'))$('sgg').onclick=async()=>{
     err('');
     const nativeAuth=window.NcsNativeAuth;
@@ -718,19 +683,6 @@ function lockUI(mode,msg,prefill){
         if(!NcsSupaAuth.hasDevicePin(id)){continueSupaAuth(authRes);return}
         continueSupaAuth(authRes);
       }catch(ex){err(ex&&ex.message?ex.message:'Could not unlock this account')}
-      return;
-    }
-    if(mode==='set-device-pin'){
-      const pin=v('p1');
-      if(!/^\d{4,6}$/.test(pin)||pin!==v('p2'))return err('PINs must match and contain 4–6 digits');
-      const saveBtn=$('lgo');saveBtn.disabled=true;saveBtn.textContent='Saving PIN…';
-      try{await NcsSupaAuth.setDevicePin(U.id,pin)}catch(ex){err(ex&&ex.message?ex.message:'Could not save the device PIN');saveBtn.disabled=false;saveBtn.textContent='Save PIN';return}
-      $('le').textContent='PIN saved. Opening your account…';
-      try{enter()}catch(ex){console.error('PIN saved but app could not open',ex);lockUI('pin-saved',ex&&ex.message?ex.message:'Please continue to open the app.')}
-      return;
-    }
-    if(mode==='pin-saved'){
-      try{enter()}catch(ex){err('PIN is saved. App opening failed: '+(ex&&ex.message?ex.message:'Please restart NCS Accounts.'))}
       return;
     }
     if(mode==='change-password'){
