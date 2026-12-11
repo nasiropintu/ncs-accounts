@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.7 | ncs-v104 | 2026-12-11
+# NCS Accounts — Handover | v11.30.8 | ncs-v105 | 2026-12-11
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.7** (`versionCode 113007`) |
-| **Service worker cache** | `ncs-v104` |
+| **Current version** | **v11.30.8** (`versionCode 113008`) |
+| **Service worker cache** | `ncs-v105` |
 | **Last entry** | 2026-12-11 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -389,6 +389,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Google sign-in checks the Supabase public auth settings first and explains when Google OAuth is not enabled, instead of opening a browser that will wait until timeout.
 - Enabling Google still requires a Google OAuth web client ID and secret in Supabase. These credentials are not stored in the app.
 - Build output regenerated; tests not run.
+
+### v11.30.8 · 2026-12-11 · Codex
+**Embed the NCS icon in Windows executables.**
+- Windows executable resource editing had been disabled in the build command, which skipped writing the app icon and metadata into `NCS Accounts.exe`.
+- Set `signExecutable: false` in the Windows builder config. Resource editing stays enabled, so the NCS icon is applied while code signing remains skipped.
+- Build output regenerated; verified the executable icon resource.
 
 ### v11.30.7 · 2026-12-11 · Codex
 **Remove device PIN setup from Supabase login.**
