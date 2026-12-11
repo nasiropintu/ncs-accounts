@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.8 | ncs-v105 | 2026-12-11
+# NCS Accounts — Handover | v11.30.9 | ncs-v106 | 2026-12-11
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.8** (`versionCode 113008`) |
-| **Service worker cache** | `ncs-v105` |
+| **Current version** | **v11.30.9** (`versionCode 113009`) |
+| **Service worker cache** | `ncs-v106` |
 | **Last entry** | 2026-12-11 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -389,6 +389,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Google sign-in checks the Supabase public auth settings first and explains when Google OAuth is not enabled, instead of opening a browser that will wait until timeout.
 - Enabling Google still requires a Google OAuth web client ID and secret in Supabase. These credentials are not stored in the app.
 - Build output regenerated; tests not run.
+
+### v11.30.9 · 2026-12-11 · Codex
+**Use a dedicated ICO for the running Windows app icon.**
+- The executable already carried the NCS icon, but BrowserWindow used a PNG. Windows guidance recommends ICO resources for the live window/taskbar icon.
+- Added the ICO to prepared app resources and configured the window, executable, installer and uninstaller to use it.
+- Build output regenerated; verified Windows executable and resource icon.
 
 ### v11.30.8 · 2026-12-11 · Codex
 **Embed the NCS icon in Windows executables.**

@@ -94,7 +94,7 @@ function createWindow() {
     minHeight: 600,
     backgroundColor: '#F7F7F5',
     title: 'NCS Accounts',
-    icon: path.join(WWW, 'icon-512.png'),
+    icon: path.join(WWW, 'icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

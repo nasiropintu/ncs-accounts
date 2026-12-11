@@ -19,12 +19,15 @@ module.exports = {
   extraResources: [{ from: 'www', to: 'www' }],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],
-    icon: 'build/icon.png',
+    icon: 'build/icon.ico',
     // Keep resource editing enabled so the NCS icon is embedded in the EXE;
     // skip only signing, since this project has no Windows signing certificate.
     signExecutable: false
   },
   nsis: {
+    installerIcon: 'build/icon.ico',
+    uninstallerIcon: 'build/icon.ico',
+    installerHeaderIcon: 'build/icon.ico',
     oneClick: true,
     perMachine: false,
     allowToChangeInstallationDirectory: false,

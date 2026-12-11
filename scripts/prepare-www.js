@@ -33,6 +33,9 @@ const keep = /^(index\.html|config\.js|diag\.js|sync\.js|manifest\.webmanifest|n
 for (const f of fs.readdirSync(root)) {
   if (keep.test(f) && fs.statSync(path.join(root, f)).isFile()) fs.copyFileSync(path.join(root, f), path.join(www, f));
 }
+const windowsIcon = path.join(root, 'build', 'icon.ico');
+if (!fs.existsSync(windowsIcon)) throw new Error('Missing Windows icon: ' + windowsIcon);
+fs.copyFileSync(windowsIcon, path.join(www, 'icon.ico'));
 const videoSrc = path.join(root, 'assets', 'videos');
 if (fs.existsSync(videoSrc)) {
   const videoDst = path.join(www, 'assets', 'videos');
