@@ -79,6 +79,8 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)g
 var sndBtn=document.createElement('button');sndBtn.className='more-item';sndBtn.id='sndBtn';
 var secCardBtn=document.createElement('button');secCardBtn.className='more-item';secCardBtn.id='secCardBtn';
 var bugBtn=document.createElement('button');bugBtn.className='more-item';bugBtn.id='bugBtn';
+var updateBtn=document.createElement('button');updateBtn.className='more-item';updateBtn.id='androidUpdateBtn';
+var apkUpdateBtn=document.createElement('button');apkUpdateBtn.className='more-item';apkUpdateBtn.id='androidApkUpdateBtn';
 
 function makeMoreItem(btn, iconSvg, title, subtitle){
   btn.className = 'more-item';
@@ -233,7 +235,29 @@ prsSettingBtn.className = 'more-item';
 prsSettingBtn.id = 'prsSettingBtn';
 prsSettingBtn.onclick = function() { if (isA()) openPresetSettings(); };
 
-$('moreList').append($('sync'),$('lang'),sndBtn,secCardBtn,prsSettingBtn,bugBtn,$('set'),$('lockb'));
+$('moreList').append($('sync'),$('lang'),sndBtn,secCardBtn,prsSettingBtn,updateBtn,apkUpdateBtn,bugBtn,$('set'),$('lockb'));
+updateBtn.onclick=function(){
+  if(updateBtn.disabled)return;
+  updateBtn.disabled=true;
+  makeMoreItem(updateBtn,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.55-2.6L20 12M4 12l2.85 5.6A7 7 0 0 0 18.4 15"/></svg>',lb('Check for Updates','আপডেট দেখুন'),lb('Checking GitHub for a newer version…','নতুন সংস্করণ খোঁজা হচ্ছে…'));
+  Promise.resolve(typeof window.NCS_checkUpdate==='function'?window.NCS_checkUpdate():{status:'unavailable'})
+    .then(function(result){
+      result=result||{status:'error'};
+      if(result.status==='up-to-date')ltoast(lb('NCS Accounts is up to date','NCS Accounts আপডেট করা আছে')+' · v'+result.version);
+      else if(result.status==='ready')ltoast(lb('Update downloaded. Use the restart prompt to install it.','আপডেট ডাউনলোড হয়েছে। ইনস্টল করতে Restart now চাপুন।')+' · v'+result.version);
+      else if(result.status==='no-release')ltoast(lb('No update is available right now','এখন কোনো আপডেট নেই'));
+      else if(result.status==='recent')ltoast(lb('Update check was completed recently','কিছুক্ষণ আগেই আপডেট দেখা হয়েছে'));
+      else if(result.status==='unavailable')ltoast(lb('Update service is unavailable in this build','এই সংস্করণে আপডেট সেবা পাওয়া যাচ্ছে না'));
+      else ltoast(lb('Could not check for updates. Check your internet connection.','আপডেট দেখা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'));
+    })
+    .catch(function(){ltoast(lb('Could not check for updates. Check your internet connection.','আপডেট দেখা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'));})
+    .finally(function(){updateBtn.disabled=false;updateMoreTab();});
+};
+apkUpdateBtn.onclick=function(){
+  if(typeof window.NCS_openAndroidRelease!=='function'||!window.NCS_openAndroidRelease()){
+    ltoast(lb('Could not open GitHub releases','GitHub রিলিজ পেজ খোলা যায়নি'));
+  }
+};
 function updateSndBtn(){
   makeMoreItem(sndBtn, '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>', lb('Sound Effects','সাউন্ড ইফেক্ট'), S.sound ? lb('Enabled (ON)','চালু আছে') : lb('Disabled (OFF)','বন্ধ আছে'));
 }
@@ -248,6 +272,12 @@ function updateMoreTab(){
   makeMoreItem(bugBtn, '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="8" height="14" x="8" y="6" rx="4"/><path d="m19 7-3 2"/><path d="m5 7 3 2"/><path d="m19 19-3-2"/><path d="m5 19 3-2"/><path d="M20 13h-4"/><path d="M4 13h4"/><path d="m10 4 1 2"/><path d="m14 4-1 2"/></svg>', lb('Bug Report & Support','সহায়তা ও সমস্যা রিপোর্ট'), lb('WhatsApp support (+8801765420566)','হোয়াটসঅ্যাপ হেল্পলাইন'));
   makeMoreItem($('lang'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20M2 12h20"/></svg>', lb('Language','ভাষা পরিবর্তন'), S.lang==='bn' ? 'বাংলা (Bangla)' : 'English');
   var supaMode = typeof NcsSupaAuth !== 'undefined' && NcsSupaAuth.isSupabaseEnabled();
+  updateBtn.style.display=window.NCS_NATIVE==='android'?'':'none';
+  apkUpdateBtn.style.display=window.NCS_NATIVE==='android'?'':'none';
+  if(window.NCS_NATIVE==='android'){
+    makeMoreItem(updateBtn,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.55-2.6L20 12M4 12l2.85 5.6A7 7 0 0 0 18.4 15"/></svg>',lb('Check for Updates','আপডেট দেখুন'),lb('Check and install app updates','অ্যাপ আপডেট খুঁজুন ও ইনস্টল করুন'));
+    makeMoreItem(apkUpdateBtn,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 17v3h14v-3"/></svg>',lb('Download Android APK','Android APK ডাউনলোড'),lb('Get the latest full app from GitHub','GitHub থেকে সম্পূর্ণ নতুন অ্যাপ নিন'));
+  }
   makeMoreItem($('set'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>', lb('System Settings','সিস্টেম সেটিংস'), supaMode ? lb('Opening cash, backups & sound','শুরুর ক্যাশ, ব্যাকআপ ও সাউন্ড') : lb('Sync passphrase, security & cash','সিঙ্ক, নিরাপত্তা ও পিন'));
     makeMoreItem($('lockb'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>', supaMode ? lb('Lock App','অ্যাপ লক করুন') : lb('Lock Application','অ্যাপ লক করুন'), supaMode ? lb('Lock this device with your PIN','এই ডিভাইসটি পিন দিয়ে লক করুন') : lb('Lock current session','সেশন লক করুন'));
 

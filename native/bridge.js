@@ -195,7 +195,7 @@
 
   // ---- Live updates from GitHub Releases ----
   var U = P.CapacitorUpdater;
-  var checking = false, lastCheck = 0, pendingVersion = '';
+  var checking = false, checkPromise = null, lastCheck = 0, pendingVersion = '';
 
   function num(v) { return String(v).split('.').map(function (x) { return parseInt(x, 10) || 0; }); }
   function newer(a, b) {
@@ -214,25 +214,37 @@
   }
 
   function checkForUpdate(force) {
-    if (!U || !REPO || checking) return;
-    if (!force && Date.now() - lastCheck < 30 * 60 * 1000) return;
+    if (!U || !REPO) return Promise.resolve({ status: 'unavailable' });
+    if (checking) return checkPromise || Promise.resolve({ status: 'checking' });
+    if (!force && Date.now() - lastCheck < 30 * 60 * 1000) return Promise.resolve({ status: 'recent' });
     checking = true; lastCheck = Date.now();
-    getJson('https://github.com/' + REPO + '/releases/latest/download/update.json')
+    checkPromise = getJson('https://github.com/' + REPO + '/releases/latest/download/update.json')
       .then(function (meta) {
-        if (!meta || !meta.version || !meta.url) return;
+        if (!meta || !meta.version || !meta.url) return { status: 'no-release' };
         return U.current().then(function (cur) {
           var curVer = cur && cur.bundle && cur.bundle.version && cur.bundle.version !== 'builtin' ? cur.bundle.version : NATIVE_VERSION;
-          if (!newer(meta.version, curVer) || pendingVersion === meta.version) return;
+          if (!newer(meta.version, curVer)) return { status: 'up-to-date', version: curVer };
+          if (pendingVersion === meta.version) return { status: 'ready', version: meta.version };
           return U.download({ url: meta.url, version: meta.version }).then(function (b) {
             pendingVersion = meta.version;
             return notice('Update ' + meta.version + ' is ready to install.', 'Restart now', function () {
               U.set({ id: b.id }).catch(function (e) { notice('Could not apply update: ' + (e && e.message ? e.message : e)); });
             });
+          }).then(function () {
+            return { status: 'ready', version: meta.version };
           });
         });
       })
-      .catch(function (e) { console.log('NCS update check failed', e); })
-      .then(function () { checking = false; });
+      .catch(function (e) {
+        console.log('NCS update check failed', e);
+        return { status: 'error', error: e && e.message ? e.message : String(e) };
+      })
+      .then(function (result) {
+        checking = false;
+        checkPromise = null;
+        return result;
+      });
+    return checkPromise;
   }
 
   if (U) {
@@ -241,5 +253,10 @@
     setTimeout(function () { checkForUpdate(true); }, 6000);
     if (P.App && P.App.addListener) P.App.addListener('resume', function () { checkForUpdate(false); });
   }
-  window.NCS_checkUpdate = function () { checkForUpdate(true); };
+  window.NCS_checkUpdate = function () { return checkForUpdate(true); };
+  window.NCS_openAndroidRelease = function () {
+    if (!REPO) return false;
+    window.open('https://github.com/' + REPO + '/releases/latest', '_system');
+    return true;
+  };
 })();

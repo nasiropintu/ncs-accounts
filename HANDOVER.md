@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.10 | ncs-v107 | 2026-12-13
+# NCS Accounts — Handover | v11.30.11 | ncs-v108 | 2026-12-13
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.10** (`versionCode 113010`) |
-| **Service worker cache** | `ncs-v107` |
+| **Current version** | **v11.30.11** (`versionCode 113011`) |
+| **Service worker cache** | `ncs-v108` |
 | **Last entry** | 2026-12-13 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -389,6 +389,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Google sign-in checks the Supabase public auth settings first and explains when Google OAuth is not enabled, instead of opening a browser that will wait until timeout.
 - Enabling Google still requires a Google OAuth web client ID and secret in Supabase. These credentials are not stored in the app.
 - Build output regenerated; tests not run.
+
+### v11.30.11 · 2026-12-13 · Codex
+**Add Android update controls.**
+- Added **Check for Updates** in More for Android builds; it checks/downloads live bundles and reports whether the app is current, an update is downloaded, or the check failed.
+- Added **Download Android APK** to open the latest GitHub release for full APK installation. APK replacement is handled by Android, while live bundles retain the existing **Restart now** prompt.
+- Bumped Android package version to 11.30.11 (`versionCode 113011`) and service worker cache to `ncs-v108`.
 
 ### v11.30.10 · 2026-12-13 · Codex
 **Restore local user and PIN login.**
