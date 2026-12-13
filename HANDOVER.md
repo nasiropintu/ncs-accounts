@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.30.9 | ncs-v106 | 2026-12-11
+# NCS Accounts — Handover | v11.30.10 | ncs-v107 | 2026-12-13
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.9** (`versionCode 113009`) |
-| **Service worker cache** | `ncs-v106` |
-| **Last entry** | 2026-12-11 (UTC+6)
+| **Current version** | **v11.30.10** (`versionCode 113010`) |
+| **Service worker cache** | `ncs-v107` |
+| **Last entry** | 2026-12-13 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -389,6 +389,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Google sign-in checks the Supabase public auth settings first and explains when Google OAuth is not enabled, instead of opening a browser that will wait until timeout.
 - Enabling Google still requires a Google OAuth web client ID and secret in Supabase. These credentials are not stored in the app.
 - Build output regenerated; tests not run.
+
+### v11.30.10 · 2026-12-13 · Codex
+**Restore local user and PIN login.**
+- Set `AUTH_MODE` to `legacy` so startup uses the existing local staff account selector and PIN flow.
+- Legacy Apps Script sync remains configured through `API_URL` and `API_TOKEN`.
+- Bumped the service worker cache to `ncs-v107` so web clients receive the login change.
+- Windows x64 installer built successfully as `NCS-Accounts-Setup-11.30.10.exe`.
 
 ### v11.30.9 · 2026-12-11 · Codex
 **Use a dedicated ICO for the running Windows app icon.**

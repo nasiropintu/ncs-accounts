@@ -1,5 +1,5 @@
 window.NCS_CONFIG = {
-  AUTH_MODE: 'supabase',
+  AUTH_MODE: 'legacy',
   SUPABASE_URL: 'https://lpgxahhogxmgpprvalhc.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_TD3FocT3y4kYd6FWVhfFTA_VJ5Nx0aS',
   SUPABASE_EMAIL_DOMAIN: 'ncs.local',

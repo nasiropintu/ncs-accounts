@@ -63,7 +63,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.9';
+  APP_VERSION='11.30.10';
+  VERS.unshift({v:'11.30.10',d:'2026-12-13',t:'Restore Local User and PIN Login',by:'Codex',n:['Return app sign-in to the local staff selector and PIN flow','Use the configured legacy Apps Script sync path']});
+  UPC.unshift({v:'11.30.10',s:'Done',t:['Restored local staff account and PIN sign-in']});
   VERS.unshift({v:'11.30.9',d:'2026-12-11',t:'Use the NCS ICO for the Running Windows Taskbar Icon',by:'Codex',n:['Windows BrowserWindow, shortcut, installer and uninstaller now use a dedicated NCS ICO instead of a PNG']});
   UPC.unshift({v:'11.30.9',s:'Done',t:['Use a dedicated Windows ICO for the live taskbar window and installer shortcuts']});
   VERS.unshift({v:'11.30.8',d:'2026-12-11',t:'Apply the NCS Windows Executable Icon',by:'Codex',n:['Keep Windows executable resource editing enabled while skipping code signing so the NCS icon and app metadata are embedded in the EXE']});
