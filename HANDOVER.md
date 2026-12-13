@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.30.11 | ncs-v108 | 2026-12-13
+# NCS Accounts — Handover | v11.30.12 | ncs-v109 | 2026-12-14
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.11** (`versionCode 113011`) |
-| **Service worker cache** | `ncs-v108` |
-| **Last entry** | 2026-12-13 (UTC+6)
+| **Current version** | **v11.30.12** (`versionCode 113012`) |
+| **Service worker cache** | `ncs-v109` |
+| **Last entry** | 2026-12-14 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
