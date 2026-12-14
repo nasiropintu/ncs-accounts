@@ -2601,6 +2601,51 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
     display: none !important;
   }
 }
+/* Authentication screen inspired by the NCS sign-in reference */
+#lk.auth-lock{padding:0;overflow:auto;background:radial-gradient(ellipse at 15% 12%,rgba(209,121,34,.25),transparent 34%),radial-gradient(ellipse at 90% 84%,rgba(208,84,39,.18),transparent 32%),#090b0e;color:#f4f3f1}
+#lk.auth-lock .auth-screen{width:100%;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;position:relative;isolation:isolate}
+#lk.auth-lock .auth-card{width:min(100%,430px);box-sizing:border-box;padding:clamp(24px,5vw,40px);border-radius:28px;background:linear-gradient(160deg,rgba(35,37,39,.98),rgba(17,19,21,.99) 55%,rgba(13,14,16,.99));border:1px solid rgba(255,255,255,.13);box-shadow:0 30px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.07)}
+#lk.auth-lock .auth-brand{display:flex;align-items:center;gap:13px;margin-bottom:32px}
+#lk.auth-lock .auth-mark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#ff6a35,#ffc83d);color:#21140e;font-weight:900;font-size:27px;box-shadow:0 7px 26px rgba(255,121,43,.24)}
+#lk.auth-lock .auth-brand strong{display:block;font-size:16px;line-height:1.18;letter-spacing:-.35px;color:#fff}
+#lk.auth-lock .auth-brand small{display:block;margin-top:5px;font-size:9px;letter-spacing:1.8px;color:#b8b8b8;font-weight:700}
+#lk.auth-lock .auth-heading{margin-bottom:24px}
+#lk.auth-lock .auth-heading h1{font-size:27px;line-height:1.2;letter-spacing:-.7px;margin:0 0 8px;color:#fff}
+#lk.auth-lock .auth-heading p{font-size:13.5px;color:#a9abad;margin:0}
+#lk.auth-lock .auth-field{margin:0 0 17px}
+#lk.auth-lock .auth-field label{font-size:12px;letter-spacing:.15px;color:#d2d3d4;margin:0 0 8px}
+#lk.auth-lock .auth-field input,#lk.auth-lock .auth-field select{width:100%;height:50px;box-sizing:border-box;border-radius:13px;border:1px solid #383b3e;background:#0e1012;color:#f5f5f4;padding:0 15px;font-size:14px;outline:none;transition:border-color .16s,box-shadow .16s}
+#lk.auth-lock .auth-field input::placeholder{color:#777c80}
+#lk.auth-lock .auth-field input:focus,#lk.auth-lock .auth-field select:focus{border-color:#e6a13c;box-shadow:0 0 0 3px rgba(230,161,60,.13)}
+#lk.auth-lock .auth-field select{appearance:none;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,#aeb0b1 50%),linear-gradient(135deg,#aeb0b1 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+#lk.auth-lock .auth-pin-wrap{position:relative}
+#lk.auth-lock .auth-pin-wrap input{padding-right:66px}
+#lk.auth-lock .auth-pin-toggle{position:absolute;right:8px;top:7px;height:36px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#b6b7b8;font-size:12px;cursor:pointer}
+#lk.auth-lock .auth-pin-toggle:hover{color:#ffc24a;background:rgba(255,255,255,.06)}
+#lk.auth-lock .auth-inline{display:flex;justify-content:flex-end;margin:-9px 0 12px}
+#lk.auth-lock .auth-text-btn{border:0;background:transparent;color:#ffc24a;font-size:12px;padding:4px 0;cursor:pointer}
+#lk.auth-lock .auth-text-btn:hover{text-decoration:underline}
+#lk.auth-lock .auth-note{font-size:11.5px;line-height:1.5;color:#8f9497;margin:12px 0 0}
+#lk.auth-lock .auth-error{min-height:0;color:#ff8a78;font-size:12.5px;margin:0}
+#lk.auth-lock .auth-error:not(:empty){margin:3px 0 12px}
+#lk.auth-lock .auth-submit{width:100%;height:50px;border:0;border-radius:14px;background:linear-gradient(100deg,#ff6637 0%,#ff9850 48%,#ffd53f 100%);color:#19130e;font-size:14px;font-weight:750;letter-spacing:.1px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;box-shadow:0 8px 24px rgba(255,132,51,.19);transition:transform .15s,filter .15s}
+#lk.auth-lock .auth-submit:hover{filter:brightness(1.06);transform:translateY(-1px)}
+#lk.auth-lock .auth-submit:active{transform:translateY(0)}
+#lk.auth-lock .auth-submit span{font-size:18px;font-weight:500}
+#lk.auth-lock .auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:#757a7d;font-size:10px;letter-spacing:1.2px}
+#lk.auth-lock .auth-divider:before,#lk.auth-lock .auth-divider:after{content:"";height:1px;background:#303336;flex:1}
+#lk.auth-lock .auth-google{width:100%;height:46px;border-radius:13px;border:1px solid #404346;background:#131517;color:#ecebea;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+#lk.auth-lock .auth-google:hover{background:#1a1d1f;border-color:#65696b}
+#lk.auth-lock .auth-google:disabled{opacity:.55;cursor:wait}
+#lk.auth-lock .auth-google-g{font-weight:800;font-family:Arial,sans-serif;font-size:17px;background:conic-gradient(from -45deg,#4285f4 0deg 90deg,#34a853 90deg 180deg,#fbbc05 180deg 245deg,#ea4335 245deg 305deg,#4285f4 305deg);background-clip:text;-webkit-background-clip:text;color:transparent}
+#lk.auth-lock .auth-google-note{text-align:center;margin-top:9px;font-size:10.5px}
+#lk.auth-lock .auth-status{margin-top:5px;text-align:center;color:#b8c6bd;font-size:11px;overflow-wrap:anywhere}
+#lk.auth-lock .auth-footer{border-top:1px solid rgba(255,255,255,.09);margin-top:25px;padding-top:16px;text-align:center;color:#8b8e90;font-size:11px}
+#lk.auth-lock .auth-footer span,#lk.auth-lock .auth-bottom span{color:#e7a846;padding:0 5px}
+#lk.auth-lock .auth-bottom{margin-top:17px;color:#767a7c;font-size:10px;letter-spacing:.4px;text-align:center}
+#lk.auth-lock .auth-recovery-code{border:1px solid rgba(255,194,74,.35);background:rgba(255,194,74,.08);border-radius:14px;padding:18px;text-align:center;color:#ffd06b;font-size:27px;letter-spacing:.2em;font-weight:800}
+@media(max-width:480px){#lk.auth-lock .auth-screen{padding:14px 12px}#lk.auth-lock .auth-card{border-radius:23px;padding:24px 21px}#lk.auth-lock .auth-brand{margin-bottom:27px}#lk.auth-lock .auth-heading h1{font-size:24px}}
+@media(max-height:650px){#lk.auth-lock .auth-screen{justify-content:flex-start}#lk.auth-lock .auth-card{margin:auto 0;padding-top:22px;padding-bottom:22px}#lk.auth-lock .auth-brand{margin-bottom:20px}#lk.auth-lock .auth-footer{margin-top:17px}}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F766E"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -3938,7 +3983,7 @@ function applyTheme(){
   document.addEventListener('click',function(e){if(wrap&&!wrap.contains(e.target)&&!panel.contains(e.target))close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();
- $('set').onclick=()=>{const legacySyncHtml=`<div class="f"><label>${lb('Google Sheet sync URL (Web App)','গুগল শিট সিঙ্ক URL (ওয়েব অ্যাপ)')}</label><input id="s4" value="${esc(syncUrl())}"></div><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="googleSignInSync" style="height:36px;font-size:13px">${syncKey()?lb('Reconnect Google account','গুগল অ্যাকাউন্ট আবার যুক্ত করুন'):lb('Sign in with Google','গুগল দিয়ে সাইন ইন')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Sign out of sync','সিঙ্ক থেকে সাইন আউট')}</button><div id="testSyncStatus" style="font-size:12.5px">${esc(localStorage.getItem('ncs_google_email')||'')}</div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> `;const backupHint=lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}if($('s4')){const u4=$('s4').value.trim();if(u4){S.sync=Object.assign({},S.sync||{},{url:u4});delete S.sync.key;try{localStorage.setItem('ncs_sync_url',u4);localStorage.removeItem('ncs_sync_key')}catch(e){}}else{S.sync=null;try{localStorage.removeItem('ncs_sync_url');localStorage.removeItem('ncs_sync_key')}catch(e){}}}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
+ $('set').onclick=()=>{const legacySyncHtml=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="googleSignInSync" style="height:36px;font-size:13px">${syncKey()?lb('Reconnect Google account','গুগল অ্যাকাউন্ট আবার যুক্ত করুন'):lb('Sign in with Google','গুগল দিয়ে সাইন ইন')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Sign out of sync','সিঙ্ক থেকে সাইন আউট')}</button><div id="testSyncStatus" style="font-size:12.5px">${esc(localStorage.getItem('ncs_google_email')||'')}</div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> `;const backupHint=lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
  $('ob').addEventListener('click', async e => {
     if (e.target.id === 'backupJson') {
       const backup = { app: 'NCS Daily Accounts', version: APP_VERSION, exportedAt: new Date().toISOString(), state: stateOut() };
@@ -4030,6 +4075,10 @@ const stamp=()=>{const x=new Date();return x.getDate()+'.'+String(x.getMonth()+1
 function lg(a,d){S.log.unshift({i:Date.now()+Math.random(),ts:stamp(),u:U?U.name:'—',a,d});S.log=S.log.slice(0,500)}
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(36).padStart(2,'0')).join('');
 const uid=()=>Date.now()*1000+(typeof crypto!=='undefined'&&crypto.getRandomValues?(crypto.getRandomValues(new Uint32Array(1))[0]%1000):Math.floor(Math.random()*1000));
+const staffRoleName=role=>({cashier:'Cashier',keeper:'Stock manager',accountant:'Accountant'}[role]||'Cashier');
+const staffCode=(staff,index)=>staff.staffId||('STAFF-'+String(index+1).padStart(3,'0'));
+function nextStaffCode(){const highest=(S.users.staff||[]).reduce((max,staff,index)=>{const m=String(staff.staffId||'').match(/^STAFF-(\d+)$/);return Math.max(max,m?Number(m[1]):index+1)},0);return 'STAFF-'+String(highest+1).padStart(3,'0')}
+function ensureStaffIds(){if(!S.users||!Array.isArray(S.users.staff))return false;const used=new Set(S.users.staff.map(x=>x.staffId).filter(Boolean));let next=S.users.staff.reduce((max,x)=>{const m=String(x.staffId||'').match(/^STAFF-(\d+)$/);return Math.max(max,m?Number(m[1]):0)},0),changed=false;S.users.staff.forEach(x=>{if(!x.staffId){do{next++;x.staffId='STAFF-'+String(next).padStart(3,'0')}while(used.has(x.staffId));used.add(x.staffId);changed=true}});return changed}
 const PIN_ITER=210000;
 async function H(p,salt,iterations=PIN_ITER){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']),bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations,hash:'SHA-256'},key,256);return[...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function legacyH(p,salt,forceFallback=false){const b=new TextEncoder().encode(salt+':'+p);try{if(forceFallback)throw new Error('legacy fallback');const d=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;b.forEach(c=>h=(h*33^c)>>>0);return'x'+h}}
@@ -4039,19 +4088,23 @@ const ck=async(o,p)=>o&&o.alg==='pbkdf2-sha256'&&Number.isInteger(o.i)&&o.i>=100
 let _syncRebootBaseline=false;
 function lockUI(mode,msg,prefill){
   var _rd=$('roleDropdown');if(_rd)_rd.setAttribute('hidden','');
-  const lk=$('lk');lk.hidden=false;
-  const F=(id,l,t)=>`<div class="f"><label>${l}</label><input id="${id}" type="${t||'password'}" ${t?'':'inputmode="numeric" '}autocomplete="off"></div>`;
-  let h,btn='Unlock',title='Sign in';
-  if(mode==='connect'){title='Connect to shop';btn='Connect';h='<p>Enter the shop passphrase to connect this device. You only need to do this once.</p>'+F('pw','Shop passphrase','password')}
-  else if(mode==='first'){title='Create admin PIN';btn='Create';h=F('p1','Admin PIN (6+ digits)')+F('p2','Confirm PIN')}
-  else if(mode==='recover'){title='Reset admin PIN';btn='Reset';h=F('rc','Recovery code','text')+F('p1','New PIN (6+ digits)')+F('p2','Confirm PIN')}
-  else if(mode==='code'){title='Recovery code';btn='Continue';h=`<p>Write this code down. It is the only way to reset the admin PIN.</p><h2 style="letter-spacing:.15em;text-align:center">${msg}</h2>`}
-  else h=`<div class="f"><label>User</label><select id="lu"><option value="admin">Admin</option>${S.users.staff.filter(x=>x.on).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>`+F('p1','PIN');
-  const actions='<button class="go" id="lgo">'+btn+'</button>';
-  lk.innerHTML=`<div class="dlg"><div style="text-align:center;margin-bottom:8px"><img class="lg-b" src="logo-full-black.png" style="height:96px" alt=""><img class="lg-w" src="logo-full-white.png" style="height:96px" alt=""></div><h3>${title}</h3>${h}<div id="le" class="neg"></div><div class="oa">${actions}</div></div>`;
+  const lk=$('lk');lk.hidden=false;lk.classList.add('auth-lock');
+  const F=(id,label,type,attrs)=>`<div class="auth-field"><label for="${id}">${label}</label><input id="${id}" type="${type||'password'}" ${attrs||'autocomplete="off"'}></div>`;
+  let h='',btn='Sign in',title='Sign in to your account',subtitle='Use your staff ID and PIN to continue.';
+  if(mode==='connect'){title='Connect to shop';subtitle='Enter the shop passphrase to connect this device.';btn='Connect';h=F('pw','Shop passphrase','password','autocomplete="current-password"')}
+  else if(mode==='first'){title='Create your admin account';subtitle='Set a secure PIN to finish setting up this device.';btn='Create account';h=F('p1','Admin PIN (6+ digits)','password','inputmode="numeric" pattern="[0-9]*" autocomplete="new-password"')+F('p2','Confirm PIN','password','inputmode="numeric" pattern="[0-9]*" autocomplete="new-password"')+'<p class="auth-note">Staff accounts are created by the administrator after setup.</p>'}
+  else if(mode==='recover'){title='Reset admin PIN';subtitle='Enter your recovery code and choose a new PIN.';btn='Reset PIN';h=F('rc','Recovery code','text','autocomplete="off"')+F('p1','New PIN (6+ digits)','password','inputmode="numeric" pattern="[0-9]*" autocomplete="new-password"')+F('p2','Confirm PIN','password','inputmode="numeric" pattern="[0-9]*" autocomplete="new-password"')}
+  else if(mode==='code'){title='Save your recovery code';subtitle='Keep it private. It is the only way to reset the admin PIN.';btn='Continue';h=`<div class="auth-recovery-code">${esc(msg||'')}</div>`}
+  else {
+    const staff=S.users.staff.filter(x=>x.on);
+    h=`<div class="auth-field"><label for="lu">Staff ID / Role</label><select id="lu" autocomplete="username"><option value="admin">ADMIN · Administrator</option>${staff.map(x=>{const index=S.users.staff.indexOf(x);return `<option value="${esc(x.id)}">${esc(staffCode(x,index))} · ${esc(staffRoleName(x.role))} — ${esc(x.name)}</option>`}).join('')}</select></div><div class="auth-field"><label for="p1">PIN</label><div class="auth-pin-wrap"><input id="p1" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" placeholder="Enter your PIN"><button type="button" class="auth-pin-toggle" id="togglePin" aria-label="Show PIN">Show</button></div></div><div class="auth-inline"><button type="button" id="fg" class="auth-text-btn">Forgot PIN?</button></div><p class="auth-note">New staff? Ask your administrator to create your staff ID.</p>`;
+  }
+  const googleAction=mode==='login'?'<div class="auth-divider"><span>OR</span></div><button type="button" class="auth-google" id="googleSignInSync"><span class="auth-google-g" aria-hidden="true">G</span><span>Continue with Google</span></button><p class="auth-note auth-google-note">Google connects cloud sync. Staff access still requires your PIN.</p><div id="testSyncStatus" class="auth-status">'+esc(localStorage.getItem('ncs_google_email')||'')+'</div>':'';
+  lk.innerHTML=`<section class="auth-screen"><div class="auth-card"><div class="auth-brand"><div class="auth-mark" aria-hidden="true">N</div><div><strong>Nur Computer<br>&amp; Stationery</strong><small>ACCOUNTS &amp; POS</small></div></div><div class="auth-heading"><h1>${title}</h1><p>${subtitle}</p></div><div class="auth-form">${h}<div id="le" class="auth-error" role="alert"></div><button class="auth-submit" id="lgo">${btn}<span aria-hidden="true">→</span></button>${googleAction}</div><footer class="auth-footer">Secure staff access <span>•</span> PIN protected</footer></div><div class="auth-bottom">NCS Accounts <span>·</span> Your shop, securely</div></section>`;
   const err=t=>{try{Sound.buzz()}catch(e){}$('le').textContent=t},v=id=>$(id)?$(id).value:'';
-  if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();
+  if($('lu'))$('lu').focus();else if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();
   if($('fg'))$('fg').onclick=()=>lockUI('recover');
+  if($('togglePin'))$('togglePin').onclick=()=>{const pin=$('p1'),show=pin.type==='password';pin.type=show?'text':'password';$('togglePin').textContent=show?'Hide':'Show';$('togglePin').setAttribute('aria-label',show?'Hide PIN':'Show PIN');pin.focus()};
   const go=async()=>{
     if(mode==='code'){startSess();return enter()}
     if(mode==='first'||mode==='recover'){const a=v('p1');if(!/^\d{6,}$/.test(a)||a!==v('p2'))return err('PINs must match and be 6+ digits');
@@ -4059,9 +4112,9 @@ function lockUI(mode,msg,prefill){
       if(!(await ck(S.users.rec,v('rc').trim().toUpperCase())))return err('Wrong recovery code');
       const oldAdmin=S.users.admin,oldRec=S.users.rec;S.users.admin=await mk(a);const c=rnd(3).toUpperCase();S.users.rec=await mk(c);U={name:'Admin',role:'admin',id:'admin'};lg('Admin PIN reset','Recovery code rotated');if(!await save()){S.users.admin=oldAdmin;S.users.rec=oldRec;S.log.shift();U=null;return err('Could not save locally.')}return lockUI('code',c)}
     const L=S.lockout||{n:0,until:0};if(Date.now()<L.until)return err('Too many attempts. Try again in a minute.');
-    const id=v('lu'),st=S.users.staff.find(x=>x.id==id),o=id==='admin'?S.users.admin:st;
+    const id=v('lu'),st=S.users.staff.find(x=>String(x.id)===String(id)),o=id==='admin'?S.users.admin:st;
     if(o&&await ck(o,v('p1'))){const migrated=o.alg!=='pbkdf2-sha256';if(migrated)Object.assign(o,await mk(v('p1')));S.lockout={n:0,until:0};U={name:id==='admin'?'Admin':st.name,role:id==='admin'?'admin':(st.role||'cashier'),id};lg('Login',migrated?'Legacy PIN hash upgraded':'');save();startSess();enter()}
-    else{L.n++;if(L.n>=5){L.until=Date.now()+60000;L.n=0}S.lockout=L;save();err('Wrong PIN')}
+    else{L.n++;if(L.n>=5){L.until=Date.now()+60000;L.n=0}S.lockout=L;save();err('Wrong staff ID or PIN')}
   };
   $('lgo').onclick=go;lk.onkeydown=e=>{if(e.key==='Enter')go()}
 }
@@ -4089,9 +4142,9 @@ $('daybar').addEventListener('click',e=>{const b=e.target.id;
     var before=JSON.parse(JSON.stringify(S.days[cur]));S.days[cur].closed=null;lg('Reopen day',label(cur)+' — '+r);if(!await save()){S.days[cur]=before;primeMetaSigs();return false}render()},'Reopen')});
 
 async function staffUI(){
-  ask('Staff',S.users.staff.map(x=>`<div class="sr"><span>${esc(x.name)} <small class="mut">· ${x.role||'cashier'}</small>${x.on?'':' <span class="b v">Off</span>'}</span><span><button class="lnk" data-s="o" data-i="${x.id}">Role</button><button class="lnk" data-s="t" data-i="${x.id}">${x.on?'Deactivate':'Activate'}</button><button class="lnk" data-s="r" data-i="${x.id}">Reset PIN</button></span></div>`).join('')+'<div class="f" style="margin-top:12px"><label>New staff name</label><input id="sn" maxlength="40"></div><div class="f"><label>Role</label><select id="sr"><option value="cashier">Cashier (POS and ledger entry)</option><option value="keeper">Stock manager (Products and More only)</option><option value="accountant">Accountant (accounts, ledger, stock and cash; read-only)</option></select></div><div class="f"><label>PIN (6+ digits)</label><input id="sp" type="password" inputmode="numeric" autocomplete="off"></div>',async()=>{
-  const nm=$('sn').value.trim(),p=$('sp').value;if(!nm&&!p)return;if(!nm||!/^\d{6,}$/.test(p))return false;
-  S.users.staff.push({id:Date.now(),name:nm,on:1,role:$('sr').value,...await mk(p)});lg('Add staff',nm);save()},'Add staff')
+  ask('Staff',S.users.staff.map((x,i)=>`<div class="sr"><span><b>${esc(staffCode(x,i))}</b> · ${esc(x.name)} <small class="mut">· ${esc(staffRoleName(x.role))}</small>${x.on?'':' <span class="b v">Off</span>'}</span><span><button class="lnk" data-s="o" data-i="${x.id}">Role</button><button class="lnk" data-s="t" data-i="${x.id}">${x.on?'Deactivate':'Activate'}</button><button class="lnk" data-s="r" data-i="${x.id}">Reset PIN</button></span></div>`).join('')+'<div class="f" style="margin-top:12px"><label>New staff name</label><input id="sn" maxlength="40"></div><div class="f"><label>Role</label><select id="sr"><option value="cashier">Cashier (POS and ledger entry)</option><option value="keeper">Stock manager (Products and More only)</option><option value="accountant">Accountant (accounts, ledger, stock and cash; read-only)</option></select></div><div class="f"><label>PIN (6+ digits)</label><input id="sp" type="password" inputmode="numeric" autocomplete="off"></div>',async()=>{
+  const nm=$('sn').value.trim(),p=$('sp').value;if(!nm&&!p)return;if(!nm||!/^[0-9]{6,}$/.test(p))return false;
+  const staff={id:Date.now(),staffId:nextStaffCode(),name:nm,on:1,role:$('sr').value,...await mk(p)};S.users.staff.push(staff);lg('Add staff',nm+' · '+staff.staffId);if(!await save())return false;if(typeof ltoast==='function')ltoast('Staff ID: '+staff.staffId)},'Add staff')
 }
  $('ob').addEventListener('click',async e=>{
   const b=e.target.closest('[data-s]');if(!b)return;const x=S.users.staff.find(y=>y.id==b.dataset.i);
@@ -4167,7 +4220,7 @@ $('lang').onclick=()=>{S.lang=S.lang==='bn'?'en':'bn';save();applyLang()};
 
 async function dlFile(name,data){try{if(typeof claude!=='undefined'){const dl=await claude.use('downloads');if(dl)return dl.save({filename:name,data})}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}catch(e){try{window.open('data:text/plain;charset=utf-8,'+encodeURIComponent(data),'_blank')}catch(x){}}}
 const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings'];
-const syncUrl=()=>localStorage.getItem('ncs_sync_url')||(S.sync&&S.sync.url)||(window.NCS_CONFIG&&(window.NCS_CONFIG.API_URL||window.NCS_CONFIG.url))||'';
+const syncUrl=()=>(window.NCS_CONFIG&&(window.NCS_CONFIG.API_URL||window.NCS_CONFIG.url))||localStorage.getItem('ncs_sync_url')||(S.sync&&S.sync.url)||'';
 const syncKey=()=>{try{return localStorage.getItem('ncs_google_session')||''}catch(e){return ''}};
 try{localStorage.removeItem('ncs_sync_key');if(S.sync)delete S.sync.key}catch(e){}
 const SY=()=>!!(syncUrl()&&syncKey());
@@ -4377,7 +4430,7 @@ function resume(){try{const q=JSON.parse(localStorage.getItem(SESS)||'null');if(
   try{enter()}catch(e){console.error('Session enter failed',e)}
   return true}catch(e){console.error('Session restore failed',e);return false}}
 async function start(){
-  if(!S.users&&SY()){try{const r=await getRemote();if(r.ok&&r.rev&&r.state)applyRemote(r)}catch(e){}}if(S.users&&resume())return;S.users?lockUI('login'):lockUI('first')
+  if(!S.users&&SY()){try{const r=await getRemote();if(r.ok&&r.rev&&r.state)applyRemote(r)}catch(e){}}if(S.users&&ensureStaffIds())await save();if(S.users&&resume())return;S.users?lockUI('login'):lockUI('first')
 }
 
 
@@ -10258,7 +10311,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.15';
+  APP_VERSION='11.30.16';
+  UPC.unshift({v:'11.30.16',s:'Done',t:['Added a branded sign-in screen with Staff ID / Role selection and PIN entry','Generated persistent Staff IDs for staff accounts and exposed them to admins','Kept Google sync sign-in, removed Apple sign-in options, and improved Google OAuth error details','Hid the Google Sheets Web App URL from normal Settings']});
+  VERS.unshift({v:'11.30.16',d:'2026-12-14',t:'Staff ID and PIN Sign-In Screen',by:'Codex',n:['Replaced the plain lock dialog with a branded responsive sign-in and first-run admin setup screen','Added stable STAFF-### identifiers, role-aware account selection, PIN visibility and PIN recovery entry','Retained Google sign-in specifically for sync; staff access still requires local PIN','Removed the visible sync URL field and surface Google token exchange error details']});
   UPC.unshift({v:'11.30.15',s:'Done',t:['Google sign-in with expiring Apps Script sync sessions','Removed the shared sync key from app settings and client configuration','Added native Android and desktop sign-in paths']});
   VERS.unshift({v:'11.30.15',d:'2026-12-14',t:'Google Sign-In for Sheet Sync',by:'Codex',n:['Authenticate Android with Google Credential Manager and Windows with the system browser plus PKCE','Exchange verified Google ID tokens for expiring Apps Script sessions','Remove shared sync-key fields and requests from the client']});
   VERS.unshift({v:'11.30.13',d:'2026-12-14',t:'Rebuild Android Sync Fix',by:'Codex',n:['Publish a new Android APK containing the Google Sheets sync authentication fix from v11.30.12']});
@@ -10621,7 +10676,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.15"></script>
-<script src="sync.js?v=11.30.15"></script>
+<script src="diag.js?v=11.30.16"></script>
+<script src="sync.js?v=11.30.16"></script>
 </body>
 </html>

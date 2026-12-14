@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.15 | ncs-v112 | 2026-12-14
+# NCS Accounts — Handover | v11.30.16 | ncs-v113 | 2026-12-14
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.15** (`versionCode 113015`) |
-| **Service worker cache** | `ncs-v112` |
+| **Current version** | **v11.30.16** (`versionCode 113016`) |
+| **Service worker cache** | `ncs-v113` |
 | **Last entry** | 2026-12-14 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -363,6 +363,16 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.16 · 2026-12-14 · Codex
+**Branded staff ID and PIN sign-in experience.**
+- Replaced the plain lock dialog with a responsive branded login and first-run admin setup screen inspired by the supplied reference.
+- Added persistent `STAFF-###` IDs, shows each ID and role at sign-in, and displays the generated ID when an admin adds staff.
+- Added PIN visibility and a visible recovery-code route; staff account creation stays admin controlled.
+- Kept Google sync sign-in on the login screen with clear copy that staff access still requires a PIN. Apple sign-in remains disabled; no Apple button is shown.
+- Hid the Sheets Web App URL from Settings, and surfaced Google token exchange error details for diagnosis.
+- Bumped app version to `11.30.16` (`versionCode 113016`) and PWA cache to `ncs-v113`.
+- Generated web and native assets; tests not run.
+
 ### v11.30.15 · 2026-12-14 · Codex
 **Replace the bundled shared sync key with Google sign-in sessions.**
 - Added Google Credential Manager sign-in for Android and system-browser PKCE sign-in for Windows Electron.
