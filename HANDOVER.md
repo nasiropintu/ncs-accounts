@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.14 | ncs-v111 | 2026-12-14
+# NCS Accounts — Handover | v11.30.15 | ncs-v112 | 2026-12-14
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.14** (`versionCode 113014`) |
-| **Service worker cache** | `ncs-v111` |
+| **Current version** | **v11.30.15** (`versionCode 113015`) |
+| **Service worker cache** | `ncs-v112` |
 | **Last entry** | 2026-12-14 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -363,10 +363,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
-### v11.30.14 · 2026-12-14 · Codex
-**Remove the alternate cloud backend and return to Google Sheets only.**
-- Removed cloud authentication/sync modules, backend SQL/functions, migration tooling, tests and native OAuth/secure auth storage.
-- Kept local PIN/staff login and Google Apps Script sync as the only application paths.
+### v11.30.15 · 2026-12-14 · Codex
+**Replace the bundled shared sync key with Google sign-in sessions.**
+- Added Google Credential Manager sign-in for Android and system-browser PKCE sign-in for Windows Electron.
+- Added Apps Script template support for verified Google ID tokens and expiring sessions; app sync requests now send sessions.
+- Removed the client API key controls and stopped bundling sync keys. OAuth credentials are IDs only; Apps Script URL remains a setup value.
+- Deployment is pending: update the bound Apps Script project and deploy its new version before releasing this app build.
 - Build output regenerated; tests not run.
 
 ### v11.30.13 · 2026-12-14 · Codex

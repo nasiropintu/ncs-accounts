@@ -16,7 +16,6 @@ S.names=S.names||{};S.parties=S.parties||{};
 try{if(!S.location){var savedLoc=localStorage.getItem('ncs_location_v1');if(savedLoc)S.location=JSON.parse(savedLoc)}}catch(e){}
 if(!Array.isArray(S.walletDates))S.walletDates=[];
 if(!Array.isArray(S.counts))S.counts=[];
-const ENC=(window.NCS_CONFIG||{}).enc;
 if(!S.sync&&window.NCS_CONFIG&&/^https:\/\//.test(NCS_CONFIG.url||'')&&NCS_CONFIG.key)S.sync={url:NCS_CONFIG.url,key:NCS_CONFIG.key};
 const LH=new Map(),sig=x=>JSON.stringify(x,(k,v)=>k==='u'?undefined:v),COLS=['entries','products','bills','moves','cust','ltx','atts','tasks','brams'];
 let META_SIGS={days:{},walletDates:{},wManual:{}};

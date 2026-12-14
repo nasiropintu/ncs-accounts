@@ -1,8 +1,9 @@
+// Local configuration. OAuth identifiers are public; credentials must never be bundled.
 window.NCS_CONFIG = {
   SYNC_MODE: 'v1',
   API_URL: 'https://script.google.com/macros/s/AKfycbwKY0oGUamAaDlDxy2Cmf8WMlePkdR1bue8qbDfU8UkmyQpIT51x9W19ikoOJz5BykU/exec',
-  API_TOKEN: '1306efdb44809074fbe60b0b1670c7bb56b2f58e81ff5397',
-  url: 'https://script.google.com/macros/s/AKfycbwKY0oGUamAaDlDxy2Cmf8WMlePkdR1bue8qbDfU8UkmyQpIT51x9W19ikoOJz5BykU/exec',
-  key: '1306efdb44809074fbe60b0b1670c7bb56b2f58e81ff5397',
+  GOOGLE_WEB_CLIENT_ID: '141184199589-ecbefjh65hrrk6dsl5ki4ung77ifl7tj.apps.googleusercontent.com',
+  GOOGLE_DESKTOP_CLIENT_ID: '141184199589-lkvhijkjvj6olir56831o96rlefo7ltn.apps.googleusercontent.com',
+  GOOGLE_ANDROID_CLIENT_ID: '141184199589-5n25cu1lrofl5ib2mspmo601sjmkao7k.apps.googleusercontent.com',
   BETA: false
 };

@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('NCS_ELECTRON', {
   listVideoFolder: (dirPath) => ipcRenderer.invoke('ncs:list-video-folder', dirPath),
   getBackdropCaps: () => ipcRenderer.invoke('ncs:get-backdrop-caps'),
   setBackdropMaterial: (material) => ipcRenderer.invoke('ncs:set-backdrop-material', material),
+  googleSignIn: (clientId) => ipcRenderer.invoke('ncs:google-sign-in', clientId),
   getFilePath: (file) => {
     try {
       return (file && webUtils && typeof webUtils.getPathForFile === 'function')

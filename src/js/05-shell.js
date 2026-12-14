@@ -215,10 +215,12 @@ bugBtn.onclick = function() {
   var clrBtn = $('bugClearCreds');
   if (clrBtn) {
     clrBtn.onclick = function() {
-      if (!confirm(lb('Remove sync URL and access key from this browser?', 'এই ব্রাউজার থেকে সিঙ্ক লিঙ্ক এবং অ্যাক্সেস কী মুছে ফেলবেন?'))) return;
+      if (!confirm(lb('Sign out of Google Sheet sync on this browser?', 'এই ব্রাউজার থেকে গুগল শিট সিঙ্ক সাইন আউট করবেন?'))) return;
       try {
         localStorage.removeItem('ncs_sync_url');
         localStorage.removeItem('ncs_sync_key');
+        localStorage.removeItem('ncs_google_session');
+        localStorage.removeItem('ncs_google_email');
       } catch(e){}
       S.sync = null;
       save();

@@ -5,6 +5,8 @@ const os = require('os');
 const path = require('path');
 const { Readable } = require('stream');
 const { pathToFileURL } = require('url');
+const http = require('http');
+const crypto = require('crypto');
 
 // The app files live in "www". Packaged: resources/www. Dev: ../www
 const WWW = app.isPackaged ? path.join(process.resourcesPath, 'www') : path.join(__dirname, '..', 'www');
@@ -330,6 +332,51 @@ app.whenReady().then(() => {
     } catch (e) {
       return { ok: false, material: 'none', supported: false };
     }
+  });
+
+  ipcMain.handle('ncs:google-sign-in', async (event, clientId) => {
+    if (!event.senderFrame || !String(event.senderFrame.url || '').startsWith('app://')) throw new Error('Sign-in request rejected.');
+    if (typeof clientId !== 'string' || !clientId.endsWith('.apps.googleusercontent.com')) throw new Error('Desktop OAuth client ID is not configured.');
+    return new Promise((resolve, reject) => {
+      const verifier = crypto.randomBytes(32).toString('base64url');
+      const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+      const state = crypto.randomBytes(24).toString('base64url');
+      let finished = false;
+      let timer;
+      const finish = (err, token) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        server.close();
+        if (err) reject(err); else resolve(token);
+      };
+      const server = http.createServer(async (req, res) => {
+        const callback = new URL(req.url, 'http://127.0.0.1');
+        if (callback.pathname !== '/') { res.writeHead(404).end(); return; }
+        if (callback.searchParams.get('state') !== state) { res.writeHead(400).end('Sign-in state did not match. You may close this tab.'); finish(new Error('Google sign-in state check failed.')); return; }
+        const code = callback.searchParams.get('code');
+        if (!code) { res.writeHead(400).end('Google sign-in was cancelled. You may close this tab.'); finish(new Error('Google sign-in was cancelled.')); return; }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end('<!doctype html><title>NCS Accounts</title><p>Google sign-in complete. Return to NCS Accounts.</p>');
+        try {
+          const body = new URLSearchParams({ client_id: clientId, code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: redirectUri });
+          const tokenRes = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+          const tokenData = await tokenRes.json();
+          if (!tokenRes.ok || !tokenData.id_token) throw new Error('Google token exchange failed.');
+          finish(null, tokenData.id_token);
+        } catch (err) { finish(err); }
+      });
+      let redirectUri = '';
+      server.on('error', (err) => finish(err));
+      server.listen(0, '127.0.0.1', async () => {
+        const address = server.address();
+        redirectUri = 'http://127.0.0.1:' + address.port + '/';
+        const auth = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+        auth.search = new URLSearchParams({ client_id: clientId, redirect_uri: redirectUri, response_type: 'code', scope: 'openid email profile', state, code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account' }).toString();
+        timer = setTimeout(() => finish(new Error('Google sign-in timed out.')), 3 * 60 * 1000);
+        try { await shell.openExternal(auth.toString()); }
+        catch (err) { finish(new Error('Could not open the system browser for Google sign-in.')); }
+      });
+    });
   });
 
   buildMenu();

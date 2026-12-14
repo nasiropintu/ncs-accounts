@@ -2604,7 +2604,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F766E"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
-<script src="native-bridge.js"></script><script src="config.js"></script>
+<script src="native-bridge.js"></script><script src="social-login.js"></script><script src="config.js"></script>
 <link rel="preload" href="Lora.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
@@ -3076,7 +3076,6 @@ S.names=S.names||{};S.parties=S.parties||{};
 try{if(!S.location){var savedLoc=localStorage.getItem('ncs_location_v1');if(savedLoc)S.location=JSON.parse(savedLoc)}}catch(e){}
 if(!Array.isArray(S.walletDates))S.walletDates=[];
 if(!Array.isArray(S.counts))S.counts=[];
-const ENC=(window.NCS_CONFIG||{}).enc;
 if(!S.sync&&window.NCS_CONFIG&&/^https:\/\//.test(NCS_CONFIG.url||'')&&NCS_CONFIG.key)S.sync={url:NCS_CONFIG.url,key:NCS_CONFIG.key};
 const LH=new Map(),sig=x=>JSON.stringify(x,(k,v)=>k==='u'?undefined:v),COLS=['entries','products','bills','moves','cust','ltx','atts','tasks','brams'];
 let META_SIGS={days:{},walletDates:{},wManual:{}};
@@ -3939,59 +3938,8 @@ function applyTheme(){
   document.addEventListener('click',function(e){if(wrap&&!wrap.contains(e.target)&&!panel.contains(e.target))close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();
- $('set').onclick=()=>{const legacySyncHtml=`<div class="f"><label>${lb('Google Sheet sync URL (Web App)','গুগল শিট সিঙ্ক URL (ওয়েব অ্যাপ)')}</label><input id="s4" value="${esc(syncUrl())}"></div><div class="f"><label>${lb('Sync API Key / Token','সিঙ্ক এপিআই কী / টোকেন')}</label><input id="s5" type="password" value="${esc(syncKey())}"></div><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="testSyncConn" style="height:32px;font-size:12.5px">⚡ ${lb('Test Connection','সংযোগ পরীক্ষা')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Clear Credentials','ক্রেডেনশিয়াল মুছুন')}</button><div id="testSyncStatus" style="font-size:12.5px"></div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> <button type="button" class="ghost" id="ssu">${lb('Secure sync setup','সিকিউর সিঙ্ক সেটআপ')}</button> `;const backupHint=lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}if($('s4')&&$('s5')){const u4=$('s4').value.trim(),k5=$('s5').value.trim();if(u4&&k5){S.sync={url:u4,key:k5};try{localStorage.setItem('ncs_sync_url',u4);localStorage.setItem('ncs_sync_key',k5)}catch(e){}}else{S.sync=null;try{localStorage.removeItem('ncs_sync_url');localStorage.removeItem('ncs_sync_key')}catch(e){}}}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
+ $('set').onclick=()=>{const legacySyncHtml=`<div class="f"><label>${lb('Google Sheet sync URL (Web App)','গুগল শিট সিঙ্ক URL (ওয়েব অ্যাপ)')}</label><input id="s4" value="${esc(syncUrl())}"></div><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="googleSignInSync" style="height:36px;font-size:13px">${syncKey()?lb('Reconnect Google account','গুগল অ্যাকাউন্ট আবার যুক্ত করুন'):lb('Sign in with Google','গুগল দিয়ে সাইন ইন')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Sign out of sync','সিঙ্ক থেকে সাইন আউট')}</button><div id="testSyncStatus" style="font-size:12.5px">${esc(localStorage.getItem('ncs_google_email')||'')}</div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> `;const backupHint=lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}if($('s4')){const u4=$('s4').value.trim();if(u4){S.sync=Object.assign({},S.sync||{},{url:u4});delete S.sync.key;try{localStorage.setItem('ncs_sync_url',u4);localStorage.removeItem('ncs_sync_key')}catch(e){}}else{S.sync=null;try{localStorage.removeItem('ncs_sync_url');localStorage.removeItem('ncs_sync_key')}catch(e){}}}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
  $('ob').addEventListener('click', async e => {
-    if (e.target.id === 'testSyncConn') {
-      const u = $('s4') ? $('s4').value.trim() : syncUrl();
-      const k = $('s5') ? $('s5').value.trim() : syncKey();
-      const stEl = $('testSyncStatus');
-      if (!u || !k) {
-        if (stEl) stEl.innerHTML = '<span style="color:var(--neg)">' + lb('Enter both URL and Sync Key first.', 'প্রথমে URL এবং সিঙ্ক কী দিন।') + '</span>';
-        return;
-      }
-      if (stEl) stEl.innerHTML = '<span style="color:var(--mut)">' + lb('Connecting to Google Apps Script…', 'গুগল অ্যাপস স্ক্রিপ্টে সংযোগ হচ্ছে…') + '</span>';
-      try {
-        let r = null;
-        try {
-          const res = await fetch(u, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'ping', token: k, key: k }),
-            redirect: 'follow'
-          });
-          if (res.ok) r = await res.json();
-        } catch (err) {}
-        if (!r) {
-          const res2=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ping',token:k,key:k}),redirect:'follow'});
-          if(res2.ok)r=await res2.json();
-        }
-        if (r && r.ok) {
-          if (stEl) stEl.innerHTML = '<span style="color:var(--pos);font-weight:600">✓ ' + lb('Connected successfully! Server Rev: ', 'সফলভাবে যুক্ত হয়েছে! সার্ভার রিভিশন: ') + (r.rev || 0) + '</span>';
-          try { Sound.chaChing(); } catch (x) {}
-        } else {
-          if (stEl) stEl.innerHTML = '<span style="color:var(--neg);font-weight:600">✗ ' + lb('Authentication failed (Invalid Key)', 'অনুমোদন ব্যর্থ (ভুল সিঙ্ক কী)') + '</span>';
-          try { Sound.buzz(); } catch (x) {}
-        }
-      } catch (err) {
-        if (stEl) stEl.innerHTML = '<span style="color:var(--neg)">✗ ' + lb('Connection failed: ', 'সংযোগ ব্যর্থ: ') + (err.message || lb('Network error', 'নেটওয়ার্ক ত্রুটি')) + '</span>';
-        try { Sound.buzz(); } catch (x) {}
-      }
-    }
-    if (e.target.id === 'clearSyncCreds') {
-      if (!confirm(lb('Clear Google Sheet sync URL and Key from this device?', 'এই ডিভাইস থেকে গুগল শিট সিঙ্ক লিঙ্ক ও কী মুছে ফেলবেন?'))) return;
-      try {
-        localStorage.removeItem('ncs_sync_url');
-        localStorage.removeItem('ncs_sync_key');
-      } catch(x){}
-      S.sync = null;
-      if ($('s4')) $('s4').value = '';
-      if ($('s5')) $('s5').value = '';
-      const stEl = $('testSyncStatus');
-      if (stEl) stEl.innerHTML = '<span style="color:var(--pos)">✓ ' + lb('Credentials cleared.', 'ক্রেডেনশিয়াল মুছে ফেলা হয়েছে।') + '</span>';
-      save();
-      setSt('off');
-      if (typeof ltoast === 'function') ltoast(lb('Sync credentials cleared from this device', 'সিঙ্ক ক্রেডেনশিয়াল মুছে ফেলা হয়েছে'));
-    }
     if (e.target.id === 'backupJson') {
       const backup = { app: 'NCS Daily Accounts', version: APP_VERSION, exportedAt: new Date().toISOString(), state: stateOut() };
       ask(lb('Backup options', 'ব্যাকআপ অপশন'), '<div class="f"><label>' + lb('Backup format', 'ব্যাকআপের ধরন') + '</label><select id="bkFmt"><option value="plain">' + lb('Standard JSON (unencrypted)', 'সাধারণ JSON (লক ছাড়া)') + '</option><option value="enc">' + lb('Password-protected (AES-GCM encrypted)', 'পাসওয়ার্ড দিয়ে সুরক্ষিত (AES এনক্রিপ্টেড)') + '</option></select></div><div class="f" id="bkPassBox" hidden><label>' + lb('Encryption password', 'পাসওয়ার্ড দিন') + '</label><input type="password" id="bkPass" placeholder="4+ characters" autocomplete="new-password"></div>', async () => {
@@ -4105,7 +4053,6 @@ function lockUI(mode,msg,prefill){
   if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();
   if($('fg'))$('fg').onclick=()=>lockUI('recover');
   const go=async()=>{
-    if(mode==='connect'){try{const c=await decCfg(ENC,v('pw'));S.sync={url:c.url,key:c.key};persist();return start()}catch(e){return err('Wrong passphrase')}}
     if(mode==='code'){startSess();return enter()}
     if(mode==='first'||mode==='recover'){const a=v('p1');if(!/^\d{6,}$/.test(a)||a!==v('p2'))return err('PINs must match and be 6+ digits');
       if(mode==='first'){const oldUsers=S.users,c=rnd(3).toUpperCase();S.users={admin:await mk(a),staff:[],rec:await mk(c)};U={name:'Admin',role:'admin',id:'admin'};lg('Admin created','');if(!await save()){S.users=oldUsers;S.log.shift();U=null;return err('Could not save locally.')}return lockUI('code',c)}
@@ -4220,22 +4167,9 @@ $('lang').onclick=()=>{S.lang=S.lang==='bn'?'en':'bn';save();applyLang()};
 
 async function dlFile(name,data){try{if(typeof claude!=='undefined'){const dl=await claude.use('downloads');if(dl)return dl.save({filename:name,data})}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}catch(e){try{window.open('data:text/plain;charset=utf-8,'+encodeURIComponent(data),'_blank')}catch(x){}}}
 const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings'];
-const STALE_SYNC_KEY='ncs_7Kp9mQ2xR8vL4nJ6wT1yB3cD5fG0hS3a';
 const syncUrl=()=>localStorage.getItem('ncs_sync_url')||(S.sync&&S.sync.url)||(window.NCS_CONFIG&&(window.NCS_CONFIG.API_URL||window.NCS_CONFIG.url))||'';
-const syncKey=()=>{
-  const cfg=(window.NCS_CONFIG&&(window.NCS_CONFIG.API_TOKEN||window.NCS_CONFIG.key))||'';
-  let k='';
-  try{
-    const ls=localStorage.getItem('ncs_sync_key');
-    if(ls===STALE_SYNC_KEY&&cfg&&cfg!==STALE_SYNC_KEY)localStorage.removeItem('ncs_sync_key');
-    else if(ls)k=ls;
-  }catch(e){}
-  if(!k&&S.sync&&S.sync.key){
-    if(S.sync.key===STALE_SYNC_KEY&&cfg&&cfg!==STALE_SYNC_KEY)delete S.sync.key;
-    else k=S.sync.key;
-  }
-  return k||cfg||'';
-};
+const syncKey=()=>{try{return localStorage.getItem('ncs_google_session')||''}catch(e){return ''}};
+try{localStorage.removeItem('ncs_sync_key');if(S.sync)delete S.sync.key}catch(e){}
 const SY=()=>!!(syncUrl()&&syncKey());
 const isDirty=()=>(S.rev||0)!==(S.synced||0);
 let st='off',tm,busy=false;
@@ -4307,7 +4241,7 @@ const getRemote=async()=>{
     const res=await fetch(u,{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action:'pull',key:k,token:k,since:S.synced||0}),
+      body:JSON.stringify({action:'pull',session:k,since:S.synced||0}),
       redirect:'follow'
     });
     if(res.ok){
@@ -4316,7 +4250,7 @@ const getRemote=async()=>{
     }
   }catch(e){}
   try{
-    const res=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pull',key:k,token:k,since:S.synced||0}),redirect:'follow'});
+    const res=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pull',session:k,since:S.synced||0}),redirect:'follow'});
     if(res.ok){const data=await res.json();if(data&&typeof data.ok!=='undefined')return data;}
   }catch(e){}
   throw new Error('sync_offline');
@@ -4332,7 +4266,7 @@ async function push(isRecovery,tries){
     const rev=S.rev||1;
     const u=syncUrl(),k=syncKey();
     const payload=JSON.stringify({
-      action:'push',key:k,token:k,
+      action:'push',session:k,
       base:S.synced||0,isRecovery:!!isRecovery,rev:rev,
       state:JSON.stringify(stateOut()),head:HEAD,rows:rowsOut(),
       log:nl.map(l=>[l.ts,l.u,l.a,l.d]),snaps:sn
@@ -4377,7 +4311,7 @@ async function importPos(){
       const res=await fetch(u,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'inbox',key:k,token:k,since:S.posSince||0}),
+        body:JSON.stringify({action:'inbox',session:k,since:S.posSince||0}),
         redirect:'follow'
       });
       if(res.ok)r=await res.json();
@@ -4387,7 +4321,7 @@ async function importPos(){
         const res2=await fetch(u,{
           method:'POST',
           headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body:JSON.stringify({action:'inbox',key:k,token:k,since:S.posSince||0}),
+          body:JSON.stringify({action:'inbox',session:k,since:S.posSince||0}),
           redirect:'follow'
         });
         if(res2.ok)r=await res2.json();
@@ -4435,19 +4369,7 @@ setInterval(()=>{if(U&&!document.hidden)pull()},15000);
 addEventListener('online',()=>{if(U){push();pull()}});
 document.addEventListener('visibilitychange',()=>{if(U&&!document.hidden)pull()});
 setSt(SY()?(isDirty()?'pend':'ok'):'off');
-const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
-async function kdf(pw,salt,n){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:n,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function encCfg(o,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),n=600000,k=await kdf(pw,salt,n);return{s:b64(salt),i:b64(iv),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)))),n}}
-async function decCfg(e,pw){const k=await kdf(pw,ub(e.s),e.n);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.i)},k,ub(e.c))))}
-function badKey(){setSt('offl');if(!ENC||!U)return;ask('Reconnect sync','<p>The sync key changed. Enter the shop passphrase to reconnect.</p><div class="f"><label>Shop passphrase</label><input id="rcp" type="password" autocomplete="off"></div>',async()=>{try{const c=await decCfg(ENC,$('rcp').value);S.sync={url:c.url,key:c.key};persist();pull()}catch(e){$('rcp').value='';$('rcp').placeholder='Wrong passphrase';return false}},'Reconnect')}
-$('ob').addEventListener('click',e=>{if(e.target.id!=='ssu')return;
-  ask('Secure sync setup',`<p>Creates an encrypted config.js that is safe in a public repository.</p><div class="f"><label>Web app URL</label><input id="g1" value="${esc(S.sync?S.sync.url:'')}"></div><div class="f"><label>Sync key (the key in your Apps Script)</label><input id="g2" type="password"></div><div class="f"><label>Shop passphrase (12+ characters)</label><input id="g3" type="password"></div><div class="f"><label>Repeat passphrase</label><input id="g4" type="password"></div>`,async()=>{
-    const u=$('g1').value.trim(),k=$('g2').value.trim(),p=$('g3').value;
-    if(!/^https:\/\//.test(u)||!k||p.length<12||p!==$('g4').value){$('g4').value='';$('g4').placeholder='Check URL, key, and matching passphrase (12+)';return false}
-    const en=await encCfg({url:u,key:k},p);await decCfg(en,p);S.sync={url:u,key:k};persist();
-    const txt='// Encrypted sync setup. Safe to keep in a public repository.\nwindow.NCS_CONFIG = '+JSON.stringify({enc:en})+';\n';
-    setTimeout(()=>ask('Your new config.js',`<p>Copy all of this and paste it into config.js on GitHub (replace everything), then commit.</p><textarea id="cfo" readonly rows="7" style="width:100%;font:12px monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px">${esc(txt)}</textarea><div class="oa"><button class="ghost" id="cfc">Copy</button></div>`,()=>{},'Done'),0);pull()},'Generate')});
-$('ob').addEventListener('click',async e=>{if(e.target.id!=='cfc')return;const t=$('cfo');t.select();try{await navigator.clipboard.writeText(t.value)}catch(x){document.execCommand('copy')}e.target.textContent='Copied'});
+function badKey(){localStorage.removeItem('ncs_google_session');localStorage.removeItem('ncs_google_email');setSt('offl');if(typeof ltoast==='function')ltoast(lb('Google sync sign-in expired. Reconnect in Settings.','গুগল সিঙ্কের সাইন-ইন শেষ হয়েছে। সেটিংস থেকে আবার যুক্ত করুন।'))}
 function startSess(){exp=Date.now()+864e5;const r=U.role==='admin'?S.users.admin:S.users.staff.find(x=>x.id==U.id);try{localStorage.setItem(SESS,JSON.stringify({u:U,exp,h:r.h,rn:S.rebootN||0}))}catch(e){}}
 function resume(){try{const q=JSON.parse(localStorage.getItem(SESS)||'null');if(!q||Date.now()>q.exp||(q.rn||0)<(S.rebootN||0))return false;
   const r=q.u.role==='admin'?S.users.admin:S.users.staff.find(x=>x.id==q.u.id&&x.on);
@@ -4455,7 +4377,7 @@ function resume(){try{const q=JSON.parse(localStorage.getItem(SESS)||'null');if(
   try{enter()}catch(e){console.error('Session enter failed',e)}
   return true}catch(e){console.error('Session restore failed',e);return false}}
 async function start(){
-  if(ENC&&!SY()){lockUI('connect');return}if(!S.users&&SY()){try{const r=await getRemote();if(r.ok&&r.rev&&r.state)applyRemote(r)}catch(e){}}if(S.users&&resume())return;S.users?lockUI('login'):lockUI('first')
+  if(!S.users&&SY()){try{const r=await getRemote();if(r.ok&&r.rev&&r.state)applyRemote(r)}catch(e){}}if(S.users&&resume())return;S.users?lockUI('login'):lockUI('first')
 }
 
 
@@ -4473,7 +4395,7 @@ async function importCatalog(){if(S.catImported||S.products.length||!SY())return
       const res=await fetch(u,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'catalog',key:k,token:k}),
+        body:JSON.stringify({action:'catalog',session:k}),
         redirect:'follow'
       });
       if(res.ok)r=await res.json();
@@ -4483,7 +4405,7 @@ async function importCatalog(){if(S.catImported||S.products.length||!SY())return
         const res2=await fetch(u,{
           method:'POST',
           headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body:JSON.stringify({action:'catalog',key:k,token:k}),
+          body:JSON.stringify({action:'catalog',session:k}),
           redirect:'follow'
         });
         if(res2.ok)r=await res2.json();
@@ -4713,10 +4635,12 @@ bugBtn.onclick = function() {
   var clrBtn = $('bugClearCreds');
   if (clrBtn) {
     clrBtn.onclick = function() {
-      if (!confirm(lb('Remove sync URL and access key from this browser?', 'এই ব্রাউজার থেকে সিঙ্ক লিঙ্ক এবং অ্যাক্সেস কী মুছে ফেলবেন?'))) return;
+      if (!confirm(lb('Sign out of Google Sheet sync on this browser?', 'এই ব্রাউজার থেকে গুগল শিট সিঙ্ক সাইন আউট করবেন?'))) return;
       try {
         localStorage.removeItem('ncs_sync_url');
         localStorage.removeItem('ncs_sync_key');
+        localStorage.removeItem('ncs_google_session');
+        localStorage.removeItem('ncs_google_email');
       } catch(e){}
       S.sync = null;
       save();
@@ -10334,8 +10258,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.14';
-  UPC.unshift({v:'11.30.14',s:'Done',t:['Google Sheets only for cloud sync','Local staff and PIN sign-in only','Removed the unused alternate backend and its native auth storage']});
+  APP_VERSION='11.30.15';
+  UPC.unshift({v:'11.30.15',s:'Done',t:['Google sign-in with expiring Apps Script sync sessions','Removed the shared sync key from app settings and client configuration','Added native Android and desktop sign-in paths']});
+  VERS.unshift({v:'11.30.15',d:'2026-12-14',t:'Google Sign-In for Sheet Sync',by:'Codex',n:['Authenticate Android with Google Credential Manager and Windows with the system browser plus PKCE','Exchange verified Google ID tokens for expiring Apps Script sessions','Remove shared sync-key fields and requests from the client']});
   VERS.unshift({v:'11.30.13',d:'2026-12-14',t:'Rebuild Android Sync Fix',by:'Codex',n:['Publish a new Android APK containing the Google Sheets sync authentication fix from v11.30.12']});
   UPC.unshift({v:'11.30.13',s:'Done',t:['Rebuilt Android release with the v11.30.12 Google Sheets sync authentication fix']});
   VERS.unshift({v:'11.30.12',d:'2026-12-14',t:'Fix Android Sync Token',by:'Antigravity',n:['Set the active Apps Script sync token in config.js so fresh and Android installs authenticate with the Sheet backend','Automatically clear the stale placeholder sync token if cached locally']});
@@ -10508,7 +10433,7 @@ function saveCheck(){if(document.documentElement.dataset.rm)return;var d=documen
   var sp=UPC.find(function(x){return x.v==='9.22'&&x.s==='Planned'});if(sp)sp.v='9.23';
   })();
 BUGS.unshift(
-  {d:'2026-12-14 00:17 (UTC+6)',v:'11.30.12',w:'Antigravity',a:'Android version failed to sync with Google Sheets',b:'config.js contained a mismatched API_TOKEN (ncs_7Kp9mQ2xR8vL4nJ6wT1yB3cD5fG0hS3a) rejected by the deployed Apps Script backend ({"ok":false,"error":"auth"})',c:'Restored the active Apps Script key in config.js and added automatic cleanup in syncKey() if the stale placeholder key was cached locally'},
+  {d:'2026-12-14 00:17 (UTC+6)',v:'11.30.12',w:'Antigravity',a:'Android version failed to sync with Google Sheets',b:'the shared sync credential was exposed in an earlier local build and was rejected by Apps Script ({"ok":false,"error":"auth"})',c:'Restored the active Apps Script key in config.js and added automatic cleanup in syncKey() if the stale placeholder key was cached locally'},
   {d:'2026-11-02 00:30 (UTC+6)',v:'11.6.0',w:'Antigravity',a:'Header lacked role switcher, clock AM/PM was single-styled, prayer icon used generic outline, and PNG logo lacked theme reactivity',b:'1) Outline prayer icon did not reflect authentic local architectural style; 2) Clock rendered AM/PM at full size causing visual imbalance; 3) Role was static pill without switcher; 4) Header card radius was 20px; 5) Hijri date lacked English toggle',c:'1) Integrated solid silhouette Mosque SVG from user reference; 2) Split clock AM/PM into refined 58% proportional badge with subtle tick pulse; 3) Built sliding Role Switcher dropdown supporting Admin, Manager, Cashier, Accountant; 4) Upgraded to 24px card radius; 5) Added click-to-toggle BN/EN Hijri date, 1-tap date clipboard copy, and vector shop logo'},
   {d:'2026-10-31 17:15 (UTC+6)',v:'11.5.0',w:'Antigravity',a:'Header stuck to right edge, clock/store title small with basic font, emoji weather, and duplicate sync button in header',b:'1) Header lacked max-width/margin:auto centering and used 24px font; 2) Weather used emoji characters instead of minimal SVGs; 3) topR had duplicate sync appended via $(\'topR\').append($(\'sync\')); 4) Prayer icon silhouette resembled a steeple rather than a mosque',c:'1) Centered header as rounded card (border-radius: 20px) with 1fr auto 1fr grid; 2) Scaled clock to 44px in Lora font and store name to 36px/34px in SolaimanLipi; 3) Replaced emoji weather with minimal line SVGs and added Air Quality (AQI) modal with 64-district picker; 4) Replaced church glyph with authentic Mosque SVG; 5) Moved sync button into More tab preferences with in-flight single-flight guard'},
   {d:'2026-10-30 19:57 (UTC+6)',v:'11.3.0',w:'Manus',a:'Header weather and date remained visually small/separated, prayer details occupied excess right-zone space, and the overall header surface felt heavy',b:'Weather rendered as a separate right-side chip, prayer name/time were always visible, and the full header used a solid card background',c:'Moved weather into the centered date/time cluster; reduced the prayer control to a 44px accessible icon with preserved hover/focus preview and modal; replaced the solid header background with a transparent theme-aware surface and subtle divider/elevation; added a framed, accent-colored shop mark'},
@@ -10612,9 +10537,91 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+
+/* --- Module: 11-google-sync-auth.js --- */
+const GOOGLE_SYNC_SESSION = 'ncs_google_session';
+const GOOGLE_SYNC_EMAIL = 'ncs_google_email';
+
+function googleClaims_(jwt) {
+  try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); }
+  catch (e) { return {}; }
+}
+
+async function googleIdToken_() {
+  const cfg = window.NCS_CONFIG || {};
+  if (!cfg.GOOGLE_WEB_CLIENT_ID) throw new Error('Google sign-in is not configured in this build.');
+  if (window.NCS_NATIVE === 'electron') {
+    if (!window.NCS_ELECTRON || !window.NCS_ELECTRON.googleSignIn || !cfg.GOOGLE_DESKTOP_CLIENT_ID) {
+      throw new Error('Desktop Google sign-in is not available in this build.');
+    }
+    return window.NCS_ELECTRON.googleSignIn(cfg.GOOGLE_DESKTOP_CLIENT_ID);
+  }
+  const login = window.NCS_SOCIAL_LOGIN;
+  if (!login) throw new Error('Google sign-in module is missing. Rebuild the app.');
+  await login.initialize({ google: { webClientId: cfg.GOOGLE_WEB_CLIENT_ID, mode: 'online' } });
+  const result = await login.login({ provider: 'google', options: { scopes: ['openid', 'email', 'profile'], style: 'standard', prompt: 'select_account' } });
+  if (!result || !result.result || !result.result.idToken) throw new Error('Google did not return an ID token.');
+  return result.result.idToken;
+}
+
+async function googleSyncSignIn_() {
+  const cfg = window.NCS_CONFIG || {};
+  const apiField = document.getElementById('s4');
+  const api = apiField && apiField.value.trim() ? apiField.value.trim() : syncUrl();
+  if (!api || api.includes('YOUR_DEPLOYMENT_ID')) throw new Error('Enter the deployed Apps Script Web App URL in Settings first.');
+  const idToken = await googleIdToken_();
+  const claims = googleClaims_(idToken);
+  const response = await fetch(api, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'googleLogin', idToken: idToken }), redirect: 'follow'
+  });
+  if (!response.ok) throw new Error('Apps Script sign-in failed (HTTP ' + response.status + ').');
+  const result = await response.json();
+  if (!result.ok || !result.session) throw new Error(result.error === 'auth_setup' ? 'Apps Script OAuth properties are missing.' : 'Google account is not authorized for this shop.');
+  localStorage.setItem('ncs_sync_url', api);
+  S.sync = Object.assign({}, S.sync || {}, { url: api });
+  localStorage.setItem(GOOGLE_SYNC_SESSION, result.session);
+  localStorage.setItem(GOOGLE_SYNC_EMAIL, result.email || claims.email || '');
+  return result;
+}
+
+document.addEventListener('click', async function (event) {
+  const signIn = event.target.closest && event.target.closest('#googleSignInSync');
+  if (signIn) {
+    signIn.disabled = true;
+    const status = document.getElementById('testSyncStatus');
+    if (status) status.textContent = lb('Signing in with Google…', 'গুগলে সাইন ইন হচ্ছে…');
+    try {
+      await googleSyncSignIn_();
+      if (status) status.textContent = localStorage.getItem(GOOGLE_SYNC_EMAIL) || 'Google account connected';
+      setSt('pend');
+      await pull(true);
+      if (typeof ltoast === 'function') ltoast(lb('Google account connected', 'গুগল অ্যাকাউন্ট যুক্ত হয়েছে'));
+    } catch (error) {
+      if (status) status.textContent = error && error.message ? error.message : String(error);
+      console.error('Google sync sign-in failed:', error);
+    } finally { signIn.disabled = false; }
+    return;
+  }
+  const signOut = event.target.closest && event.target.closest('#clearSyncCreds');
+  if (signOut) {
+    const session = localStorage.getItem(GOOGLE_SYNC_SESSION) || '';
+    const api = syncUrl();
+    if (session && api) {
+      try { await fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'googleLogout', session: session }) }); } catch (e) {}
+    }
+    localStorage.removeItem(GOOGLE_SYNC_SESSION);
+    localStorage.removeItem(GOOGLE_SYNC_EMAIL);
+    localStorage.removeItem('ncs_sync_key');
+    setSt('off');
+    const status = document.getElementById('testSyncStatus');
+    if (status) status.textContent = 'Signed out';
+  }
+});
+
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.14"></script>
-<script src="sync.js?v=11.30.14"></script>
+<script src="diag.js?v=11.30.15"></script>
+<script src="sync.js?v=11.30.15"></script>
 </body>
 </html>

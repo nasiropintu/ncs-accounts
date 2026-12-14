@@ -5,6 +5,7 @@
   "server": { "androidScheme": "https" },
   "android": { "allowMixedContent": false },
   "plugins": {
-    "CapacitorUpdater": { "autoUpdate": false }
+    "CapacitorUpdater": { "autoUpdate": false },
+    "SocialLogin": { "providers": { "google": true, "facebook": false, "apple": false, "twitter": false } }
   }
 }

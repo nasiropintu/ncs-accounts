@@ -7,40 +7,67 @@
  *  SETUP INSTRUCTIONS:
  *  1. Open your Google Sheet → Extensions → Apps Script
  *  2. Paste this entire file, replacing any existing code
- *  3. Replace the placeholder key(s) in VALID_KEYS with your own secret token
- *     (generate a strong random string, e.g. 32+ characters)
+ *  3. In Apps Script → Project Settings → Script Properties, add:
+ *       GOOGLE_ALLOWED_CLIENT_IDS = comma-separated OAuth client IDs
+ *       GOOGLE_ALLOWED_EMAILS = comma-separated Google account email allowlist
  *  4. Click Save, then Deploy → New Deployment → Web App
  *     - Execute as: Me
  *     - Who has access: Anyone
  *  5. Copy the deployment URL into the app's Settings → Google Sheet sync URL
- *  6. Enter the same token into Settings → Sync API Key / Token
+ *  6. Add your OAuth client IDs and approved Google account emails to Script Properties.
  *
  *  SECURITY NOTES:
  *  - NEVER commit a Code.gs with real keys to a public repository.
  *    Code.gs is listed in .gitignore for this reason.
- *  - Use VALID_KEYS as a dual-key array during key rotation:
- *    add new key first, then remove old key after all devices update.
+ *  - No shared API key is used. Google ID tokens are verified server-side and
+ *    exchanged for random, expiring device sessions.
  *  - Redeploy (New Version) after any change to this file.
  *
  * ═══════════════════════════════════════════════════════════════════════════
  */
 
-// ─── CONFIGURE THESE ─────────────────────────────────────────────────────────
-// Replace with your own strong secret token(s).
-// Use at least 32 random characters. Example generator:
-//   node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
-const VALID_KEYS = [
-  'YOUR_SECRET_TOKEN_HERE'
-  // During rotation, temporarily add a second key:
-  // 'YOUR_NEW_SECRET_TOKEN_HERE'
-];
-// ─────────────────────────────────────────────────────────────────────────────
-
 const CH = 40000;
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
 
+function digest_(s) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s));
+}
+function issueSession_(idToken) {
+  if (!idToken || idToken.length > 10000) return { ok: false, error: 'google_auth' };
+  const props = PropertiesService.getScriptProperties();
+  const ids = (props.getProperty('GOOGLE_ALLOWED_CLIENT_IDS') || '').split(',').map(x => x.trim()).filter(Boolean);
+  const emails = (props.getProperty('GOOGLE_ALLOWED_EMAILS') || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
+  if (!ids.length || !emails.length) return { ok: false, error: 'auth_setup' };
+  let info;
+  try {
+    const response = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo', {
+      method: 'post', payload: { id_token: idToken }, muteHttpExceptions: true
+    });
+    if (response.getResponseCode() !== 200) return { ok: false, error: 'google_auth' };
+    info = JSON.parse(response.getContentText());
+  } catch (err) { return { ok: false, error: 'google_verify_unavailable' }; }
+  const email = String(info.email || '').toLowerCase();
+  const exp = Number(info.exp || 0);
+  if (!ids.includes(String(info.aud || '')) || !['accounts.google.com', 'https://accounts.google.com'].includes(String(info.iss || '')) ||
+      exp <= Math.floor(Date.now() / 1000) || String(info.email_verified) !== 'true' || !emails.includes(email) || !info.sub) {
+    return { ok: false, error: 'google_auth' };
+  }
+  const session = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  const expires = Date.now() + SESSION_TTL_SECONDS * 1000;
+  props.setProperty('NCS_SESSION_' + digest_(session), JSON.stringify({ sub: info.sub, email: email, expires: expires }));
+  return { ok: true, session: session, expires: expires, email: email };
+}
 function isAuth_(token) {
-  if (!token || typeof token !== 'string') return false;
-  return VALID_KEYS.indexOf(token.trim()) !== -1;
+  if (!token || typeof token !== 'string' || token.length > 200) return false;
+  const props = PropertiesService.getScriptProperties();
+  const key = 'NCS_SESSION_' + digest_(token.trim());
+  const raw = props.getProperty(key);
+  if (!raw) return false;
+  try {
+    const s = JSON.parse(raw);
+    if (s.expires <= Date.now()) { props.deleteProperty(key); return false; }
+    return true;
+  } catch (e) { props.deleteProperty(key); return false; }
 }
 
 function out_(o) {
@@ -91,43 +118,10 @@ function escRows_(rows) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// GET Handler (preserves backward compatibility during client migration)
+// GET is intentionally not used for authenticated sync; sessions stay in POST bodies.
 // ─────────────────────────────────────────────────────────────────────────────
 function doGet(e) {
-  const p = (e && e.parameter) || {};
-  const token = p.token || p.key || '';
-  if (!isAuth_(token)) return out_({ ok: false, error: 'auth' });
-
-  const action = p.action || 'pull';
-
-  if (action === 'ping') {
-    const sh = sheet_('State');
-    const rev = +sh.getRange('B1').getValue() || 0;
-    return out_({ ok: true, rev: rev });
-  }
-
-  if (action === 'inbox') {
-    const since = +(p.since || 0);
-    const sh = sheet_('POS_Inbox');
-    if (!sh.getLastRow()) return out_({ ok: true, rows: [] });
-    const rows = sh.getDataRange().getValues().slice(1)
-      .filter(r => +r[0] > since)
-      .map(r => ({ seq: +r[0], bill: JSON.parse(r[1]) }));
-    return out_({ ok: true, rows: rows });
-  }
-
-  if (action === 'catalog') {
-    const sh = sheet_('Products');
-    if (!sh.getLastRow()) return out_({ ok: true, items: [] });
-    const rows = sh.getDataRange().getValues().slice(1).map(r => ({
-      id: r[0], name: r[1], barcode: r[2], price: +r[3] || 0, del: !!r[4]
-    }));
-    return out_({ ok: true, items: rows });
-  }
-
-  // Default GET: pull full state
-  const data = read_();
-  return out_({ ok: true, rev: data.rev, state: data.state });
+  return out_({ ok: false, error: 'post_required' });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -141,7 +135,13 @@ function doPost(e) {
     return out_({ ok: false, error: 'bad_json' });
   }
 
-  const token = d.token || d.key || '';
+  if (d.action === 'googleLogin') return out_(issueSession_(d.idToken));
+  if (d.action === 'googleLogout') {
+    const key = 'NCS_SESSION_' + digest_(String(d.session || ''));
+    PropertiesService.getScriptProperties().deleteProperty(key);
+    return out_({ ok: true });
+  }
+  const token = d.session || '';
   if (!isAuth_(token)) return out_({ ok: false, error: 'auth' });
 
   const action = d.action || 'push';

@@ -440,59 +440,8 @@ function applyTheme(){
   document.addEventListener('click',function(e){if(wrap&&!wrap.contains(e.target)&&!panel.contains(e.target))close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();
- $('set').onclick=()=>{const legacySyncHtml=`<div class="f"><label>${lb('Google Sheet sync URL (Web App)','গুগল শিট সিঙ্ক URL (ওয়েব অ্যাপ)')}</label><input id="s4" value="${esc(syncUrl())}"></div><div class="f"><label>${lb('Sync API Key / Token','সিঙ্ক এপিআই কী / টোকেন')}</label><input id="s5" type="password" value="${esc(syncKey())}"></div><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="testSyncConn" style="height:32px;font-size:12.5px">⚡ ${lb('Test Connection','সংযোগ পরীক্ষা')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Clear Credentials','ক্রেডেনশিয়াল মুছুন')}</button><div id="testSyncStatus" style="font-size:12.5px"></div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> <button type="button" class="ghost" id="ssu">${lb('Secure sync setup','সিকিউর সিঙ্ক সেটআপ')}</button> `;const backupHint=lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}if($('s4')&&$('s5')){const u4=$('s4').value.trim(),k5=$('s5').value.trim();if(u4&&k5){S.sync={url:u4,key:k5};try{localStorage.setItem('ncs_sync_url',u4);localStorage.setItem('ncs_sync_key',k5)}catch(e){}}else{S.sync=null;try{localStorage.removeItem('ncs_sync_url');localStorage.removeItem('ncs_sync_key')}catch(e){}}}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
+ $('set').onclick=()=>{const legacySyncHtml=`<div class="f"><label>${lb('Google Sheet sync URL (Web App)','গুগল শিট সিঙ্ক URL (ওয়েব অ্যাপ)')}</label><input id="s4" value="${esc(syncUrl())}"></div><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="googleSignInSync" style="height:36px;font-size:13px">${syncKey()?lb('Reconnect Google account','গুগল অ্যাকাউন্ট আবার যুক্ত করুন'):lb('Sign in with Google','গুগল দিয়ে সাইন ইন')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Sign out of sync','সিঙ্ক থেকে সাইন আউট')}</button><div id="testSyncStatus" style="font-size:12.5px">${esc(localStorage.getItem('ncs_google_email')||'')}</div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> `;const backupHint=lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}if($('s4')){const u4=$('s4').value.trim();if(u4){S.sync=Object.assign({},S.sync||{},{url:u4});delete S.sync.key;try{localStorage.setItem('ncs_sync_url',u4);localStorage.removeItem('ncs_sync_key')}catch(e){}}else{S.sync=null;try{localStorage.removeItem('ncs_sync_url');localStorage.removeItem('ncs_sync_key')}catch(e){}}}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
  $('ob').addEventListener('click', async e => {
-    if (e.target.id === 'testSyncConn') {
-      const u = $('s4') ? $('s4').value.trim() : syncUrl();
-      const k = $('s5') ? $('s5').value.trim() : syncKey();
-      const stEl = $('testSyncStatus');
-      if (!u || !k) {
-        if (stEl) stEl.innerHTML = '<span style="color:var(--neg)">' + lb('Enter both URL and Sync Key first.', 'প্রথমে URL এবং সিঙ্ক কী দিন।') + '</span>';
-        return;
-      }
-      if (stEl) stEl.innerHTML = '<span style="color:var(--mut)">' + lb('Connecting to Google Apps Script…', 'গুগল অ্যাপস স্ক্রিপ্টে সংযোগ হচ্ছে…') + '</span>';
-      try {
-        let r = null;
-        try {
-          const res = await fetch(u, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'ping', token: k, key: k }),
-            redirect: 'follow'
-          });
-          if (res.ok) r = await res.json();
-        } catch (err) {}
-        if (!r) {
-          const res2=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ping',token:k,key:k}),redirect:'follow'});
-          if(res2.ok)r=await res2.json();
-        }
-        if (r && r.ok) {
-          if (stEl) stEl.innerHTML = '<span style="color:var(--pos);font-weight:600">✓ ' + lb('Connected successfully! Server Rev: ', 'সফলভাবে যুক্ত হয়েছে! সার্ভার রিভিশন: ') + (r.rev || 0) + '</span>';
-          try { Sound.chaChing(); } catch (x) {}
-        } else {
-          if (stEl) stEl.innerHTML = '<span style="color:var(--neg);font-weight:600">✗ ' + lb('Authentication failed (Invalid Key)', 'অনুমোদন ব্যর্থ (ভুল সিঙ্ক কী)') + '</span>';
-          try { Sound.buzz(); } catch (x) {}
-        }
-      } catch (err) {
-        if (stEl) stEl.innerHTML = '<span style="color:var(--neg)">✗ ' + lb('Connection failed: ', 'সংযোগ ব্যর্থ: ') + (err.message || lb('Network error', 'নেটওয়ার্ক ত্রুটি')) + '</span>';
-        try { Sound.buzz(); } catch (x) {}
-      }
-    }
-    if (e.target.id === 'clearSyncCreds') {
-      if (!confirm(lb('Clear Google Sheet sync URL and Key from this device?', 'এই ডিভাইস থেকে গুগল শিট সিঙ্ক লিঙ্ক ও কী মুছে ফেলবেন?'))) return;
-      try {
-        localStorage.removeItem('ncs_sync_url');
-        localStorage.removeItem('ncs_sync_key');
-      } catch(x){}
-      S.sync = null;
-      if ($('s4')) $('s4').value = '';
-      if ($('s5')) $('s5').value = '';
-      const stEl = $('testSyncStatus');
-      if (stEl) stEl.innerHTML = '<span style="color:var(--pos)">✓ ' + lb('Credentials cleared.', 'ক্রেডেনশিয়াল মুছে ফেলা হয়েছে।') + '</span>';
-      save();
-      setSt('off');
-      if (typeof ltoast === 'function') ltoast(lb('Sync credentials cleared from this device', 'সিঙ্ক ক্রেডেনশিয়াল মুছে ফেলা হয়েছে'));
-    }
     if (e.target.id === 'backupJson') {
       const backup = { app: 'NCS Daily Accounts', version: APP_VERSION, exportedAt: new Date().toISOString(), state: stateOut() };
       ask(lb('Backup options', 'ব্যাকআপ অপশন'), '<div class="f"><label>' + lb('Backup format', 'ব্যাকআপের ধরন') + '</label><select id="bkFmt"><option value="plain">' + lb('Standard JSON (unencrypted)', 'সাধারণ JSON (লক ছাড়া)') + '</option><option value="enc">' + lb('Password-protected (AES-GCM encrypted)', 'পাসওয়ার্ড দিয়ে সুরক্ষিত (AES এনক্রিপ্টেড)') + '</option></select></div><div class="f" id="bkPassBox" hidden><label>' + lb('Encryption password', 'পাসওয়ার্ড দিন') + '</label><input type="password" id="bkPass" placeholder="4+ characters" autocomplete="new-password"></div>', async () => {
@@ -606,7 +555,6 @@ function lockUI(mode,msg,prefill){
   if($('p1'))$('p1').focus();else if($('rc'))$('rc').focus();else if($('pw'))$('pw').focus();
   if($('fg'))$('fg').onclick=()=>lockUI('recover');
   const go=async()=>{
-    if(mode==='connect'){try{const c=await decCfg(ENC,v('pw'));S.sync={url:c.url,key:c.key};persist();return start()}catch(e){return err('Wrong passphrase')}}
     if(mode==='code'){startSess();return enter()}
     if(mode==='first'||mode==='recover'){const a=v('p1');if(!/^\d{6,}$/.test(a)||a!==v('p2'))return err('PINs must match and be 6+ digits');
       if(mode==='first'){const oldUsers=S.users,c=rnd(3).toUpperCase();S.users={admin:await mk(a),staff:[],rec:await mk(c)};U={name:'Admin',role:'admin',id:'admin'};lg('Admin created','');if(!await save()){S.users=oldUsers;S.log.shift();U=null;return err('Could not save locally.')}return lockUI('code',c)}
@@ -721,22 +669,9 @@ $('lang').onclick=()=>{S.lang=S.lang==='bn'?'en':'bn';save();applyLang()};
 
 async function dlFile(name,data){try{if(typeof claude!=='undefined'){const dl=await claude.use('downloads');if(dl)return dl.save({filename:name,data})}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}catch(e){try{window.open('data:text/plain;charset=utf-8,'+encodeURIComponent(data),'_blank')}catch(x){}}}
 const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings'];
-const STALE_SYNC_KEY='ncs_7Kp9mQ2xR8vL4nJ6wT1yB3cD5fG0hS3a';
 const syncUrl=()=>localStorage.getItem('ncs_sync_url')||(S.sync&&S.sync.url)||(window.NCS_CONFIG&&(window.NCS_CONFIG.API_URL||window.NCS_CONFIG.url))||'';
-const syncKey=()=>{
-  const cfg=(window.NCS_CONFIG&&(window.NCS_CONFIG.API_TOKEN||window.NCS_CONFIG.key))||'';
-  let k='';
-  try{
-    const ls=localStorage.getItem('ncs_sync_key');
-    if(ls===STALE_SYNC_KEY&&cfg&&cfg!==STALE_SYNC_KEY)localStorage.removeItem('ncs_sync_key');
-    else if(ls)k=ls;
-  }catch(e){}
-  if(!k&&S.sync&&S.sync.key){
-    if(S.sync.key===STALE_SYNC_KEY&&cfg&&cfg!==STALE_SYNC_KEY)delete S.sync.key;
-    else k=S.sync.key;
-  }
-  return k||cfg||'';
-};
+const syncKey=()=>{try{return localStorage.getItem('ncs_google_session')||''}catch(e){return ''}};
+try{localStorage.removeItem('ncs_sync_key');if(S.sync)delete S.sync.key}catch(e){}
 const SY=()=>!!(syncUrl()&&syncKey());
 const isDirty=()=>(S.rev||0)!==(S.synced||0);
 let st='off',tm,busy=false;
@@ -808,7 +743,7 @@ const getRemote=async()=>{
     const res=await fetch(u,{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action:'pull',key:k,token:k,since:S.synced||0}),
+      body:JSON.stringify({action:'pull',session:k,since:S.synced||0}),
       redirect:'follow'
     });
     if(res.ok){
@@ -817,7 +752,7 @@ const getRemote=async()=>{
     }
   }catch(e){}
   try{
-    const res=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pull',key:k,token:k,since:S.synced||0}),redirect:'follow'});
+    const res=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pull',session:k,since:S.synced||0}),redirect:'follow'});
     if(res.ok){const data=await res.json();if(data&&typeof data.ok!=='undefined')return data;}
   }catch(e){}
   throw new Error('sync_offline');
@@ -833,7 +768,7 @@ async function push(isRecovery,tries){
     const rev=S.rev||1;
     const u=syncUrl(),k=syncKey();
     const payload=JSON.stringify({
-      action:'push',key:k,token:k,
+      action:'push',session:k,
       base:S.synced||0,isRecovery:!!isRecovery,rev:rev,
       state:JSON.stringify(stateOut()),head:HEAD,rows:rowsOut(),
       log:nl.map(l=>[l.ts,l.u,l.a,l.d]),snaps:sn
@@ -878,7 +813,7 @@ async function importPos(){
       const res=await fetch(u,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'inbox',key:k,token:k,since:S.posSince||0}),
+        body:JSON.stringify({action:'inbox',session:k,since:S.posSince||0}),
         redirect:'follow'
       });
       if(res.ok)r=await res.json();
@@ -888,7 +823,7 @@ async function importPos(){
         const res2=await fetch(u,{
           method:'POST',
           headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body:JSON.stringify({action:'inbox',key:k,token:k,since:S.posSince||0}),
+          body:JSON.stringify({action:'inbox',session:k,since:S.posSince||0}),
           redirect:'follow'
         });
         if(res2.ok)r=await res2.json();
@@ -936,19 +871,7 @@ setInterval(()=>{if(U&&!document.hidden)pull()},15000);
 addEventListener('online',()=>{if(U){push();pull()}});
 document.addEventListener('visibilitychange',()=>{if(U&&!document.hidden)pull()});
 setSt(SY()?(isDirty()?'pend':'ok'):'off');
-const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
-async function kdf(pw,salt,n){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:n,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function encCfg(o,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),n=600000,k=await kdf(pw,salt,n);return{s:b64(salt),i:b64(iv),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)))),n}}
-async function decCfg(e,pw){const k=await kdf(pw,ub(e.s),e.n);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.i)},k,ub(e.c))))}
-function badKey(){setSt('offl');if(!ENC||!U)return;ask('Reconnect sync','<p>The sync key changed. Enter the shop passphrase to reconnect.</p><div class="f"><label>Shop passphrase</label><input id="rcp" type="password" autocomplete="off"></div>',async()=>{try{const c=await decCfg(ENC,$('rcp').value);S.sync={url:c.url,key:c.key};persist();pull()}catch(e){$('rcp').value='';$('rcp').placeholder='Wrong passphrase';return false}},'Reconnect')}
-$('ob').addEventListener('click',e=>{if(e.target.id!=='ssu')return;
-  ask('Secure sync setup',`<p>Creates an encrypted config.js that is safe in a public repository.</p><div class="f"><label>Web app URL</label><input id="g1" value="${esc(S.sync?S.sync.url:'')}"></div><div class="f"><label>Sync key (the key in your Apps Script)</label><input id="g2" type="password"></div><div class="f"><label>Shop passphrase (12+ characters)</label><input id="g3" type="password"></div><div class="f"><label>Repeat passphrase</label><input id="g4" type="password"></div>`,async()=>{
-    const u=$('g1').value.trim(),k=$('g2').value.trim(),p=$('g3').value;
-    if(!/^https:\/\//.test(u)||!k||p.length<12||p!==$('g4').value){$('g4').value='';$('g4').placeholder='Check URL, key, and matching passphrase (12+)';return false}
-    const en=await encCfg({url:u,key:k},p);await decCfg(en,p);S.sync={url:u,key:k};persist();
-    const txt='// Encrypted sync setup. Safe to keep in a public repository.\nwindow.NCS_CONFIG = '+JSON.stringify({enc:en})+';\n';
-    setTimeout(()=>ask('Your new config.js',`<p>Copy all of this and paste it into config.js on GitHub (replace everything), then commit.</p><textarea id="cfo" readonly rows="7" style="width:100%;font:12px monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px">${esc(txt)}</textarea><div class="oa"><button class="ghost" id="cfc">Copy</button></div>`,()=>{},'Done'),0);pull()},'Generate')});
-$('ob').addEventListener('click',async e=>{if(e.target.id!=='cfc')return;const t=$('cfo');t.select();try{await navigator.clipboard.writeText(t.value)}catch(x){document.execCommand('copy')}e.target.textContent='Copied'});
+function badKey(){localStorage.removeItem('ncs_google_session');localStorage.removeItem('ncs_google_email');setSt('offl');if(typeof ltoast==='function')ltoast(lb('Google sync sign-in expired. Reconnect in Settings.','গুগল সিঙ্কের সাইন-ইন শেষ হয়েছে। সেটিংস থেকে আবার যুক্ত করুন।'))}
 function startSess(){exp=Date.now()+864e5;const r=U.role==='admin'?S.users.admin:S.users.staff.find(x=>x.id==U.id);try{localStorage.setItem(SESS,JSON.stringify({u:U,exp,h:r.h,rn:S.rebootN||0}))}catch(e){}}
 function resume(){try{const q=JSON.parse(localStorage.getItem(SESS)||'null');if(!q||Date.now()>q.exp||(q.rn||0)<(S.rebootN||0))return false;
   const r=q.u.role==='admin'?S.users.admin:S.users.staff.find(x=>x.id==q.u.id&&x.on);
@@ -956,5 +879,5 @@ function resume(){try{const q=JSON.parse(localStorage.getItem(SESS)||'null');if(
   try{enter()}catch(e){console.error('Session enter failed',e)}
   return true}catch(e){console.error('Session restore failed',e);return false}}
 async function start(){
-  if(ENC&&!SY()){lockUI('connect');return}if(!S.users&&SY()){try{const r=await getRemote();if(r.ok&&r.rev&&r.state)applyRemote(r)}catch(e){}}if(S.users&&resume())return;S.users?lockUI('login'):lockUI('first')
+  if(!S.users&&SY()){try{const r=await getRemote();if(r.ok&&r.rev&&r.state)applyRemote(r)}catch(e){}}if(S.users&&resume())return;S.users?lockUI('login'):lockUI('first')
 }

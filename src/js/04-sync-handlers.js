@@ -11,7 +11,7 @@ async function importCatalog(){if(S.catImported||S.products.length||!SY())return
       const res=await fetch(u,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'catalog',key:k,token:k}),
+        body:JSON.stringify({action:'catalog',session:k}),
         redirect:'follow'
       });
       if(res.ok)r=await res.json();
@@ -21,7 +21,7 @@ async function importCatalog(){if(S.catImported||S.products.length||!SY())return
         const res2=await fetch(u,{
           method:'POST',
           headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body:JSON.stringify({action:'catalog',key:k,token:k}),
+          body:JSON.stringify({action:'catalog',session:k}),
           redirect:'follow'
         });
         if(res2.ok)r=await res2.json();

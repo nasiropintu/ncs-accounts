@@ -25,7 +25,7 @@
 
   const SYNC_KEY = 'ncs_sync_v10';
   const API_URL = (window.NCS_CONFIG && (window.NCS_CONFIG.API_URL || window.NCS_CONFIG.url)) || '';
-  const API_TOKEN = (window.NCS_CONFIG && (window.NCS_CONFIG.API_TOKEN || window.NCS_CONFIG.key)) || '';
+  const API_SESSION = (function(){try{return localStorage.getItem('ncs_google_session')||''}catch(e){return ''}})();
   
   let isPushing = false;
   let isPulling = false;
@@ -412,7 +412,7 @@
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({
         action: 'push',
-        token: API_TOKEN,
+        session: API_SESSION,
         schema: 2,
         since: syncState.lastPullU,
         changes: changes
@@ -462,7 +462,7 @@
     // Send credentials in the request body, never in a URL that may be logged.
     const url = API_URL;
     
-    fetch(url, {method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pull',token:API_TOKEN,since:sinceU,_t:Date.now()})})
+    fetch(url, {method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pull',session:API_SESSION,since:sinceU,_t:Date.now()})})
     .then(res => res.json())
     .then(res => {
       if (res.ok && res.changes) {

@@ -2,6 +2,7 @@
 // Your PWA files in the repo root are never modified. Run: node scripts/prepare-www.js
 const fs = require('fs');
 const path = require('path');
+const esbuild = require('esbuild');
 
 const root = path.join(__dirname, '..');
 const www = path.join(root, 'www');
@@ -29,10 +30,21 @@ if (!repo && pkg.repository) {
 // ---- 3. Copy web files ----
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(www, { recursive: true });
-const keep = /^(index\.html|config\.js|diag\.js|sync\.js|manifest\.webmanifest|nasirpintu\.jpg|icon-.*\.png|logo-.*\.png|.*\.(ttf|woff2))$/i;
+const keep = /^(index\.html|config\.js|config\.example\.js|diag\.js|sync\.js|manifest\.webmanifest|nasirpintu\.jpg|icon-.*\.png|logo-.*\.png|.*\.(ttf|woff2))$/i;
 for (const f of fs.readdirSync(root)) {
   if (keep.test(f) && fs.statSync(path.join(root, f)).isFile()) fs.copyFileSync(path.join(root, f), path.join(www, f));
 }
+if (!fs.existsSync(path.join(www, 'config.js'))) {
+  fs.copyFileSync(path.join(root, 'config.example.js'), path.join(www, 'config.js'));
+}
+esbuild.buildSync({
+  entryPoints: [path.join(root, 'scripts/social-login-entry.js')],
+  bundle: true,
+  platform: 'browser',
+  format: 'iife',
+  globalName: 'NCSSocialLoginBundle',
+  outfile: path.join(www, 'social-login.js')
+});
 const windowsIcon = path.join(root, 'build', 'icon.ico');
 if (!fs.existsSync(windowsIcon)) throw new Error('Missing Windows icon: ' + windowsIcon);
 fs.copyFileSync(windowsIcon, path.join(www, 'icon.ico'));
@@ -52,7 +64,7 @@ fs.writeFileSync(path.join(www, 'native-bridge.js'), bridge);
 
 const tag = '<script src="config.js"></script>';
 if (!html.includes(tag)) throw new Error('index.html no longer contains ' + tag + ' - update scripts/prepare-www.js');
-fs.writeFileSync(path.join(www, 'index.html'), html.replace(tag, '<script src="native-bridge.js"></script>' + tag));
+fs.writeFileSync(path.join(www, 'index.html'), html.replace(tag, '<script src="native-bridge.js"></script><script src="social-login.js"></script>' + tag));
 
 // ---- 5. Report ----
 console.log('appVersion=' + appVersion);

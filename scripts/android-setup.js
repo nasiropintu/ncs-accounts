@@ -2,10 +2,13 @@
 // Safe to run many times. Run after: node scripts/prepare-www.js
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
 const run = (c) => execSync(c, { cwd: root, stdio: 'inherit' });
+const cap = (args) => execFileSync(process.execPath,
+  [path.join(root, 'node_modules', '@capacitor', 'cli', 'bin', 'capacitor'), ...args],
+  { cwd: root, stdio: 'inherit', windowsHide: true });
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const write = (p, s) => { fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true }); fs.writeFileSync(path.join(root, p), s); };
 
@@ -22,8 +25,8 @@ function copyDir(from, to) {
   }
 }
 
-if (!fs.existsSync(path.join(root, 'android'))) run('npx cap add android');
-run('npx cap sync android');
+if (!fs.existsSync(path.join(root, 'android'))) cap(['add', 'android']);
+cap(['sync', 'android']);
 
 const M = 'android/app/src/main/AndroidManifest.xml';
 patch(M,
