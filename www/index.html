@@ -4723,9 +4723,10 @@ updateBtn.onclick=function(){
       else if(result.status==='no-release')ltoast(lb('No update is available right now','এখন কোনো আপডেট নেই'));
       else if(result.status==='recent')ltoast(lb('Update check was completed recently','কিছুক্ষণ আগেই আপডেট দেখা হয়েছে'));
       else if(result.status==='unavailable')ltoast(lb('Update service is unavailable in this build','এই সংস্করণে আপডেট সেবা পাওয়া যাচ্ছে না'));
-      else ltoast(lb('Could not check for updates. Check your internet connection.','আপডেট দেখা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'));
+      else if(result.status==='error')ltoast(lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||'Unknown error'));
+      else ltoast(lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||result.status||'Unknown error'));
     })
-    .catch(function(){ltoast(lb('Could not check for updates. Check your internet connection.','আপডেট দেখা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'));})
+    .catch(function(error){ltoast(lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(error&&error.message?error.message:'Unknown error'));})
     .finally(function(){updateBtn.disabled=false;updateMoreTab();});
 };
 apkUpdateBtn.onclick=function(){
@@ -10311,7 +10312,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.17';
+  APP_VERSION='11.30.18';
+  UPC.unshift({v:'11.30.18',s:'Done',t:['Android update checks now use an explicit text response type, timeouts and JSON validation','Update errors identify whether GitHub metadata, updater status, or bundle download failed','Android now shows the specific update-check error instead of the generic internet message']});
+  VERS.unshift({v:'11.30.18',d:'2026-12-14',t:'Diagnose Android Live Update Failures',by:'Codex',n:['Set explicit native HTTP response type and timeouts for GitHub release metadata requests','Validate GitHub update JSON and label metadata, updater-state, and bundle-download failures separately','Display the actual safe error detail in the Android update result']});
   UPC.unshift({v:'11.30.17',s:'Done',t:['Fixed Windows Google sign-in by exchanging the PKCE authorization code through Apps Script','Kept the Desktop OAuth client secret in Apps Script Script Properties; it is not bundled in the EXE or APK','Preserved Android ID-token sign-in and added clear guidance when Desktop OAuth properties are missing']});
   VERS.unshift({v:'11.30.17',d:'2026-12-14',t:'Fix Windows Google Sign-In Exchange',by:'Codex',n:['Windows passes its one-time OAuth code, PKCE verifier, loopback redirect and public Desktop client ID to Apps Script for token exchange','Apps Script reads the Desktop client secret from Script Properties and verifies the resulting ID token against the existing allowlists','No OAuth client secret is added to config.js, the EXE, or the APK','Android continues to submit its Google ID token through the existing flow']});
   UPC.unshift({v:'11.30.16',s:'Done',s:'Done',t:['Added a branded sign-in screen with Staff ID / Role selection and PIN entry','Generated persistent Staff IDs for staff accounts and exposed them to admins','Kept Google sync sign-in, removed Apple sign-in options, and improved Google OAuth error details','Hid the Google Sheets Web App URL from normal Settings']});
@@ -10687,7 +10690,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.17"></script>
-<script src="sync.js?v=11.30.17"></script>
+<script src="diag.js?v=11.30.18"></script>
+<script src="sync.js?v=11.30.18"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var REPO = 'nasiropintu/ncs-accounts';
-  var NATIVE_VERSION = '11.30.17';
+  var NATIVE_VERSION = '11.30.18';
 
   var cap = window.Capacitor;
   var isAndroid = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -140,14 +140,28 @@
     for (var i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
     return false;
   }
+  function errorText(e) {
+    var text = e && e.message ? e.message : String(e || 'Unknown error');
+    return text.replace(/https?:\/\/[^\s"'<>]+/g, '[link]').slice(0, 140);
+  }
+  function parseJsonText(text) {
+    try { return JSON.parse(String(text || '')); }
+    catch (e) { throw new Error('GitHub returned invalid update metadata'); }
+  }
   function getJson(url) {
     if (P.CapacitorHttp && P.CapacitorHttp.get) {
-      return P.CapacitorHttp.get({ url: url, headers: { 'Cache-Control': 'no-cache' } }).then(function (r) {
+      return P.CapacitorHttp.get({ url: url, headers: { 'Cache-Control': 'no-cache', 'Accept': 'application/json' }, responseType: 'text', connectTimeout: 20000, readTimeout: 20000 }).then(function (r) {
         if (r.status !== 200) throw new Error('HTTP ' + r.status);
-        return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+        if (typeof r.data === 'string') return parseJsonText(r.data);
+        if (Array.isArray(r.data)) return parseJsonText(String.fromCharCode.apply(null, r.data));
+        if (r.data && typeof r.data === 'object') return r.data;
+        throw new Error('GitHub returned an empty update response');
       });
     }
-    return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    return fetch(url, { cache: 'no-store', headers: { 'Accept': 'application/json' } }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text().then(parseJsonText);
+    });
   }
 
   function checkForUpdate(force) {
@@ -156,16 +170,17 @@
     if (!force && Date.now() - lastCheck < 30 * 60 * 1000) return Promise.resolve({ status: 'recent' });
     checking = true; lastCheck = Date.now();
     checkPromise = getJson('https://github.com/' + REPO + '/releases/latest/download/update.json')
+      .catch(function (e) { throw new Error('Release metadata: ' + errorText(e)); })
       .then(function (meta) {
         if (!meta || !meta.version || !meta.url) return { status: 'no-release' };
-        return U.current().then(function (cur) {
+        return U.current().catch(function (e) { throw new Error('Updater status: ' + errorText(e)); }).then(function (cur) {
           var curVer = cur && cur.bundle && cur.bundle.version && cur.bundle.version !== 'builtin' ? cur.bundle.version : NATIVE_VERSION;
           if (!newer(meta.version, curVer)) return { status: 'up-to-date', version: curVer };
           if (pendingVersion === meta.version) return { status: 'ready', version: meta.version };
-          return U.download({ url: meta.url, version: meta.version }).then(function (b) {
+          return U.download({ url: meta.url, version: meta.version }).catch(function (e) { throw new Error('Update download: ' + errorText(e)); }).then(function (b) {
             pendingVersion = meta.version;
             return notice('Update ' + meta.version + ' is ready to install.', 'Restart now', function () {
-              U.set({ id: b.id }).catch(function (e) { notice('Could not apply update: ' + (e && e.message ? e.message : e)); });
+              U.set({ id: b.id }).catch(function (e) { notice('Could not apply update: ' + errorText(e)); });
             });
           }).then(function () {
             return { status: 'ready', version: meta.version };
@@ -174,7 +189,7 @@
       })
       .catch(function (e) {
         console.log('NCS update check failed', e);
-        return { status: 'error', error: e && e.message ? e.message : String(e) };
+        return { status: 'error', error: errorText(e) };
       })
       .then(function (result) {
         checking = false;

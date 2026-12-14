@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.17 | ncs-v114 | 2026-12-14
+# NCS Accounts — Handover | v11.30.18 | ncs-v115 | 2026-12-14
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.17** (`versionCode 113017`) |
-| **Service worker cache** | `ncs-v114` |
+| **Current version** | **v11.30.18** (`versionCode 113018`) |
+| **Service worker cache** | `ncs-v115` |
 | **Last entry** | 2026-12-14 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -363,6 +363,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.18 · 2026-12-14 · Codex
+**Make Android live-update failures diagnosable.**
+- GitHub update metadata requests now explicitly request text, set timeouts, parse the response safely, and report HTTP errors.
+- The Android update result distinguishes release-metadata, updater-state, and bundle-download failures and shows the sanitized error detail.
+- Confirmed the public latest release is `v11.30.17` and its `update.json` endpoint responds successfully from the build environment; this does not confirm connectivity from the user's device.
+- Bumped app version to `11.30.18` (`versionCode 113018`) and PWA cache to `ncs-v115`.
+- Build output regenerated; tests not run.
+
 ### v11.30.17 · 2026-12-14 · Codex
 **Fix Windows Google sign-in without bundling the Desktop client secret.**
 - The Windows app now sends its one-time authorization code, PKCE verifier, loopback redirect, and Desktop client ID to Apps Script.

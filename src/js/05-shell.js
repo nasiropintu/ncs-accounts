@@ -250,9 +250,10 @@ updateBtn.onclick=function(){
       else if(result.status==='no-release')ltoast(lb('No update is available right now','এখন কোনো আপডেট নেই'));
       else if(result.status==='recent')ltoast(lb('Update check was completed recently','কিছুক্ষণ আগেই আপডেট দেখা হয়েছে'));
       else if(result.status==='unavailable')ltoast(lb('Update service is unavailable in this build','এই সংস্করণে আপডেট সেবা পাওয়া যাচ্ছে না'));
-      else ltoast(lb('Could not check for updates. Check your internet connection.','আপডেট দেখা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'));
+      else if(result.status==='error')ltoast(lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||'Unknown error'));
+      else ltoast(lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||result.status||'Unknown error'));
     })
-    .catch(function(){ltoast(lb('Could not check for updates. Check your internet connection.','আপডেট দেখা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'));})
+    .catch(function(error){ltoast(lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(error&&error.message?error.message:'Unknown error'));})
     .finally(function(){updateBtn.disabled=false;updateMoreTab();});
 };
 apkUpdateBtn.onclick=function(){
