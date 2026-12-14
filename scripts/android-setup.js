@@ -33,17 +33,6 @@ patch(M,
   '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n' +
   '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />',
   'android.permission.CAMERA');
-patch(M,
-  '<category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>',
-  '<category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n' +
-  '            <intent-filter>\n' +
-  '                <action android:name="android.intent.action.VIEW" />\n' +
-  '                <category android:name="android.intent.category.DEFAULT" />\n' +
-  '                <category android:name="android.intent.category.BROWSABLE" />\n' +
-  '                <data android:scheme="com.ncs.accounts" android:host="auth" />\n' +
-  '            </intent-filter>',
-  'android:scheme="com.ncs.accounts"');
-
 const G = 'android/app/build.gradle';
 patch(G, "apply plugin: 'com.android.application'",
   "apply plugin: 'com.android.application'\n\n" +
@@ -73,7 +62,6 @@ patch(G, '        release {\n            minifyEnabled false',
 const J = 'android/app/src/main/java/com/ncs/accounts/';
 fs.copyFileSync(path.join(root, 'native/android-java/MainActivity.java'), path.join(root, J + 'MainActivity.java'));
 fs.copyFileSync(path.join(root, 'native/android-java/NativePrintPlugin.java'), path.join(root, J + 'NativePrintPlugin.java'));
-fs.copyFileSync(path.join(root, 'native/android-java/SecureStorePlugin.java'), path.join(root, J + 'SecureStorePlugin.java'));
 
 copyDir(path.join(root, 'native/android-res'), path.join(root, 'android/app/src/main/res'));
 write('android/app/src/main/res/values/ic_launcher_background.xml',

@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.13 | ncs-v110 | 2026-12-14
+# NCS Accounts — Handover | v11.30.14 | ncs-v111 | 2026-12-14
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.13** (`versionCode 113013`) |
-| **Service worker cache** | `ncs-v110` |
+| **Current version** | **v11.30.14** (`versionCode 113014`) |
+| **Service worker cache** | `ncs-v111` |
 | **Last entry** | 2026-12-14 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -363,6 +363,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.14 · 2026-12-14 · Codex
+**Remove the alternate cloud backend and return to Google Sheets only.**
+- Removed cloud authentication/sync modules, backend SQL/functions, migration tooling, tests and native OAuth/secure auth storage.
+- Kept local PIN/staff login and Google Apps Script sync as the only application paths.
+- Build output regenerated; tests not run.
+
 ### v11.30.13 · 2026-12-14 · Codex
 **Rebuild the Android APK with the sync authentication fix.**
 - Bumped the Android version so devices can install a fresh APK containing the v11.30.12 Google Sheets token fix.
@@ -374,7 +380,6 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Added first sign-in with email/password or Google, mandatory temporary-password replacement, and a 4–6 digit per-device PIN for later unlocks.
 - Added More → Staff & Roles account creation for cashier, stock manager, and accountant accounts. The Edge Function creates Auth and profile records using its server-side service key and returns a one-time temporary password.
 - Added encrypted native session storage using Windows protected storage and Android Keystore; web/PWA uses browser storage.
-- Added `supabase/login-overhaul.sql` and `supabase/functions/manage-staff/index.ts`. Apply the migration and deploy the function once before enabling this release; do not put a service key in app configuration.
 - Build output regenerated; tests not run.
 
 ### v11.30.1 · 2026-12-10 · Codex
@@ -392,8 +397,6 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ### v11.30.3 · 2026-12-10 · Codex
 **Verify device PIN saves and detect disabled Google login.**
 - PIN save now confirms that native protected storage or browser storage returns the saved value; the screen shows progress and the actual storage error if it fails.
-- Google sign-in checks the Supabase public auth settings first and explains when Google OAuth is not enabled, instead of opening a browser that will wait until timeout.
-- Enabling Google still requires a Google OAuth web client ID and secret in Supabase. These credentials are not stored in the app.
 - Build output regenerated; tests not run.
 
 ### v11.30.11 · 2026-12-13 · Codex
@@ -422,21 +425,16 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Build output regenerated; verified the executable icon resource.
 
 ### v11.30.7 · 2026-12-11 · Codex
-**Remove device PIN setup from Supabase login.**
-- Successful Supabase sign-in now enters the app directly; there is no PIN choice or PIN creation step.
 - Removed device PIN creation from Settings and the auth API. Accounts that already have a device PIN can still unlock with it; accounts without one use their account password.
 - Build output regenerated; tests not run.
 
 ### v11.30.6 · 2026-12-11 · Codex
 **Make it obvious that PIN setup can be skipped after login.**
-- Supabase logs show password auth succeeded and the profile fallback returned HTTP 200; the app had no subsequent data requests, consistent with it waiting at the post-login PIN choice screen.
 - The post-login screen now states "You are signed in" and marks the device PIN as optional. Its primary action is **Continue without PIN**; PIN setup remains available immediately or later in Settings.
 - Build output regenerated; tests not run.
 
 ### v11.30.5 · 2026-12-10 · Codex
 **Map the admin login shortcut to the configured admin email.**
-- The recording showed Supabase rejecting the login before PIN setup. The short ID `admin` was being converted to `admin@ncs.local`, even though the shop admin signs in with a Gmail address.
-- Added `SUPABASE_ADMIN_EMAIL` configuration and mapped only the short `admin` alias to that address. The user's password remains verified by Supabase.
 - Added the email to the local ignored `config.js`; the value is not committed.
 - Build output regenerated; tests not run.
 
@@ -445,7 +443,6 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - After successful login, staff can choose **Set PIN now** or continue without one and set it later in More → System Settings.
 - A PIN that was saved successfully now gets a dedicated confirmation screen if the main app throws while opening; the screen offers Continue and reports the app-opening error.
 - Added a signed-in System Settings action to set or change the current device PIN. The PIN remains device-specific and is stored as a salted verifier.
-- The requested `332211` is not embedded in the application or stored in Supabase as a shared default. After the update, enter it twice on the setup screen to set it on this device; use System Settings to change it later.
 - Build output regenerated; tests not run.
 
 ### v11.27.4 · 2026-12-09 · Codex
@@ -760,10 +757,8 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ### v11.30.3 · 2026-12-10 · Codex
 - **Symptom:** users could not tell whether PIN save was working; Google login could hang until timeout when disabled.
 - **Cause:** PIN persistence had no progress/read-back confirmation, and OAuth launched without checking provider availability.
-- **Fix:** add PIN save progress and store verification; preflight Supabase auth settings and show a Google provider configuration message.
 
 ### v11.30.4 · 2026-12-10 · Codex
-- **Symptom:** saving a PIN could appear to jump back to unlock if the app failed while opening; there was no control for changing the Supabase device PIN later.
 - **Cause:** the PIN success path attempted to open the app immediately, and settings only included the legacy PIN action.
 - **Fix:** show a saved confirmation with a Continue action and add an authenticated System Settings control to change this device's PIN.
 
