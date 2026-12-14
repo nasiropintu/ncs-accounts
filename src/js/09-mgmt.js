@@ -953,7 +953,59 @@ function restoreEntry(id){var e=S.entries.find(function(x){return x.id===id});if
 /* ---------- v9.22: sound engine, motion & wrapper download safety ---------- */
 
 
-/* Header Interactions: Role Dropdown, Hijri Toggle & Date Copy */
+/* Header Interactions: Authenticated Account Switcher, Hijri Toggle & Date Copy */
+async function switchAccountWithPin(targetRole){
+  if(!U||!S.users)return;
+  var allowed={admin:'Admin',cashier:'Cashier',keeper:'Stock manager',accountant:'Accountant'};
+  if(!Object.prototype.hasOwnProperty.call(allowed,targetRole))return;
+  var choices=targetRole==='admin'
+    ?(S.users.admin?[{id:'admin',name:'Admin',staffId:'ADMIN',role:'admin',account:S.users.admin}]:[])
+    :(S.users.staff||[]).filter(function(x){return x&&x.on&&x.role===targetRole}).map(function(x,i){return{id:String(x.id),name:x.name||allowed[targetRole],staffId:x.staffId||('Staff '+(i+1)),role:x.role,account:x}});
+  if(!choices.length){if(typeof toast==='function')toast(lb('No active account for this role','এই ভূমিকায় সক্রিয় কোনো অ্যাকাউন্ট নেই'));return}
+  var options=choices.map(function(x){return'<option value="'+esc(x.id)+'">'+esc(x.staffId)+' · '+esc(x.name)+'</option>'}).join('');
+  var body='<p class="mut">'+lb('Verify the account PIN to switch identity and permissions.','পরিচয় ও অনুমতি পরিবর্তন করতে অ্যাকাউন্টের পিন যাচাই করুন।')+'</p>'
+    +'<div class="f"><label for="rsAccount">'+lb('Account','অ্যাকাউন্ট')+'</label><select id="rsAccount">'+options+'</select></div>'
+    +'<div class="f"><label for="rsPin">'+lb('PIN','পিন')+'</label><input id="rsPin" type="password" inputmode="numeric" autocomplete="off"></div>'
+    +'<div id="rsError" class="neg" role="alert" aria-live="polite"></div>';
+  ask(lb('Switch account','অ্যাকাউন্ট পরিবর্তন'),body,async function(){
+    var err=$('rsError'),pin=$('rsPin').value,selected=$('rsAccount').value;
+    var lock=S.lockout||{n:0,until:0};
+    if(Date.now()<(+lock.until||0)){err.textContent=lb('Too many attempts. Try again in a minute.','অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার চেষ্টা করুন।');return false}
+    var choice=choices.find(function(x){return x.id===selected});
+    if(!choice){err.textContent=lb('Select an active account.','সক্রিয় অ্যাকাউন্ট নির্বাচন করুন।');return false}
+    var account=choice.role==='admin'?S.users.admin:(S.users.staff||[]).find(function(x){return x&&String(x.id)===choice.id&&x.on&&x.role===targetRole});
+    if(!account){err.textContent=lb('This account is no longer active.','এই অ্যাকাউন্টটি আর সক্রিয় নেই।');return false}
+    var valid=false;
+    try{valid=await ck(account,pin)}catch(e){valid=false}
+    if(!valid){
+      lock.n=(+lock.n||0)+1;
+      if(lock.n>=5){lock.n=0;lock.until=Date.now()+60000}
+      S.lockout=lock;
+      await save();
+      $('rsPin').value='';
+      err.textContent=Date.now()<lock.until?lb('Too many attempts. Try again in a minute.','অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার চেষ্টা করুন。'):lb('Incorrect PIN.','পিন সঠিক নয়।');
+      return false;
+    }
+    var nextUser={name:choice.role==='admin'?'Admin':account.name,role:choice.role,id:choice.role==='admin'?'admin':account.id};
+    if(U.id===nextUser.id&&U.role===nextUser.role){return true}
+    var previousUser=U,previousLock=S.lockout,previousLog=(S.log||[]).slice();
+    var oldCred={s:account.s,h:account.h,alg:account.alg,i:account.i};
+    if(account.alg!=='pbkdf2-sha256')Object.assign(account,await mk(pin));
+    U=nextUser;S.lockout={n:0,until:0};
+    lg('Account switch',previousUser.name+' ('+previousUser.role+') → '+nextUser.name+' ('+nextUser.role+')');
+    if(!await save()){
+      U=previousUser;S.lockout=previousLock;S.log=previousLog;
+      account.s=oldCred.s;account.h=oldCred.h;account.alg=oldCred.alg;account.i=oldCred.i;
+      err(lb('Could not save the account switch. Try again.','অ্যাকাউন্ট পরিবর্তন সংরক্ষণ হয়নি। আবার চেষ্টা করুন।'));
+      return false;
+    }
+    startSess();
+    enter();
+    if(typeof toast==='function')toast(lb('Switched account to ','অ্যাকাউন্ট পরিবর্তন হয়েছে: ')+nextUser.name+' · '+allowed[nextUser.role]);
+    return true;
+  },lb('Verify PIN','পিন যাচাই করুন'));
+  var pinField=$('rsPin');if(pinField)pinField.focus();
+}
 if(typeof document!=='undefined'){
   document.addEventListener('click',function(e){
     /* 1. Toggle Role Dropdown */
@@ -969,8 +1021,7 @@ if(typeof document!=='undefined'){
           var curR=typeof role==='function'?role():'admin';
           document.querySelectorAll('.rd-role-btn').forEach(function(btn){
             var btnR=btn.getAttribute('data-role');
-            var match=btnR===curR||(btnR==='manager'&&curR==='admin');
-            btn.classList.toggle('active',match);
+            btn.classList.toggle('active',btnR===curR);
           });
         }else{
           rdEl.setAttribute('hidden','');
@@ -983,15 +1034,8 @@ if(typeof document!=='undefined'){
     var roleBtn=e.target.closest('.rd-role-btn');
     if(roleBtn){
       var selRole=roleBtn.getAttribute('data-role');
-      if(selRole&&typeof U!=='undefined'&&U){
-        var mappedRole=selRole==='manager'?'admin':selRole;
-        U.role=mappedRole;
-        U.name=mappedRole.charAt(0).toUpperCase()+mappedRole.slice(1);
-        if(typeof buildTabs==='function')buildTabs();
-        try{sessionStorage.setItem('ncs_user_role_v1',mappedRole)}catch(err){}
-        if(typeof toast==='function')toast(lb('Switched role to '+selRole,'ভূমিকা পরিবর্তিত: '+selRole));
-      }
       if(rdEl)rdEl.setAttribute('hidden','');
+      if(selRole&&typeof U!=='undefined'&&U)switchAccountWithPin(selRole);
       return;
     }
 

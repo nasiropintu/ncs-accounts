@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.18 | ncs-v115 | 2026-12-14
+# NCS Accounts — Handover | v11.30.19 | ncs-v116 | 2026-12-14
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.18** (`versionCode 113018`) |
-| **Service worker cache** | `ncs-v115` |
+| **Current version** | **v11.30.19** (`versionCode 113019`) |
+| **Service worker cache** | `ncs-v116` |
 | **Last entry** | 2026-12-14 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -65,6 +65,12 @@ git add <all changed files>
 git commit -m "<commit summary>"
 git push origin main
 ```
+
+### 0.6 Build and Release Source of Truth (permanent)
+- Android APKs, Windows installers, and Android live-update bundles are built and published by GitHub Actions using `.github/workflows/build.yml`.
+- Treat the GitHub Actions run and its published GitHub Release artifacts as the authoritative build. Local `dist/` or `android/app/build/outputs/` files may be stale and must not be used to identify the current release.
+- Before release, confirm the workflow ran for the intended commit/version, all jobs and required gates passed, and the expected artifacts are attached to the matching `v<version>` release. If no local native build exists, that is expected and is not a blocker.
+- Do not claim a platform artifact was built or verified from local files unless a local build was explicitly requested.
 
 ---
 
@@ -363,6 +369,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.19 · 2026-12-14 · Codex
+**Require PIN for header account switching.**
+- Header role choices now require the PIN of an active account in the selected role; successful switches replace the active identity and record an audit entry.
+- Failed PIN attempts use the existing lockout. The invalid Manager-to-Admin mapping was removed and the actual Stock manager role is available in the menu.
+- Bumped app version to `11.30.19` (`versionCode 113019`) and PWA cache to `ncs-v116`.
+- GitHub Actions is the authoritative Android/Windows build and release source; no local native build is claimed. Tests not run in this workspace.
+
 ### v11.30.18 · 2026-12-14 · Codex
 **Make Android live-update failures diagnosable.**
 - GitHub update metadata requests now explicitly request text, set timeouts, parse the response safely, and report HTTP errors.
@@ -773,6 +786,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
 
+### v11.30.19 · 2026-12-14 · Codex
+- **Symptom:** a signed-in user could change roles from the header without proving the selected account’s identity; the Manager choice directly mapped to Admin.
+- **Cause:** the click handler assigned the selected role and a generic name to the active session without checking any PIN.
+- **Fix:** require the active account PIN for the selected real role, apply the existing failed-PIN lockout, preserve the authenticated staff identity, record successful switches, and remove the Manager-to-Admin mapping.
+
 ### v11.30.1 · 2026-12-10 · Codex
 - **Symptom:** a saved account without a device PIN showed only a PIN unlock prompt.
 - **Cause:** startup assumed every cached account already had a device PIN.
@@ -906,6 +924,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ### Build and release
 - **CI:** `.github/workflows/build.yml` runs on every upload to `main`. It builds only if `APP_VERSION` has no release yet (tag `v<major>.<minor>.<patch>`, e.g. 9.28.1 becomes `v9.28.1`). If the version is not raised, nothing is built.
+- **Authoritative artifacts:** GitHub Actions builds and publishes the APK, Windows installer, and Android live-update bundle. Verify the Actions run for the intended commit/version and its matching GitHub Release. Local `dist/` or `android/app/build/outputs/` files may be stale; do not use them to determine what users can install. A missing local APK or installer is expected and is not a release blocker.
 - **Release contents:** `NCS-Accounts-<v>.apk`, `NCS-Accounts-Setup-<v>.exe`, `latest.yml` and `.blockmap` (Windows updater), `www.zip` and `update.json` (Android live update).
 - **No edits to `index.html` for native.** `scripts/prepare-www.js` copies the app to `www/` and injects `native/bridge.js` just before `<script src="config.js"></script>`. **If that tag is removed or changed, the build fails on purpose. Keep it.** The workflow runs `npm run prepare-www` (`node scripts/build.js && node scripts/prepare-www.js`), compiling `/src` into `index.html` and `www/`.
 
