@@ -63,7 +63,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.12';
+  APP_VERSION='11.30.13';
+  VERS.unshift({v:'11.30.13',d:'2026-12-14',t:'Rebuild Android Sync Fix',by:'Codex',n:['Publish a new Android APK containing the Google Sheets sync authentication fix from v11.30.12']});
+  UPC.unshift({v:'11.30.13',s:'Done',t:['Rebuilt Android release with the v11.30.12 Google Sheets sync authentication fix']});
   VERS.unshift({v:'11.30.12',d:'2026-12-14',t:'Fix Android Sync Token',by:'Antigravity',n:['Set the active Apps Script sync token in config.js so fresh and Android installs authenticate with the Sheet backend','Automatically clear the stale placeholder sync token if cached locally']});
   UPC.unshift({v:'11.30.12',s:'Done',t:['Fixed Google Apps Script sync authentication token for Android and fresh installs']});
   VERS.unshift({v:'11.30.11',d:'2026-12-13',t:'Add Android Update Controls',by:'Codex',n:['Add a manual live bundle update check to the Android More menu','Add a link to download the full Android APK from the latest GitHub release']});

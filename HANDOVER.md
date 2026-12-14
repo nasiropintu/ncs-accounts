@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.12 | ncs-v109 | 2026-12-14
+# NCS Accounts — Handover | v11.30.13 | ncs-v110 | 2026-12-14
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.12** (`versionCode 113012`) |
-| **Service worker cache** | `ncs-v109` |
+| **Current version** | **v11.30.13** (`versionCode 113013`) |
+| **Service worker cache** | `ncs-v110` |
 | **Last entry** | 2026-12-14 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -363,6 +363,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.13 · 2026-12-14 · Codex
+**Rebuild the Android APK with the sync authentication fix.**
+- Bumped the Android version so devices can install a fresh APK containing the v11.30.12 Google Sheets token fix.
+- Bumped the service worker cache to `ncs-v110` and regenerated native web assets.
+- Build output regenerated; tests not run.
+
 ### v11.30.0 · 2026-12-10 · Codex
 **Staff password onboarding and device PIN sign-in.**
 - Added first sign-in with email/password or Google, mandatory temporary-password replacement, and a 4–6 digit per-device PIN for later unlocks.
