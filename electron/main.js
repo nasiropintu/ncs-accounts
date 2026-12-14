@@ -357,13 +357,7 @@ app.whenReady().then(() => {
         const code = callback.searchParams.get('code');
         if (!code) { res.writeHead(400).end('Google sign-in was cancelled. You may close this tab.'); finish(new Error('Google sign-in was cancelled.')); return; }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end('<!doctype html><title>NCS Accounts</title><p>Google sign-in complete. Return to NCS Accounts.</p>');
-        try {
-          const body = new URLSearchParams({ client_id: clientId, code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: redirectUri });
-          const tokenRes = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-          const tokenData = await tokenRes.json();
-          if (!tokenRes.ok || !tokenData.id_token) { const detail = tokenData.error_description || tokenData.error || ('HTTP ' + tokenRes.status); throw new Error('Google token exchange failed: ' + detail); }
-          finish(null, tokenData.id_token);
-        } catch (err) { finish(err); }
+        finish(null, { code: code, codeVerifier: verifier, redirectUri: redirectUri, clientId: clientId });
       });
       let redirectUri = '';
       server.on('error', (err) => finish(err));

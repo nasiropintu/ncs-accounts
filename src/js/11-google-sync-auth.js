@@ -6,21 +6,25 @@ function googleClaims_(jwt) {
   catch (e) { return {}; }
 }
 
-async function googleIdToken_() {
+async function googleAuthRequest_() {
   const cfg = window.NCS_CONFIG || {};
   if (!cfg.GOOGLE_WEB_CLIENT_ID) throw new Error('Google sign-in is not configured in this build.');
   if (window.NCS_NATIVE === 'electron') {
     if (!window.NCS_ELECTRON || !window.NCS_ELECTRON.googleSignIn || !cfg.GOOGLE_DESKTOP_CLIENT_ID) {
       throw new Error('Desktop Google sign-in is not available in this build.');
     }
-    return window.NCS_ELECTRON.googleSignIn(cfg.GOOGLE_DESKTOP_CLIENT_ID);
+    const desktop = await window.NCS_ELECTRON.googleSignIn(cfg.GOOGLE_DESKTOP_CLIENT_ID);
+    if (!desktop || !desktop.code || !desktop.codeVerifier || !desktop.redirectUri || desktop.clientId !== cfg.GOOGLE_DESKTOP_CLIENT_ID) {
+      throw new Error('Desktop Google sign-in did not return a valid authorization response.');
+    }
+    return { action: 'googleLogin', desktop: desktop };
   }
   const login = window.NCS_SOCIAL_LOGIN;
   if (!login) throw new Error('Google sign-in module is missing. Rebuild the app.');
   await login.initialize({ google: { webClientId: cfg.GOOGLE_WEB_CLIENT_ID, mode: 'online' } });
   const result = await login.login({ provider: 'google', options: { scopes: ['openid', 'email', 'profile'], style: 'standard', prompt: 'select_account' } });
   if (!result || !result.result || !result.result.idToken) throw new Error('Google did not return an ID token.');
-  return result.result.idToken;
+  return { action: 'googleLogin', idToken: result.result.idToken };
 }
 
 async function googleSyncSignIn_() {
@@ -28,15 +32,20 @@ async function googleSyncSignIn_() {
   const apiField = document.getElementById('s4');
   const api = apiField && apiField.value.trim() ? apiField.value.trim() : syncUrl();
   if (!api || api.includes('YOUR_DEPLOYMENT_ID')) throw new Error('Enter the deployed Apps Script Web App URL in Settings first.');
-  const idToken = await googleIdToken_();
-  const claims = googleClaims_(idToken);
+  const authRequest = await googleAuthRequest_();
+  const claims = authRequest.idToken ? googleClaims_(authRequest.idToken) : {};
   const response = await fetch(api, {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'googleLogin', idToken: idToken }), redirect: 'follow'
+    body: JSON.stringify(authRequest), redirect: 'follow'
   });
   if (!response.ok) throw new Error('Apps Script sign-in failed (HTTP ' + response.status + ').');
   const result = await response.json();
-  if (!result.ok || !result.session) throw new Error(result.error === 'auth_setup' ? 'Apps Script OAuth properties are missing.' : 'Google account is not authorized for this shop.');
+  if (!result.ok || !result.session) {
+    if (result.error === 'auth_setup') throw new Error('Apps Script Google OAuth properties are missing.');
+    if (result.error === 'desktop_setup') throw new Error('Apps Script is missing the Desktop OAuth client secret. Add GOOGLE_DESKTOP_CLIENT_ID and GOOGLE_DESKTOP_CLIENT_SECRET, then redeploy the Web App.');
+    if (result.error === 'google_exchange') throw new Error('Google rejected the desktop sign-in exchange (' + (result.detail || 'unknown error') + '). Verify the Desktop OAuth Script Properties and redeploy.');
+    throw new Error('Google account is not authorized for this shop.');
+  }
   localStorage.setItem('ncs_sync_url', api);
   S.sync = Object.assign({}, S.sync || {}, { url: api });
   localStorage.setItem(GOOGLE_SYNC_SESSION, result.session);

@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.16 | ncs-v113 | 2026-12-14
+# NCS Accounts — Handover | v11.30.17 | ncs-v114 | 2026-12-14
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.16** (`versionCode 113016`) |
-| **Service worker cache** | `ncs-v113` |
+| **Current version** | **v11.30.17** (`versionCode 113017`) |
+| **Service worker cache** | `ncs-v114` |
 | **Last entry** | 2026-12-14 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -363,6 +363,15 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.17 · 2026-12-14 · Codex
+**Fix Windows Google sign-in without bundling the Desktop client secret.**
+- The Windows app now sends its one-time authorization code, PKCE verifier, loopback redirect, and Desktop client ID to Apps Script.
+- Apps Script exchanges the code using `GOOGLE_DESKTOP_CLIENT_SECRET` in Script Properties, then validates the returned ID token using the existing allowed-client and allowed-email checks.
+- Android continues using its native Google ID-token path.
+- Add Script Properties `GOOGLE_DESKTOP_CLIENT_ID` and `GOOGLE_DESKTOP_CLIENT_SECRET`, update the Apps Script code from `Code.example.gs`, and deploy a new Web App version before testing the Windows release.
+- Bumped app version to `11.30.17` (`versionCode 113017`) and service worker cache to `ncs-v114`.
+- Build output regenerated; tests not run.
+
 ### v11.30.16 · 2026-12-14 · Codex
 **Branded staff ID and PIN sign-in experience.**
 - Replaced the plain lock dialog with a responsive branded login and first-run admin setup screen inspired by the supplied reference.

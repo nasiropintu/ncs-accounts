@@ -10311,8 +10311,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.16';
-  UPC.unshift({v:'11.30.16',s:'Done',t:['Added a branded sign-in screen with Staff ID / Role selection and PIN entry','Generated persistent Staff IDs for staff accounts and exposed them to admins','Kept Google sync sign-in, removed Apple sign-in options, and improved Google OAuth error details','Hid the Google Sheets Web App URL from normal Settings']});
+  APP_VERSION='11.30.17';
+  UPC.unshift({v:'11.30.17',s:'Done',t:['Fixed Windows Google sign-in by exchanging the PKCE authorization code through Apps Script','Kept the Desktop OAuth client secret in Apps Script Script Properties; it is not bundled in the EXE or APK','Preserved Android ID-token sign-in and added clear guidance when Desktop OAuth properties are missing']});
+  VERS.unshift({v:'11.30.17',d:'2026-12-14',t:'Fix Windows Google Sign-In Exchange',by:'Codex',n:['Windows passes its one-time OAuth code, PKCE verifier, loopback redirect and public Desktop client ID to Apps Script for token exchange','Apps Script reads the Desktop client secret from Script Properties and verifies the resulting ID token against the existing allowlists','No OAuth client secret is added to config.js, the EXE, or the APK','Android continues to submit its Google ID token through the existing flow']});
+  UPC.unshift({v:'11.30.16',s:'Done',s:'Done',t:['Added a branded sign-in screen with Staff ID / Role selection and PIN entry','Generated persistent Staff IDs for staff accounts and exposed them to admins','Kept Google sync sign-in, removed Apple sign-in options, and improved Google OAuth error details','Hid the Google Sheets Web App URL from normal Settings']});
   VERS.unshift({v:'11.30.16',d:'2026-12-14',t:'Staff ID and PIN Sign-In Screen',by:'Codex',n:['Replaced the plain lock dialog with a branded responsive sign-in and first-run admin setup screen','Added stable STAFF-### identifiers, role-aware account selection, PIN visibility and PIN recovery entry','Retained Google sign-in specifically for sync; staff access still requires local PIN','Removed the visible sync URL field and surface Google token exchange error details']});
   UPC.unshift({v:'11.30.15',s:'Done',t:['Google sign-in with expiring Apps Script sync sessions','Removed the shared sync key from app settings and client configuration','Added native Android and desktop sign-in paths']});
   VERS.unshift({v:'11.30.15',d:'2026-12-14',t:'Google Sign-In for Sheet Sync',by:'Codex',n:['Authenticate Android with Google Credential Manager and Windows with the system browser plus PKCE','Exchange verified Google ID tokens for expiring Apps Script sessions','Remove shared sync-key fields and requests from the client']});
@@ -10602,21 +10604,25 @@ function googleClaims_(jwt) {
   catch (e) { return {}; }
 }
 
-async function googleIdToken_() {
+async function googleAuthRequest_() {
   const cfg = window.NCS_CONFIG || {};
   if (!cfg.GOOGLE_WEB_CLIENT_ID) throw new Error('Google sign-in is not configured in this build.');
   if (window.NCS_NATIVE === 'electron') {
     if (!window.NCS_ELECTRON || !window.NCS_ELECTRON.googleSignIn || !cfg.GOOGLE_DESKTOP_CLIENT_ID) {
       throw new Error('Desktop Google sign-in is not available in this build.');
     }
-    return window.NCS_ELECTRON.googleSignIn(cfg.GOOGLE_DESKTOP_CLIENT_ID);
+    const desktop = await window.NCS_ELECTRON.googleSignIn(cfg.GOOGLE_DESKTOP_CLIENT_ID);
+    if (!desktop || !desktop.code || !desktop.codeVerifier || !desktop.redirectUri || desktop.clientId !== cfg.GOOGLE_DESKTOP_CLIENT_ID) {
+      throw new Error('Desktop Google sign-in did not return a valid authorization response.');
+    }
+    return { action: 'googleLogin', desktop: desktop };
   }
   const login = window.NCS_SOCIAL_LOGIN;
   if (!login) throw new Error('Google sign-in module is missing. Rebuild the app.');
   await login.initialize({ google: { webClientId: cfg.GOOGLE_WEB_CLIENT_ID, mode: 'online' } });
   const result = await login.login({ provider: 'google', options: { scopes: ['openid', 'email', 'profile'], style: 'standard', prompt: 'select_account' } });
   if (!result || !result.result || !result.result.idToken) throw new Error('Google did not return an ID token.');
-  return result.result.idToken;
+  return { action: 'googleLogin', idToken: result.result.idToken };
 }
 
 async function googleSyncSignIn_() {
@@ -10624,15 +10630,20 @@ async function googleSyncSignIn_() {
   const apiField = document.getElementById('s4');
   const api = apiField && apiField.value.trim() ? apiField.value.trim() : syncUrl();
   if (!api || api.includes('YOUR_DEPLOYMENT_ID')) throw new Error('Enter the deployed Apps Script Web App URL in Settings first.');
-  const idToken = await googleIdToken_();
-  const claims = googleClaims_(idToken);
+  const authRequest = await googleAuthRequest_();
+  const claims = authRequest.idToken ? googleClaims_(authRequest.idToken) : {};
   const response = await fetch(api, {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'googleLogin', idToken: idToken }), redirect: 'follow'
+    body: JSON.stringify(authRequest), redirect: 'follow'
   });
   if (!response.ok) throw new Error('Apps Script sign-in failed (HTTP ' + response.status + ').');
   const result = await response.json();
-  if (!result.ok || !result.session) throw new Error(result.error === 'auth_setup' ? 'Apps Script OAuth properties are missing.' : 'Google account is not authorized for this shop.');
+  if (!result.ok || !result.session) {
+    if (result.error === 'auth_setup') throw new Error('Apps Script Google OAuth properties are missing.');
+    if (result.error === 'desktop_setup') throw new Error('Apps Script is missing the Desktop OAuth client secret. Add GOOGLE_DESKTOP_CLIENT_ID and GOOGLE_DESKTOP_CLIENT_SECRET, then redeploy the Web App.');
+    if (result.error === 'google_exchange') throw new Error('Google rejected the desktop sign-in exchange (' + (result.detail || 'unknown error') + '). Verify the Desktop OAuth Script Properties and redeploy.');
+    throw new Error('Google account is not authorized for this shop.');
+  }
   localStorage.setItem('ncs_sync_url', api);
   S.sync = Object.assign({}, S.sync || {}, { url: api });
   localStorage.setItem(GOOGLE_SYNC_SESSION, result.session);
@@ -10676,7 +10687,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.16"></script>
-<script src="sync.js?v=11.30.16"></script>
+<script src="diag.js?v=11.30.17"></script>
+<script src="sync.js?v=11.30.17"></script>
 </body>
 </html>

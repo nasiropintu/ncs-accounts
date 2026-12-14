@@ -10,11 +10,14 @@
  *  3. In Apps Script → Project Settings → Script Properties, add:
  *       GOOGLE_ALLOWED_CLIENT_IDS = comma-separated OAuth client IDs
  *       GOOGLE_ALLOWED_EMAILS = comma-separated Google account email allowlist
+ *       GOOGLE_DESKTOP_CLIENT_ID = the Windows/Desktop OAuth client ID
+ *       GOOGLE_DESKTOP_CLIENT_SECRET = the Windows/Desktop OAuth client secret
  *  4. Click Save, then Deploy → New Deployment → Web App
  *     - Execute as: Me
  *     - Who has access: Anyone
- *  5. Copy the deployment URL into the app's Settings → Google Sheet sync URL
- *  6. Add your OAuth client IDs and approved Google account emails to Script Properties.
+ *  5. Configure the app's API_URL in config.js; users do not enter it in Settings.
+ *  6. Add the four OAuth properties above. The Desktop client secret stays here
+ *     in Apps Script and is never included in the Windows or Android app.
  *
  *  SECURITY NOTES:
  *  - NEVER commit a Code.gs with real keys to a public repository.
@@ -56,6 +59,44 @@ function issueSession_(idToken) {
   const expires = Date.now() + SESSION_TTL_SECONDS * 1000;
   props.setProperty('NCS_SESSION_' + digest_(session), JSON.stringify({ sub: info.sub, email: email, expires: expires }));
   return { ok: true, session: session, expires: expires, email: email };
+}
+function googleLogin_(d) {
+  if (d.idToken) return issueSession_(d.idToken);
+  const desktop = d.desktop || {};
+  const props = PropertiesService.getScriptProperties();
+  const clientId = String(desktop.clientId || '');
+  const expectedClientId = String(props.getProperty('GOOGLE_DESKTOP_CLIENT_ID') || '').trim();
+  const clientSecret = String(props.getProperty('GOOGLE_DESKTOP_CLIENT_SECRET') || '').trim();
+  const allowedIds = (props.getProperty('GOOGLE_ALLOWED_CLIENT_IDS') || '').split(',').map(x => x.trim()).filter(Boolean);
+  const code = String(desktop.code || '');
+  const verifier = String(desktop.codeVerifier || '');
+  const redirectUri = String(desktop.redirectUri || '');
+  const loopback = redirectUri.match(/^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/$/);
+  if (!expectedClientId || !clientSecret) return { ok: false, error: 'desktop_setup' };
+  if (clientId !== expectedClientId || !allowedIds.includes(clientId) || !code || code.length > 4096 ||
+      !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier) || !loopback || Number(loopback[1]) > 65535) {
+    return { ok: false, error: 'google_auth' };
+  }
+  let tokenData;
+  try {
+    const response = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+      method: 'post',
+      payload: {
+        client_id: clientId,
+        client_secret: clientSecret,
+        code: code,
+        code_verifier: verifier,
+        grant_type: 'authorization_code',
+        redirect_uri: redirectUri
+      },
+      muteHttpExceptions: true
+    });
+    tokenData = JSON.parse(response.getContentText());
+    if (response.getResponseCode() !== 200 || !tokenData.id_token) {
+      return { ok: false, error: 'google_exchange', detail: String(tokenData.error || ('HTTP ' + response.getResponseCode())).slice(0, 80) };
+    }
+  } catch (err) { return { ok: false, error: 'google_exchange', detail: 'network_error' }; }
+  return issueSession_(tokenData.id_token);
 }
 function isAuth_(token) {
   if (!token || typeof token !== 'string' || token.length > 200) return false;
@@ -135,7 +176,7 @@ function doPost(e) {
     return out_({ ok: false, error: 'bad_json' });
   }
 
-  if (d.action === 'googleLogin') return out_(issueSession_(d.idToken));
+  if (d.action === 'googleLogin') return out_(googleLogin_(d));
   if (d.action === 'googleLogout') {
     const key = 'NCS_SESSION_' + digest_(String(d.session || ''));
     PropertiesService.getScriptProperties().deleteProperty(key);
