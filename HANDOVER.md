@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.24 | ncs-v121 | 2026-12-15
+# NCS Accounts — Handover | v11.30.25 | ncs-v122 | 2026-12-15
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.24** (`versionCode 113024`) |
-| **Service worker cache** | `ncs-v121` |
+| **Current version** | **v11.30.25** (`versionCode 113025`) |
+| **Service worker cache** | `ncs-v122` |
 | **Last entry** | 2026-12-15 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.25 · 2026-12-15 · Codex
+**Add an audio toggle for desktop background videos.**
+- Background video audio is muted on startup and can be enabled or muted from a speaker button in the header.
+- The control appears only while an Electron desktop background video is active; it does not change the separate app sound-effects preference.
+- Audio remains enabled only for the current playback session and resets when the video background is turned off.
+- Bumped app version to `11.30.25` (`versionCode 113025`) and PWA cache to `ncs-v122`.
+- Audio output depends on the selected video's audio track and the codecs supported by the installed media stack.
+
 ### v11.30.24 · 2026-12-15 · Codex
 **Require version bumps and Git commands after every change.**
 - Added a permanent handover rule requiring a patch version bump after every fix, change, update or upgrade, including documentation-only work.

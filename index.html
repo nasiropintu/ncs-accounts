@@ -400,6 +400,11 @@ th{color:var(--ink);font-weight:500}
  .top-actions{display:flex;align-items:center;gap:6px}
  .top .ic{height:var(--hdr-ctl);width:var(--hdr-ctl);min-width:var(--hdr-ctl);display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:all .15s ease}
  .top .ic:hover,.top .ic:focus-visible{border-color:var(--acc);color:var(--acc);background:var(--soft);outline:none}
+ #bgAudioToggle[hidden]{display:none!important}
+ #bgAudioToggle .bg-audio-on{display:none}
+ #bgAudioToggle.is-on .bg-audio-off{display:none}
+ #bgAudioToggle.is-on .bg-audio-on{display:block}
+ #bgAudioToggle.is-on{color:var(--pos);border-color:color-mix(in srgb,var(--pos) 42%,var(--line))}
  .top-sync-pill{display:inline-flex;align-items:center;gap:7px;height:var(--hdr-ctl);padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;user-select:none;transition:all .15s ease}
  .top-sync-pill:hover{border-color:var(--acc);transform:translateY(-1px)}
  .top-sync-pill .sdot{margin:0}
@@ -2815,7 +2820,11 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
           </div>
         </div>
       </div>
-      <button type="button" class="ic" id="refresh" aria-label="Refresh current view" title="Refresh current view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.66-5.66L20 8"/><path d="M20 3v5h-5"/><path d="M20 12a8 8 0 0 1-13.66 5.66L4 16"/><path d="M4 21v-5h5"/></svg></button>
+        <button type="button" class="ic bg-audio-toggle" id="bgAudioToggle" aria-label="Play background video audio" title="Play background video audio" aria-pressed="false" hidden>
+          <svg class="bg-audio-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
+          <svg class="bg-audio-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+        </button>
+        <button type="button" class="ic" id="refresh" aria-label="Refresh current view" title="Refresh current view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.66-5.66L20 8"/><path d="M20 3v5h-5"/><path d="M20 12a8 8 0 0 1-13.66 5.66L4 16"/><path d="M4 21v-5h5"/></svg></button>
     </div>
     <button type="button" class="top-sync-pill" id="topSync" title="Sync Status" aria-live="polite"><i class="sdot off" aria-hidden="true"></i><span>Sync</span></button>
   </div>
@@ -3721,6 +3730,30 @@ $('pd').onclick=()=>shift(-1);$('nd').onclick=()=>shift(1);$('today').onclick=()
 var _THEMES=['auto','light','dark','glass-dark','glass-light'];
 var _isElectron=(typeof window!=='undefined'&&window.location&&window.location.protocol==='app:');
 var _vidState={files:[],folder:'',mode:'',idx:-1,syncedFolder:''};
+var _bgVideoAudioEnabled=false;
+function updateBgAudioButton(){
+  var btn=$('bgAudioToggle'),vid=$('bgVideo');
+  if(!btn)return;
+  var active=!!(_isElectron&&vid&&vid.getAttribute('src')&&document.documentElement.dataset.videoActive==='1');
+  btn.hidden=!active;
+  btn.classList.toggle('is-on',_bgVideoAudioEnabled&&active);
+  btn.setAttribute('aria-pressed',String(_bgVideoAudioEnabled&&active));
+  var label=_bgVideoAudioEnabled?lb('Mute background video audio','ব্যাকগ্রাউন্ড ভিডিওর অডিও বন্ধ করুন'):lb('Play background video audio','ব্যাকগ্রাউন্ড ভিডিওর অডিও চালু করুন');
+  btn.setAttribute('aria-label',label);btn.title=label;
+}
+function setBgVideoAudio(enabled){
+  var vid=$('bgVideo');
+  _bgVideoAudioEnabled=!!enabled;
+  if(vid){vid.muted=!_bgVideoAudioEnabled;vid.volume=0.8;}
+  updateBgAudioButton();
+  if(_bgVideoAudioEnabled&&vid){
+    var p=vid.play();
+    if(p&&typeof p.catch==='function')p.catch(function(){
+      _bgVideoAudioEnabled=false;vid.muted=true;updateBgAudioButton();
+      if(typeof toast==='function')toast(lb('Audio could not start. Click the sound button to try again.','অডিও চালু হয়নি। আবার চেষ্টা করতে সাউন্ড বোতামে চাপ দিন।'));
+    });
+  }
+}
 function readVideoPlaylist(){
   try{
     var raw=localStorage.getItem('ncs_video_playlist');
@@ -3797,6 +3830,7 @@ function playBgVideoIndex(idx){
   if(!vid||!_vidState.files.length)return;
   if(idx<0||idx>=_vidState.files.length)idx=0;
   _vidState.idx=idx;
+  var audioWasEnabled=_bgVideoAudioEnabled;
   var filePath=_vidState.files[idx];
   var src='app://ncs/localvideo?path='+encodeURIComponent(filePath);
   var multi=_vidState.files.length>1;
@@ -3811,6 +3845,7 @@ function playBgVideoIndex(idx){
     }
   };
   document.documentElement.dataset.videoActive='1';
+  vid.muted=!audioWasEnabled;vid.volume=0.8;
   if(vid.getAttribute('src')!==src){
     vid.setAttribute('src',src);
     vid.load();
@@ -3822,6 +3857,7 @@ function playBgVideoIndex(idx){
   }
   var p=vid.play();
   if(p&&typeof p.catch==='function')p.catch(function(){});
+  updateBgAudioButton();
   updateVidPickerUI(S.glassVideo);
 }
 function syncBgVideo(){
@@ -3829,6 +3865,7 @@ function syncBgVideo(){
   /* Video background is EXE (Electron) only — disable completely on PWA and Native */
   if(!_isElectron){
     delete document.documentElement.dataset.videoActive;
+    _bgVideoAudioEnabled=false;updateBgAudioButton();
     var vidEl=$('bgVideo');
     if(vidEl&&vidEl.getAttribute('src')){vidEl.pause();vidEl.removeAttribute('src');vidEl.load();}
     var vidSec=$('tppVidSec');if(vidSec)vidSec.hidden=true;
@@ -3876,7 +3913,9 @@ function syncBgVideo(){
   }else{
     delete document.documentElement.dataset.videoActive;
     _vidState.idx=-1;
-    if(vid&&vid.getAttribute('src')){vid.onended=null;vid.pause();vid.removeAttribute('src');vid.load();}
+    _bgVideoAudioEnabled=false;
+    if(vid&&vid.getAttribute('src')){vid.onended=null;vid.muted=true;vid.pause();vid.removeAttribute('src');vid.load();}
+    updateBgAudioButton();
     updateVidPickerUI(gv);
   }
 }
@@ -3903,6 +3942,8 @@ function applyTheme(){
 /* Theme picker panel */
 (function(){
   var btn=$('themeBtn'),panel=$('tppPanel'),wrap=$('tppWrap'),closeBtn=$('tppClose');
+  var bgAudioBtn=$('bgAudioToggle');
+  if(bgAudioBtn)bgAudioBtn.onclick=function(e){e.stopPropagation();setBgVideoAudio(!_bgVideoAudioEnabled);};
   if(!btn||!panel) return;
   var panelHome=panel.parentNode,portal=false;
   /* Always portal to body — escapes the .top backdrop-filter stacking context on all sizes */
@@ -10432,7 +10473,7 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.24';
+  APP_VERSION='11.30.25';
   UPC.unshift({v:'11.30.18',s:'Done',t:['Android update checks now use an explicit text response type, timeouts and JSON validation','Update errors identify whether GitHub metadata, updater status, or bundle download failed','Android now shows the specific update-check error instead of the generic internet message']});
   VERS.unshift({v:'11.30.18',d:'2026-12-14',t:'Diagnose Android Live Update Failures',by:'Codex',n:['Set explicit native HTTP response type and timeouts for GitHub release metadata requests','Validate GitHub update JSON and label metadata, updater-state, and bundle-download failures separately','Display the actual safe error detail in the Android update result']});
   UPC.unshift({v:'11.30.17',s:'Done',t:['Fixed Windows Google sign-in by exchanging the PKCE authorization code through Apps Script','Kept the Desktop OAuth client secret in Apps Script Script Properties; it is not bundled in the EXE or APK','Preserved Android ID-token sign-in and added clear guidance when Desktop OAuth properties are missing']});
@@ -10623,6 +10664,8 @@ function saveCheck(){if(document.documentElement.dataset.rm)return;var d=documen
   VERS.unshift({v:'11.30.23',d:'2026-12-15',t:'Minimal Outline Icons for Date Filters',by:'Codex',n:['Replace the emoji date-range symbols with consistent 1.8px outline SVG icons matching the tab navigation; retain the existing period labels, sizing and filter behavior']});
   UPC.unshift({v:'11.30.24',s:'Done',t:['Handover requires a version bump after every fix, change, update or upgrade, and exact Git commands in every completed-work response']});
   VERS.unshift({v:'11.30.24',d:'2026-12-15',t:'Version Bump and Git Command Handover Rule',by:'Codex',n:['Require a patch version bump and synchronized release metadata after every fix, change, update or upgrade','Require exact Git add, commit and push commands in every completed-work response']});
+  UPC.unshift({v:'11.30.25',s:'Done',t:['Background videos remain muted at launch and now have an accessible header control to play or mute their audio','Audio control is shown only while a desktop background video is active and does not alter app sound effects']});
+  VERS.unshift({v:'11.30.25',d:'2026-12-15',t:'Background Video Audio Control',by:'Codex',n:['Added an accessible speaker control to the header for playing or muting the active background video audio','Keep autoplay muted by default, allow audio after an explicit click, and reset to muted when the video background is turned off','Keep audio preference local to active playback and independent from the application sound-effects setting']});
   })();
 BUGS.unshift(
   {d:'2026-12-15 18:06 (UTC+6)',v:'11.30.23',w:'Codex',a:'Overview date-range filters used colorful emoji icons that did not match the app navigation icon style',b:'The period filter data stored emoji glyphs and rendered them as text instead of using the app’s outline SVG icon language',c:'Replace each emoji with a compact outline SVG for its date range, using the same stroke weight and rounded line style as tab icons while retaining all filter behavior'},
@@ -10827,7 +10870,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.24"></script>
-<script src="sync.js?v=11.30.24"></script>
+<script src="diag.js?v=11.30.25"></script>
+<script src="sync.js?v=11.30.25"></script>
 </body>
 </html>

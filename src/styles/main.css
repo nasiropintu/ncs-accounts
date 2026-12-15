@@ -392,6 +392,11 @@ th{color:var(--ink);font-weight:500}
  .top-actions{display:flex;align-items:center;gap:6px}
  .top .ic{height:var(--hdr-ctl);width:var(--hdr-ctl);min-width:var(--hdr-ctl);display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:all .15s ease}
  .top .ic:hover,.top .ic:focus-visible{border-color:var(--acc);color:var(--acc);background:var(--soft);outline:none}
+ #bgAudioToggle[hidden]{display:none!important}
+ #bgAudioToggle .bg-audio-on{display:none}
+ #bgAudioToggle.is-on .bg-audio-off{display:none}
+ #bgAudioToggle.is-on .bg-audio-on{display:block}
+ #bgAudioToggle.is-on{color:var(--pos);border-color:color-mix(in srgb,var(--pos) 42%,var(--line))}
  .top-sync-pill{display:inline-flex;align-items:center;gap:7px;height:var(--hdr-ctl);padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;user-select:none;transition:all .15s ease}
  .top-sync-pill:hover{border-color:var(--acc);transform:translateY(-1px)}
  .top-sync-pill .sdot{margin:0}

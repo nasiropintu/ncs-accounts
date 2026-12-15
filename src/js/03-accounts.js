@@ -141,6 +141,30 @@ $('pd').onclick=()=>shift(-1);$('nd').onclick=()=>shift(1);$('today').onclick=()
 var _THEMES=['auto','light','dark','glass-dark','glass-light'];
 var _isElectron=(typeof window!=='undefined'&&window.location&&window.location.protocol==='app:');
 var _vidState={files:[],folder:'',mode:'',idx:-1,syncedFolder:''};
+var _bgVideoAudioEnabled=false;
+function updateBgAudioButton(){
+  var btn=$('bgAudioToggle'),vid=$('bgVideo');
+  if(!btn)return;
+  var active=!!(_isElectron&&vid&&vid.getAttribute('src')&&document.documentElement.dataset.videoActive==='1');
+  btn.hidden=!active;
+  btn.classList.toggle('is-on',_bgVideoAudioEnabled&&active);
+  btn.setAttribute('aria-pressed',String(_bgVideoAudioEnabled&&active));
+  var label=_bgVideoAudioEnabled?lb('Mute background video audio','ব্যাকগ্রাউন্ড ভিডিওর অডিও বন্ধ করুন'):lb('Play background video audio','ব্যাকগ্রাউন্ড ভিডিওর অডিও চালু করুন');
+  btn.setAttribute('aria-label',label);btn.title=label;
+}
+function setBgVideoAudio(enabled){
+  var vid=$('bgVideo');
+  _bgVideoAudioEnabled=!!enabled;
+  if(vid){vid.muted=!_bgVideoAudioEnabled;vid.volume=0.8;}
+  updateBgAudioButton();
+  if(_bgVideoAudioEnabled&&vid){
+    var p=vid.play();
+    if(p&&typeof p.catch==='function')p.catch(function(){
+      _bgVideoAudioEnabled=false;vid.muted=true;updateBgAudioButton();
+      if(typeof toast==='function')toast(lb('Audio could not start. Click the sound button to try again.','অডিও চালু হয়নি। আবার চেষ্টা করতে সাউন্ড বোতামে চাপ দিন।'));
+    });
+  }
+}
 function readVideoPlaylist(){
   try{
     var raw=localStorage.getItem('ncs_video_playlist');
@@ -217,6 +241,7 @@ function playBgVideoIndex(idx){
   if(!vid||!_vidState.files.length)return;
   if(idx<0||idx>=_vidState.files.length)idx=0;
   _vidState.idx=idx;
+  var audioWasEnabled=_bgVideoAudioEnabled;
   var filePath=_vidState.files[idx];
   var src='app://ncs/localvideo?path='+encodeURIComponent(filePath);
   var multi=_vidState.files.length>1;
@@ -231,6 +256,7 @@ function playBgVideoIndex(idx){
     }
   };
   document.documentElement.dataset.videoActive='1';
+  vid.muted=!audioWasEnabled;vid.volume=0.8;
   if(vid.getAttribute('src')!==src){
     vid.setAttribute('src',src);
     vid.load();
@@ -242,6 +268,7 @@ function playBgVideoIndex(idx){
   }
   var p=vid.play();
   if(p&&typeof p.catch==='function')p.catch(function(){});
+  updateBgAudioButton();
   updateVidPickerUI(S.glassVideo);
 }
 function syncBgVideo(){
@@ -249,6 +276,7 @@ function syncBgVideo(){
   /* Video background is EXE (Electron) only — disable completely on PWA and Native */
   if(!_isElectron){
     delete document.documentElement.dataset.videoActive;
+    _bgVideoAudioEnabled=false;updateBgAudioButton();
     var vidEl=$('bgVideo');
     if(vidEl&&vidEl.getAttribute('src')){vidEl.pause();vidEl.removeAttribute('src');vidEl.load();}
     var vidSec=$('tppVidSec');if(vidSec)vidSec.hidden=true;
@@ -296,7 +324,9 @@ function syncBgVideo(){
   }else{
     delete document.documentElement.dataset.videoActive;
     _vidState.idx=-1;
-    if(vid&&vid.getAttribute('src')){vid.onended=null;vid.pause();vid.removeAttribute('src');vid.load();}
+    _bgVideoAudioEnabled=false;
+    if(vid&&vid.getAttribute('src')){vid.onended=null;vid.muted=true;vid.pause();vid.removeAttribute('src');vid.load();}
+    updateBgAudioButton();
     updateVidPickerUI(gv);
   }
 }
@@ -323,6 +353,8 @@ function applyTheme(){
 /* Theme picker panel */
 (function(){
   var btn=$('themeBtn'),panel=$('tppPanel'),wrap=$('tppWrap'),closeBtn=$('tppClose');
+  var bgAudioBtn=$('bgAudioToggle');
+  if(bgAudioBtn)bgAudioBtn.onclick=function(e){e.stopPropagation();setBgVideoAudio(!_bgVideoAudioEnabled);};
   if(!btn||!panel) return;
   var panelHome=panel.parentNode,portal=false;
   /* Always portal to body — escapes the .top backdrop-filter stacking context on all sizes */
