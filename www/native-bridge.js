@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var REPO = 'nasiropintu/ncs-accounts';
-  var NATIVE_VERSION = '11.30.18';
+  var NATIVE_VERSION = '11.30.30';
 
   var cap = window.Capacitor;
   var isAndroid = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -132,7 +132,7 @@
 
   // ---- Live updates from GitHub Releases ----
   var U = P.CapacitorUpdater;
-  var checking = false, checkPromise = null, lastCheck = 0, pendingVersion = '';
+  var checking = false, checkPromise = null, lastCheck = 0, pendingVersion = '', pendingBundleId = '';
 
   function num(v) { return String(v).split('.').map(function (x) { return parseInt(x, 10) || 0; }); }
   function newer(a, b) {
@@ -176,14 +176,28 @@
         return U.current().catch(function (e) { throw new Error('Updater status: ' + errorText(e)); }).then(function (cur) {
           var curVer = cur && cur.bundle && cur.bundle.version && cur.bundle.version !== 'builtin' ? cur.bundle.version : NATIVE_VERSION;
           if (!newer(meta.version, curVer)) return { status: 'up-to-date', version: curVer };
-          if (pendingVersion === meta.version) return { status: 'ready', version: meta.version };
-          return U.download({ url: meta.url, version: meta.version }).catch(function (e) { throw new Error('Update download: ' + errorText(e)); }).then(function (b) {
-            pendingVersion = meta.version;
-            return notice('Update ' + meta.version + ' is ready to install.', 'Restart now', function () {
-              U.set({ id: b.id }).catch(function (e) { notice('Could not apply update: ' + errorText(e)); });
+          if (pendingVersion === meta.version && pendingBundleId) {
+            notice('Update ' + meta.version + ' is ready to install.', 'Restart now', function () {
+              U.set({ id: pendingBundleId }).catch(function (e) { notice('Could not apply update: ' + errorText(e)); });
             });
-          }).then(function () {
             return { status: 'ready', version: meta.version };
+          }
+          return U.download({ url: meta.url, version: meta.version }).then(function (b) {
+            pendingVersion = meta.version;
+            pendingBundleId = b.id;
+            notice('Update ' + meta.version + ' is ready to install.', 'Restart now', function () {
+              U.set({ id: pendingBundleId }).catch(function (e) { notice('Could not apply update: ' + errorText(e)); });
+            });
+            return { status: 'ready', version: meta.version };
+          }).catch(function (e) {
+            var apkUrl='https://github.com/'+REPO+'/releases/download/v'+encodeURIComponent(meta.version)+'/NCS-Accounts-'+encodeURIComponent(meta.version)+'.apk';
+            notice('Live update download failed. Download the full APK instead.', 'Download APK', function () {
+              try{
+                if(P.Browser&&P.Browser.open){var opened=P.Browser.open({url:apkUrl});if(opened&&opened.catch)opened.catch(function(){window.open(apkUrl,'_system');});}
+                else window.open(apkUrl,'_system');
+              }catch(openError){window.open(apkUrl,'_system');}
+            });
+            return { status: 'apk-fallback', version: meta.version, error: errorText(e) };
           });
         });
       })

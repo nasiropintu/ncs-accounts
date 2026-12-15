@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.29 | ncs-v126 | 2026-12-15
+# NCS Accounts — Handover | v11.30.30 | ncs-v127 | 2026-12-15
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.29** (`versionCode 113029`) |
-| **Service worker cache** | `ncs-v126` |
+| **Current version** | **v11.30.30** (`versionCode 113030`) |
+| **Service worker cache** | `ncs-v127` |
 | **Last entry** | 2026-12-15 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.30 · 2026-12-15 · Codex
+**Match navigation tabs to the glass cards.**
+- Glass Dark and Glass Light navigation tabs now share the card and section surface tokens for background, blur, border, and shadow.
+- Removed the separate hard-coded and transparent tab surface overrides.
+- Bumped app version to `11.30.30` (`versionCode 113030`) and PWA cache to `ncs-v127`.
+- Source build and version consistency checks completed; automated tests and visual acceptance remain pending.
+
 ### v11.30.29 · 2026-12-15 · Codex
 **Fix Android update recovery, desktop updater feedback and platform sound control.**
 - The background-video speaker control now requires Electron desktop and is suppressed on Android.
@@ -415,6 +422,16 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Added a permanent handover rule requiring a patch version bump after every fix, change, update or upgrade, including documentation-only work.
 - Required every completed-work response to give the exact Git add, commit and push commands.
 - Bumped app version to `11.30.24` (`versionCode 113024`) and PWA cache to `ncs-v121`.
+
+### v11.30.30 · 2026-12-15 · Codex
+- **Symptom:** The navigation tab surface looked more opaque and visually different from the glass cards and sections.
+- **Cause:** Glass themes gave `.tabs` a separate hard-coded background, blur, border, and shadow, while another generated bundle override cleared its surface entirely.
+- **Fix:** Apply the shared `--gcard`, `--gblu`, `--gbrd`, and `--sh` tokens to tabs in both glass themes and remove the conflicting tab-only surface rules.
+
+### v11.30.23 · 2026-12-15 · Codex
+- **Symptom:** The navigation tab surface looked more opaque and visually different from the glass cards and sections.
+- **Cause:** Glass themes gave `.tabs` a separate hard-coded background, blur, border, and shadow, while another generated bundle override cleared its surface entirely.
+- **Fix:** Apply the shared `--gcard`, `--gblu`, `--gbrd`, and `--sh` tokens to tabs in both glass themes and remove the conflicting tab-only surface rules.
 
 ### v11.30.23 · 2026-12-15 · Codex
 **Match Overview date-filter icons to the navigation line icons.**
@@ -863,6 +880,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+
+### v11.30.30 · 2026-12-15 · Codex
+- **Symptom:** The navigation tab surface looked more opaque and visually different from the glass cards and sections.
+- **Cause:** Glass themes gave `.tabs` a separate hard-coded background, blur, border, and shadow, while another generated bundle override cleared its surface entirely.
+- **Fix:** Apply the shared `--gcard`, `--gblu`, `--gbrd`, and `--sh` tokens to tabs in both glass themes and remove the conflicting tab-only surface rules.
 
 ### v11.30.23 · 2026-12-15 · Codex
 - **Symptom:** Overview period filters used emoji symbols that looked inconsistent with the restrained navigation icons.

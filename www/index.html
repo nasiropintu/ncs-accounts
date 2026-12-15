@@ -212,6 +212,8 @@ label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:5px}
 .oa{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-shrink:0;position:sticky;bottom:0;background:var(--card);padding-top:8px;border-top:1px solid var(--line);z-index:2}
 .fb{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:8px;padding:10px 12px}
 .fb input,.fb select{height:36px}
+.acc-scope{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;margin:6px 0;color:var(--mut);font-size:12px}
+.acc-scope b{color:var(--ink);font-weight:650}
 .cc{display:grid;grid-template-columns:56px 1fr 84px;gap:6px 10px;align-items:center}.cc label{margin:0}.cc b{text-align:right;font-weight:500;font-size:13px}
 .ct{margin-top:12px;display:flex;justify-content:space-between;font-size:16px}
 .rt{min-width:0;margin-bottom:6px}.rt td{padding:6px 0;white-space:normal}.rt td:first-child{color:inherit;width:auto}.rt td+td{text-align:right;font-weight:600}
@@ -398,6 +400,13 @@ th{color:var(--ink);font-weight:500}
  .top-actions{display:flex;align-items:center;gap:6px}
  .top .ic{height:var(--hdr-ctl);width:var(--hdr-ctl);min-width:var(--hdr-ctl);display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:all .15s ease}
  .top .ic:hover,.top .ic:focus-visible{border-color:var(--acc);color:var(--acc);background:var(--soft);outline:none}
+ #bgAudioToggle[hidden]{display:none!important}
+ #bgAudioToggle .bg-audio-low,#bgAudioToggle .bg-audio-on{display:none}
+ #bgAudioToggle.is-low .bg-audio-off,#bgAudioToggle.is-on .bg-audio-off{display:none}
+ #bgAudioToggle.is-low .bg-audio-low{display:block}
+ #bgAudioToggle.is-on .bg-audio-on{display:block}
+ #bgAudioToggle.is-on{color:var(--pos);border-color:color-mix(in srgb,var(--pos) 42%,var(--line))}
+ #bgAudioToggle.is-low{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 38%,var(--line))}
  .top-sync-pill{display:inline-flex;align-items:center;gap:7px;height:var(--hdr-ctl);padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;user-select:none;transition:all .15s ease}
  .top-sync-pill:hover{border-color:var(--acc);transform:translateY(-1px)}
  .top-sync-pill .sdot{margin:0}
@@ -437,7 +446,7 @@ th{color:var(--ink);font-weight:500}
    gap: 6px;
    padding: 8px 5px;
    z-index: 50;
-   transition: width .22s cubic-bezier(.16,1,.3,1), box-shadow .22s ease;
+   transition: box-shadow .22s ease;
    overflow: hidden;
  }
  .tabs::before{display:none!important}
@@ -446,8 +455,9 @@ th{color:var(--ink);font-weight:500}
  .tabs button svg{flex:none;width:22px;height:22px}
  .tabs button.on{background:var(--soft);color:var(--acc);font-weight:600}
  .tabs button.on::after{content:"";position:absolute;left:2px;top:10px;bottom:10px;width:3px;border-radius:6px;background:var(--acc)}
- .tabs:hover{width:190px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
- .tabs:hover button .t-lbl{display:inline;opacity:1}
+ .tabs:hover,.tabs:focus-within{width:54px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
+ .tabs button:hover:not(.on){background:var(--soft);color:var(--acc)}
+ .tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px;z-index:1}
  .top{max-width:1208px}
  .wrap{max-width:1240px;padding-top:20px}}
 
@@ -664,6 +674,11 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
 
 .vhw{max-height:62vh;overflow:auto}
 .vhbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.vh-update{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.vh-update>div{display:grid;gap:3px;min-width:0}
+.vh-update b{font-size:13.5px;color:var(--ink)}
+.vh-update small{font-size:12px;color:var(--mut);line-height:1.4}
+.vh-update button{flex:none}
 .vhg{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;background:var(--card)}
 .vhgh,.vhh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;padding:12px 14px;font:inherit}
 .vhgh{background:var(--soft)}.vhgh b{font-size:14.5px}
@@ -676,7 +691,7 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
 .vhx{display:none;padding:0 14px 12px}.vhv.on>.vhx{display:block}
 .vhx ul{margin:0;padding-left:18px}.vhx li{font-size:14px;padding:2px 0}
 .vhnote{color:var(--mut);font-size:12.5px;margin:6px 2px 0}
-@media(max-width:560px){.vhht{display:none}.vhd{font-size:11.5px}.vhh{padding:12px 10px}.vhgh{padding:12px 10px}}
+@media(max-width:560px){.vhht{display:none}.vhd{font-size:11.5px}.vhh{padding:12px 10px}.vhgh{padding:12px 10px}.vh-update{align-items:flex-start;flex-direction:column}}
 
 /* ===== v9.19 sync status dot (single, calm pulse) ===== */
 .sdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;background:var(--mut);flex:none}
@@ -819,7 +834,9 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width:0;
 }
+.cart-review-toggle{display:none;height:30px;padding:0 9px;font-size:12px;white-space:nowrap}
 .cart-actions-quick {
   display: flex;
   align-items: center;
@@ -873,6 +890,17 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
     grid-column: 1 / -1;
     width: 100%;
   }
+}
+@media(max-width:800px){
+  #vPos .cart-review-toggle{display:inline-flex;align-items:center;justify-content:center}
+  #vPos .cart-head{gap:8px;flex-wrap:wrap}
+  #vPos .cart-actions-quick{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-lines-wrap{display:none}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar{display:flex;justify-content:flex-end;gap:8px;padding-top:6px;border-top:0}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .cart-metric:not(.cart-total-metric),
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .cart-disc-metric,
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .dcn{display:none!important}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .cart-total-metric{grid-column:auto;margin-left:0;flex:1}
 }
 
 /* Stable Counter Header */
@@ -1100,7 +1128,8 @@ button:active{transform:scale(.97)}
 .icon-ptabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .icon-ptabs::-webkit-scrollbar{display:none}
 .icon-ptabs button{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;transition:all .15s ease}
-.ptab-ic{font-size:14px;line-height:1}
+.ptab-ic{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;color:currentColor}
+.ptab-svg{display:block;width:16px;height:16px;stroke:currentColor;stroke-width:1.8}
 
 .h-custom-bar{margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--sh);animation:slideIn .2s ease}
 .hcr-wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -1293,6 +1322,14 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
   .hdr-weather{padding:0;border:0;border-radius:0;background:transparent;white-space:nowrap;font-size:12px}
   .hw-icon{display:inline-flex;align-items:center;justify-content:center;color:var(--acc)}
   .hw-icon svg{display:block}
+}
+@media(max-width:899px){
+  .icon-ptabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;padding:2px 0 6px}
+  .icon-ptabs button{min-width:0;justify-content:center;padding:7px 4px;white-space:normal;text-align:center;font-size:clamp(10px,3.2vw,12px);line-height:1.2}
+}
+@media(max-width:899px) and (hover:none) and (pointer:coarse){
+  /* Touch opens the full accessible prayer dialog; suppress the hover preview that can cover dashboard controls. */
+  .hdr-prayer-popover{display:none!important}
 }
 @media(max-width:520px){
   .top{padding:8px 10px;gap:5px 6px}
@@ -2637,6 +2674,10 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 @media(max-width:480px){#lk.auth-lock .auth-screen{padding:14px 12px}#lk.auth-lock .auth-card{border-radius:23px;padding:24px 21px}#lk.auth-lock .auth-brand{margin-bottom:27px}#lk.auth-lock .auth-heading h1{font-size:24px}}
 @media(max-height:650px){#lk.auth-lock .auth-screen{justify-content:flex-start}#lk.auth-lock .auth-card{margin:auto 0;padding-top:22px;padding-bottom:22px}#lk.auth-lock .auth-brand{margin-bottom:20px}#lk.auth-lock .auth-footer{margin-top:17px}}
 
+/* Header-owned role and prayer menus must paint above page cards in every theme. Dialogs and the lock screen retain higher layers. */
+.top{z-index:100}
+:root[data-video-active="1"] .top{z-index:100}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F766E"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <script src="native-bridge.js"></script><script src="social-login.js"></script><script src="config.js"></script>
@@ -2645,7 +2686,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 <body>
 <div id="bgVideoWrap" class="bg-video-wrap" aria-hidden="true"><video id="bgVideo" autoplay muted loop playsinline preload="auto"></video><div class="bg-video-scrim"></div></div>
 
-<aside class="tabs" id="tabs" hidden></aside>
+<nav class="tabs" id="tabs" aria-label="Main navigation" hidden></nav>
 <header class="top" id="top">
   <div class="top-brand" id="topBrand">
     <span class="top-brand-mark" id="topBrandMark" aria-label="Shop Logo" role="button" tabindex="0" title="Click for Shop Profile & Role Switcher">
@@ -2688,8 +2729,8 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
           <span class="rd-role-name">Admin</span>
           <svg class="rd-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
         </button>
-        <button type="button" class="rd-role-btn" data-role="manager">
-          <span class="rd-role-name">Manager</span>
+        <button type="button" class="rd-role-btn" data-role="keeper">
+          <span class="rd-role-name">Stock manager</span>
           <svg class="rd-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
         </button>
         <button type="button" class="rd-role-btn" data-role="cashier">
@@ -2770,7 +2811,12 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
           </div>
         </div>
       </div>
-      <button type="button" class="ic" id="refresh" aria-label="Refresh current view" title="Refresh current view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.66-5.66L20 8"/><path d="M20 3v5h-5"/><path d="M20 12a8 8 0 0 1-13.66 5.66L4 16"/><path d="M4 21v-5h5"/></svg></button>
+        <button type="button" class="ic bg-audio-toggle" id="bgAudioToggle" aria-label="Play background video audio" title="Play background video audio" aria-pressed="false" hidden>
+          <svg class="bg-audio-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
+          <svg class="bg-audio-low" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          <svg class="bg-audio-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+        </button>
+        <button type="button" class="ic" id="refresh" aria-label="Refresh current view" title="Refresh current view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.66-5.66L20 8"/><path d="M20 3v5h-5"/><path d="M20 12a8 8 0 0 1-13.66 5.66L4 16"/><path d="M4 21v-5h5"/></svg></button>
     </div>
     <button type="button" class="top-sync-pill" id="topSync" title="Sync Status" aria-live="polite"><i class="sdot off" aria-hidden="true"></i><span>Sync</span></button>
   </div>
@@ -2809,6 +2855,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
   </div></form></section>
 
   <section class="card fb" id="fb"><input id="sq" placeholder="Search description or category" autocomplete="off"><select id="sty"><option value="">All types</option><option value="Sale">Sale</option><option value="Purchase">Purchase / Expense</option><option value="Deposit">Owner Deposit</option><option value="Withdrawal">Owner Withdrawal</option><option value="Adjustment">Cash Adjustment (±)</option><option value="Ledger">Ledger cash / wallet</option><option value="Check">Needs check</option></select><select id="spy"><option value="">All payments</option><option>Cash</option><option>Mobile Banking</option><option>Bank</option><option>Due</option></select><input id="sfa" type="date" min="2020-11-01" title="From"><input id="sfb" type="date" min="2020-11-01" title="To"><button class="ghost" id="sclr">Clear</button></section>
+  <div id="accScopeSummary" class="acc-scope" aria-live="polite"></div>
   <div id="avBar"></div>
   <section class="card scroll"><div id="tbl"></div></section>
   <div class="pf" id="pf"></div>
@@ -2850,6 +2897,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
         <div class="cart-title-wrap">
           <h3 id="ct" style="margin:0;font-size:15px;font-weight:600">Sale cart</h3>
           <span id="cartCountBadge" class="b o" style="font-size:11.5px;display:none">0 items</span>
+          <button type="button" class="ghost cart-review-toggle" id="cartReviewToggle" aria-controls="lines" aria-expanded="false">Review cart</button>
         </div>
         <div class="cart-actions-quick">
           <button type="button" class="go" id="bCustomInvoice" style="height:32px;padding:0 12px;font-size:12.5px">+ কাস্টম চালান</button>
@@ -3552,6 +3600,7 @@ function render(){try{renderWalletCards()}catch(e){}try{applyCardSettings()}catc
   if(pdBtn){var atMin=cur<=NCS_MIN_DATE;pdBtn.disabled=atMin;pdBtn.style.opacity=atMin?'0.35':'';pdBtn.style.pointerEvents=atMin?'none':'';}
   if(ndBtn){var atMax=cur>=todayIso();ndBtn.disabled=atMax;ndBtn.style.opacity=atMax?'0.35':'';ndBtn.style.pointerEvents=atMax?'none':'';}
   const m=calc(),all=sorted(),day=all.filter(e=>e.d===cur),act=day.filter(e=>!e.void),f=flt(),tv0=f?all.filter(e=>match(e,f)):day,tv=tv0.filter(e=>!e.void),vd=lEd()?tv0.filter(e=>e.void):[];
+  const scope=$('accScopeSummary');if(scope){const rowScope=f?(f.a||f.b?((f.a?sd(f.a):'Beginning')+' – '+(f.b?sd(f.b):'Latest')):'All dates'):'Selected day '+sd(cur);scope.innerHTML='<b>'+lb('Headline totals: selected day','শিরোনামের মোট: নির্বাচিত দিন')+' '+esc(sd(cur))+'</b><span>'+lb('Table rows:','টেবিলের সারি:')+' '+esc(rowScope)+' · '+tv.length+' '+lb('active','সক্রিয়')+(lEd()?' · '+vd.length+' '+lb('void','বাতিল'):'')+'</span>'}
   if(ACC_D!==cur+'|'+(f?JSON.stringify(f):'')){ACC_D=cur+'|'+(f?JSON.stringify(f):'');ACC_N=150}
   const sum=(ty)=>act.filter(e=>e.type===ty&&!isWalletTransfer(e)),tot=a=>a.reduce((s,e)=>s+e.amt,0);
   const split=a=>{const c=tot(a.filter(e=>e.pay==='Cash')),g=tot(a.filter(e=>e.pay==='Mobile Banking'||e.pay==='Bank')),u=tot(a.filter(e=>e.pay==='Due'));return `Cash ${n(c)} · Digital ${n(g)} · Due ${n(u)}`};
@@ -3671,8 +3720,40 @@ $('pick').onchange=e=>{
 $('pd').onclick=()=>shift(-1);$('nd').onclick=()=>shift(1);$('today').onclick=()=>{cur=todayIso();reset();render()};
 
 var _THEMES=['auto','light','dark','glass-dark','glass-light'];
-var _isElectron=(typeof window!=='undefined'&&window.location&&window.location.protocol==='app:');
+var _isAndroid=!!(typeof window!=='undefined'&&(window.NCS_NATIVE==='android'||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())));
+var _isElectron=!!(typeof window!=='undefined'&&!_isAndroid&&(window.NCS_NATIVE==='electron'||/Electron\//.test(navigator.userAgent)||window.location&&window.location.protocol==='app:'));
 var _vidState={files:[],folder:'',mode:'',idx:-1,syncedFolder:''};
+var _bgVideoAudioEnabled=false;
+var _bgVideoLastVolume=0.8;
+function updateBgAudioButton(){
+  var btn=$('bgAudioToggle'),vid=$('bgVideo');
+  if(!btn)return;
+  var active=!!(_isElectron&&vid&&vid.getAttribute('src')&&document.documentElement.dataset.videoActive==='1');
+  btn.hidden=!active;
+  var audible=!!(active&&_bgVideoAudioEnabled&&!vid.muted&&vid.volume>0);
+  btn.classList.toggle('is-on',audible&&vid.volume>0.5);
+  btn.classList.toggle('is-low',audible&&vid.volume<=0.5);
+  btn.setAttribute('aria-pressed',String(audible));
+  var pct=active?Math.round(vid.volume*100):0;
+  var label=audible?lb('Background video volume: '+pct+'%. Click to mute; scroll to adjust.','ব্যাকগ্রাউন্ড ভিডিওর শব্দ: '+pct+'%। বন্ধ করতে ক্লিক করুন, কম-বেশি করতে স্ক্রল করুন।'):lb('Background video muted. Click or scroll up to play audio.','ব্যাকগ্রাউন্ড ভিডিওর অডিও বন্ধ। চালাতে ক্লিক করুন বা ওপরের দিকে স্ক্রল করুন।');
+  btn.setAttribute('aria-label',label);btn.title=label;
+}
+function setBgVideoAudio(enabled){
+  var vid=$('bgVideo');
+  _bgVideoAudioEnabled=!!enabled;
+  if(vid){
+    if(_bgVideoAudioEnabled&&vid.volume<=0)vid.volume=_bgVideoLastVolume||0.8;
+    vid.muted=!_bgVideoAudioEnabled;
+  }
+  updateBgAudioButton();
+  if(_bgVideoAudioEnabled&&vid){
+    var p=vid.play();
+    if(p&&typeof p.catch==='function')p.catch(function(){
+      _bgVideoAudioEnabled=false;vid.muted=true;updateBgAudioButton();
+      if(typeof toast==='function')toast(lb('Audio could not start. Click the sound button to try again.','অডিও চালু হয়নি। আবার চেষ্টা করতে সাউন্ড বোতামে চাপ দিন।'));
+    });
+  }
+}
 function readVideoPlaylist(){
   try{
     var raw=localStorage.getItem('ncs_video_playlist');
@@ -3749,6 +3830,7 @@ function playBgVideoIndex(idx){
   if(!vid||!_vidState.files.length)return;
   if(idx<0||idx>=_vidState.files.length)idx=0;
   _vidState.idx=idx;
+  var audioWasEnabled=_bgVideoAudioEnabled;
   var filePath=_vidState.files[idx];
   var src='app://ncs/localvideo?path='+encodeURIComponent(filePath);
   var multi=_vidState.files.length>1;
@@ -3763,6 +3845,7 @@ function playBgVideoIndex(idx){
     }
   };
   document.documentElement.dataset.videoActive='1';
+  vid.muted=!audioWasEnabled;vid.volume=_bgVideoLastVolume;
   if(vid.getAttribute('src')!==src){
     vid.setAttribute('src',src);
     vid.load();
@@ -3774,6 +3857,7 @@ function playBgVideoIndex(idx){
   }
   var p=vid.play();
   if(p&&typeof p.catch==='function')p.catch(function(){});
+  updateBgAudioButton();
   updateVidPickerUI(S.glassVideo);
 }
 function syncBgVideo(){
@@ -3781,6 +3865,7 @@ function syncBgVideo(){
   /* Video background is EXE (Electron) only — disable completely on PWA and Native */
   if(!_isElectron){
     delete document.documentElement.dataset.videoActive;
+    _bgVideoAudioEnabled=false;updateBgAudioButton();
     var vidEl=$('bgVideo');
     if(vidEl&&vidEl.getAttribute('src')){vidEl.pause();vidEl.removeAttribute('src');vidEl.load();}
     var vidSec=$('tppVidSec');if(vidSec)vidSec.hidden=true;
@@ -3828,7 +3913,9 @@ function syncBgVideo(){
   }else{
     delete document.documentElement.dataset.videoActive;
     _vidState.idx=-1;
-    if(vid&&vid.getAttribute('src')){vid.onended=null;vid.pause();vid.removeAttribute('src');vid.load();}
+    _bgVideoAudioEnabled=false;
+    if(vid&&vid.getAttribute('src')){vid.onended=null;vid.muted=true;vid.pause();vid.removeAttribute('src');vid.load();}
+    updateBgAudioButton();
     updateVidPickerUI(gv);
   }
 }
@@ -3855,6 +3942,23 @@ function applyTheme(){
 /* Theme picker panel */
 (function(){
   var btn=$('themeBtn'),panel=$('tppPanel'),wrap=$('tppWrap'),closeBtn=$('tppClose');
+  var bgAudioBtn=$('bgAudioToggle');
+  if(bgAudioBtn)bgAudioBtn.onclick=function(e){e.stopPropagation();setBgVideoAudio(!_bgVideoAudioEnabled);};
+  if(bgAudioBtn)bgAudioBtn.addEventListener('wheel',function(e){
+    var vid=$('bgVideo');
+    if(bgAudioBtn.hidden||!vid||!vid.getAttribute('src'))return;
+    e.preventDefault();e.stopPropagation();
+    if(!e.deltaY)return;
+    if(e.deltaY<0&&!_bgVideoAudioEnabled)setBgVideoAudio(true);
+    if(!_bgVideoAudioEnabled||vid.muted)return;
+    var delta=Math.abs(e.deltaY);
+    if(e.deltaMode===1)delta*=16;else if(e.deltaMode===2)delta*=window.innerHeight;
+    var steps=Math.min(5,Math.max(1,Math.round(delta/100)));
+    vid.volume=Math.max(0,Math.min(1,vid.volume+(e.deltaY<0?1:-1)*steps*0.05));
+    if(vid.volume>0){_bgVideoLastVolume=vid.volume;vid.muted=false;}
+    else{vid.muted=true;_bgVideoAudioEnabled=false;}
+    updateBgAudioButton();
+  },{passive:false});
   if(!btn||!panel) return;
   var panelHome=panel.parentNode,portal=false;
   /* Always portal to body — escapes the .top backdrop-filter stacking context on all sizes */
@@ -3973,8 +4077,15 @@ function applyTheme(){
   document.addEventListener('click',function(e){if(wrap&&!wrap.contains(e.target)&&!panel.contains(e.target))close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();
- $('set').onclick=()=>{const legacySyncHtml=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="googleSignInSync" style="height:36px;font-size:13px">${syncKey()?lb('Reconnect Google account','গুগল অ্যাকাউন্ট আবার যুক্ত করুন'):lb('Sign in with Google','গুগল দিয়ে সাইন ইন')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Sign out of sync','সিঙ্ক থেকে সাইন আউট')}</button><div id="testSyncStatus" style="font-size:12.5px">${esc(localStorage.getItem('ncs_google_email')||'')}</div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> `;const backupHint=lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
+ $('set').onclick=()=>{const legacySyncHtml=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="googleSignInSync" style="height:36px;font-size:13px">${syncKey()?lb('Reconnect Google account','গুগল অ্যাকাউন্ট আবার যুক্ত করুন'):lb('Sign in with Google','গুগল দিয়ে সাইন ইন')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Sign out of sync','সিঙ্ক থেকে সাইন আউট')}</button><div id="testSyncStatus" style="font-size:12.5px">${esc(localStorage.getItem('ncs_google_email')||'')}</div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> `;const backupHint=lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টور')}</button> <button type="button" class="ghost" id="downloadRestoreRecovery">${lb('Download pre-restore recovery copy','রিস্টোরের আগের পুনরুদ্ধার কপি ডাউনলোড')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
  $('ob').addEventListener('click', async e => {
+    if (e.target.id === 'downloadRestoreRecovery') {
+      let recovery=await NcsDB.get(RESTORE_RECOVERY_KEY);
+      if(!recovery){try{recovery=JSON.parse(localStorage.getItem(RESTORE_RECOVERY_KEY)||'null')}catch(err){}}
+      if(!recovery){alert(lb('No pre-restore recovery copy is stored on this device yet.','এই ডিভাইসে এখনো রিস্টোর-পূর্ব পুনরুদ্ধার কপি নেই।'));return}
+      dlFile('NCS_PreRestore_Recovery_'+iso(new Date(recovery.exportedAt||Date.now()))+'.json',JSON.stringify(recovery,null,2));
+      return;
+    }
     if (e.target.id === 'backupJson') {
       const backup = { app: 'NCS Daily Accounts', version: APP_VERSION, exportedAt: new Date().toISOString(), state: stateOut() };
       ask(lb('Backup options', 'ব্যাকআপ অপশন'), '<div class="f"><label>' + lb('Backup format', 'ব্যাকআপের ধরন') + '</label><select id="bkFmt"><option value="plain">' + lb('Standard JSON (unencrypted)', 'সাধারণ JSON (লক ছাড়া)') + '</option><option value="enc">' + lb('Password-protected (AES-GCM encrypted)', 'পাসওয়ার্ড দিয়ে সুরক্ষিত (AES এনক্রিপ্টেড)') + '</option></select></div><div class="f" id="bkPassBox" hidden><label>' + lb('Encryption password', 'পাসওয়ার্ড দিন') + '</label><input type="password" id="bkPass" placeholder="4+ characters" autocomplete="new-password"></div>', async () => {
@@ -4015,10 +4126,14 @@ function applyTheme(){
                 try {
                   const decStr = await decryptBackup(data, pass);
                   const decData = JSON.parse(decStr);
-                  executeRestore(decData);
+                  setTimeout(() => executeRestore(decData), 0);
+                  return true;
                 } catch (err) {
                   Sound.buzz();
-                  alert(lb('Decryption failed! Incorrect password or corrupted file.', 'আনলক ব্যর্থ হয়েছে! ভুল পাসওয়ার্ড বা ত্রুটিপূর্ণ ফাইল।'));
+                  $('rstPass').style.borderColor='var(--neg)';
+                  $('rstPass').setCustomValidity(lb('Incorrect password or corrupted backup file.','ভুল পাসওয়ার্ড বা ব্যাকআপ ফাইল নষ্ট।'));
+                  $('rstPass').reportValidity();
+                  return false;
                 }
               }, lb('Unlock & Restore', 'আনলক ও রিস্টোর'));
               return;
@@ -4035,22 +4150,32 @@ function applyTheme(){
     }
   });
 
-  function executeRestore(raw) {
-    const st = raw.state || raw;
-    if (!st || !Array.isArray(st.entries) || !Array.isArray(st.products)) {
-      alert(lb('Invalid state: missing required collections.', 'ভুল ফরম্যাট: প্রয়োজনীয় তথ্য নেই।'));
-      return;
+  async function executeRestore(raw) {
+    const st=raw&&raw.state||raw,arrays=['entries','products','bills','moves','cust','ltx','atts','tasks','brams','walletDates','counts','pending','history','log'];
+    if(!st||typeof st!=='object'||!Array.isArray(st.entries)||!Array.isArray(st.products)||arrays.some(k=>st[k]!=null&&!Array.isArray(st[k]))||(st.days!=null&&(typeof st.days!=='object'||Array.isArray(st.days)))||(st.users!=null&&typeof st.users!=='object')){
+      alert(lb('Invalid backup: one or more data collections have the wrong format.','ব্যাকআপের ফরম্যাট সঠিক নয়।'));return;
     }
-    ask(lb('Confirm restore', 'রিস্টোর নিশ্চিতকরণ'), '<p><b>' + lb('Warning: Current data will be replaced!', 'সতর্কতা: বর্তমান ডেটা পরিবর্তিত হবে!') + '</b></p><p>' + lb('Found:', 'পাওয়া গেছে:') + ' ' + st.entries.length + ' ' + lb('entries', 'টি এন্ট্রি') + ', ' + st.products.length + ' ' + lb('products', 'টি পণ্য') + ', ' + (st.cust ? st.cust.length : 0) + ' ' + lb('parties', 'টি পক্ষ') + '.</p>', () => {
-      snap();
-      S = st;
-      ensureCols();
-      primeLH();
-      save();
-      lg('Restore JSON backup', 'Entries: ' + st.entries.length);
-      alert(lb('Data restored successfully! The page will now reload.', 'ডেটা সফলভাবে রিস্টোর হয়েছে! পেজ রিলোড হচ্ছে।'));
-      setTimeout(() => location.reload(), 300);
-    }, lb('Proceed & Replace', 'প্রতিস্থাপন করুন'));
+    const count=(k)=>Array.isArray(st[k])?st[k].length:0,meta=raw&&raw.state?raw:null;
+    const metrics=['entries','products','bills','moves','cust','ltx','atts','tasks','brams'].map(k=>`<li>${lb(({entries:'Entries',products:'Products',bills:'Bills',moves:'Stock movements',cust:'Customers and suppliers',ltx:'Ledger transactions',atts:'Attachments',tasks:'Tasks',brams:'Birth registrations'})[k],({entries:'এন্ট্রি',products:'পণ্য',bills:'বিল',moves:'স্টক মুভমেন্ট',cust:'কাস্টমার ও সরবরাহকারী',ltx:'খাতা লেনদেন',atts:'সংযুক্তি',tasks:'কাজ',brams:'জন্ম নিবন্ধন'})[k])}: ${count(k)}</li>`).join('');
+    const curMetrics=['entries','products','bills','moves','cust','ltx','atts','tasks','brams'].map(k=>`${k}: ${Array.isArray(S[k])?S[k].length:0}`).join(' · ');
+    const importMetrics=['entries','products','bills','moves','cust','ltx','atts','tasks','brams'].map(k=>`${k}: ${count(k)}`).join(' · ');
+    const details=`<p><b>${lb('This replaces business records on this device.','এটি এই ডিভাইসের ব্যবসায়িক রেকর্ড প্রতিস্থাপন করবে।')}</b></p><p>${meta?lb('Backup version:','ব্যাকআপ সংস্করণ:')+' '+esc(meta.version||'Unknown')+' · '+esc(meta.exportedAt||'')+'<br>':''}${lb('Backup contents:','ব্যাকআপের তথ্য:')}</p><ul>${metrics}</ul><p><small>${lb('Current:','বর্তমান:')} ${esc(curMetrics)}<br>${lb('Incoming:','আসছে:')} ${esc(importMetrics)}</small></p><p>${lb('A verified recovery copy will be saved first. Current staff accounts, this device’s PIN session, sync sign-in and preferences will be kept.','আগে যাচাইকৃত পুনরুদ্ধার কপি সংরক্ষণ হবে। বর্তমান কর্মী অ্যাকাউন্ট, এই ডিভাইসের পিন সেশন, সিঙ্ক লগইন ও পছন্দগুলো রাখা হবে।')}</p>`;
+    ask(lb('Review and confirm restore','রিস্টোর পর্যালোচনা ও নিশ্চিতকরণ'),details,async()=>{
+      const previous=S,oldWindow=window.S,exported={app:'NCS Daily Accounts',version:APP_VERSION,exportedAt:new Date().toISOString(),id:'restore-'+Date.now(),state:stateOut()};
+      let recoveryOK=false;
+      try{recoveryOK=await NcsDB.set(RESTORE_RECOVERY_KEY,exported);if(recoveryOK)recoveryOK=!!(await NcsDB.get(RESTORE_RECOVERY_KEY))}
+      catch(e){recoveryOK=false}
+      if(!recoveryOK){try{localStorage.setItem(RESTORE_RECOVERY_KEY,JSON.stringify(exported));recoveryOK=JSON.parse(localStorage.getItem(RESTORE_RECOVERY_KEY)||'null')?.id===exported.id}catch(e){recoveryOK=false}}
+      if(!recoveryOK){alert(lb('Restore stopped: the recovery copy could not be saved. Free device storage and try again.','রিস্টোর বন্ধ: পুনরুদ্ধার কপি সংরক্ষণ করা যায়নি। ডিভাইসের স্টোরেজ খালি করে আবার চেষ্টা করুন।'));return false}
+      try{
+        const restored=JSON.parse(JSON.stringify(st)),local={};LOCAL.forEach(k=>{if(k in previous)local[k]=previous[k]});
+        S=Object.assign({},restored,local,{users:previous.users||null,rev:Math.max(+previous.rev||0,+previous.synced||0,+restored.rev||0)+1,epoch:Math.max(Date.now(),+previous.epoch||0,+restored.epoch||0)});
+        window.S=S;ensureCols();primeLH();lg('Restore JSON backup',`Entries: ${S.entries.length}; from ${meta&&meta.exportedAt||'backup file'}`);
+        if(!await save())throw new Error('save failed');
+      }catch(err){S=previous;window.S=oldWindow||previous;primeLH();alert(lb('Restore failed while saving. The original data remains active; download the recovery copy from Settings before retrying.','সংরক্ষণের সময় রিস্টোর ব্যর্থ হয়েছে। আগের ডেটাই সক্রিয় আছে; আবার চেষ্টার আগে সেটিংস থেকে পুনরুদ্ধার কপি ডাউনলোড করুন।'));return false}
+      reset();try{if(typeof redrawActiveView==='function')redrawActiveView();else render()}catch(e){console.error('Restore saved but view refresh failed',e)}
+      alert(lb('Restore completed. A pre-restore recovery copy is available in Settings.','রিস্টোর সম্পন্ন। রিস্টোর-পূর্ব কপি সেটিংসে পাওয়া যাবে।'));return true;
+    },lb('Save recovery copy and restore','পুনরুদ্ধার কপি রেখে রিস্টোর'),true);
   }
 
 $('csv').onclick=async()=>{const m=calc(),q=csvCell;
@@ -4210,6 +4335,7 @@ $('lang').onclick=()=>{S.lang=S.lang==='bn'?'en':'bn';save();applyLang()};
 
 async function dlFile(name,data){try{if(typeof claude!=='undefined'){const dl=await claude.use('downloads');if(dl)return dl.save({filename:name,data})}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}catch(e){try{window.open('data:text/plain;charset=utf-8,'+encodeURIComponent(data),'_blank')}catch(x){}}}
 const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings'];
+const RESTORE_RECOVERY_KEY='ncs_restore_recovery_v1';
 const syncUrl=()=>(window.NCS_CONFIG&&(window.NCS_CONFIG.API_URL||window.NCS_CONFIG.url))||localStorage.getItem('ncs_sync_url')||(S.sync&&S.sync.url)||'';
 const syncKey=()=>{try{return localStorage.getItem('ncs_google_session')||''}catch(e){return ''}};
 try{localStorage.removeItem('ncs_sync_key');if(S.sync)delete S.sync.key}catch(e){}
@@ -4505,7 +4631,7 @@ if($('cViewStock'))$('cViewStock').onclick=function(){switchCounterView('stock')
 
 function buildTabs(){
   const T=TABS[role()];
-  $('tabs').innerHTML=T.map(k=>`<button data-v="${k}" title="${TL[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg><span class="t-lbl">${(S.lang==='bn'&&TL_BN[k])?TL_BN[k]:TL[k]}</span></button>`).join('');
+  $('tabs').innerHTML=T.map(k=>{const label=(S.lang==='bn'&&TL_BN[k])?TL_BN[k]:TL[k];return`<button data-v="${k}" title="${label}" aria-label="${label}" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><span class="t-lbl">${label}</span></button>`}).join('');
   $('tabs').hidden=false;
   var tsubTxt=$('tsubText')||$('tsub'); if(tsubTxt) tsubTxt.textContent=(U.name.toLowerCase()===role()?'':U.name+' · ')+role();
   let saved=CUR;
@@ -4520,7 +4646,7 @@ function go(v){
   CUR=v;
   try{sessionStorage.setItem('ncs_active_view_v1_'+role(),v)}catch(e){}
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v'+v[0].toUpperCase()+v.slice(1)));
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.querySelectorAll('#tabs button').forEach(b=>{const active=b.dataset.v===v;b.classList.toggle('on',active);b.setAttribute('aria-current',active?'page':'false')});
   if(v==='home'){homeUI();try{applyCardSettings()}catch(e){}}
   if(v==='pos'){
     if(role()==='keeper'){$('posViewSeg').style.display='none';switchCounterView('stock')}
@@ -4710,6 +4836,7 @@ updateBtn.onclick=function(){
       result=result||{status:'error'};
       if(result.status==='up-to-date')ltoast(lb('NCS Accounts is up to date','NCS Accounts আপডেট করা আছে')+' · v'+result.version);
       else if(result.status==='ready')ltoast(lb('Update downloaded. Use the restart prompt to install it.','আপডেট ডাউনলোড হয়েছে। ইনস্টল করতে Restart now চাপুন।')+' · v'+result.version);
+      else if(result.status==='apk-fallback')ltoast(lb('Live update failed. Use the Download APK prompt to install the latest app.','লাইভ আপডেট ব্যর্থ। সর্বশেষ অ্যাপ ইনস্টল করতে Download APK নির্বাচন করুন।')+' · v'+result.version);
       else if(result.status==='no-release')ltoast(lb('No update is available right now','এখন কোনো আপডেট নেই'));
       else if(result.status==='recent')ltoast(lb('Update check was completed recently','কিছুক্ষণ আগেই আপডেট দেখা হয়েছে'));
       else if(result.status==='unavailable')ltoast(lb('Update service is unavailable in this build','এই সংস্করণে আপডেট সেবা পাওয়া যাচ্ছে না'));
@@ -5242,15 +5369,25 @@ if (document.readyState === 'interactive' || document.readyState === 'complete')
 /* ---------- 06-home: Dashboard Overview, Icon Filters & Salat Module ---------- */
 
 const PER = [
-  ['today', '📅', 'Today', 'আজ'],
-  ['yest', '⏪', 'Yesterday', 'গতকাল'],
-  ['7', '7️⃣', '7 Days', '৭ দিন'],
-  ['30', '🗓️', '1 Month', '১ মাস'],
-  ['90', '📊', '3 Months', '৩ মাস'],
-  ['180', '📈', '6 Months', '৬ মাস'],
-  ['all', '🌐', 'Overall', 'সর্বমোট'],
-  ['custom', '📆', 'Custom', 'কাস্টম']
+  ['today', 'calendarDay', 'Today', 'আজ'],
+  ['yest', 'history', 'Yesterday', 'গতকাল'],
+  ['7', 'calendarWeek', '7 Days', '৭ দিন'],
+  ['30', 'calendarMonth', '1 Month', '১ মাস'],
+  ['90', 'chartBars', '3 Months', '৩ মাস'],
+  ['180', 'chartTrend', '6 Months', '৬ মাস'],
+  ['all', 'globe', 'Overall', 'সর্বমোট'],
+  ['custom', 'calendarRange', 'Custom', 'কাস্টম']
 ];
+const PERIOD_ICONS={
+  calendarDay:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01"/>',
+  history:'<path d="M3 11a9 9 0 1 1 2.7 6.4"/><path d="M3 4v7h7"/><path d="M12 7v5l3 2"/>',
+  calendarWeek:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h.01M10 14h.01M13 14h.01M16 14h.01M19 14h.01M7 17h.01M10 17h.01"/>',
+  calendarMonth:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
+  chartBars:'<path d="M4 20V5M4 20h17"/><rect x="7" y="13" width="3" height="7" rx=".5"/><rect x="12" y="9" width="3" height="11" rx=".5"/><rect x="17" y="6" width="3" height="14" rx=".5"/>',
+  chartTrend:'<path d="M3 20h18M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+  calendarRange:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M7 14h3M14 14h3M7 17h3M14 17h3"/>'
+};
 let HP = 'today', HCA = '', HCB = '';
 
 function prange(p){
@@ -6155,9 +6292,9 @@ function homeUI(){
   });
 
   /* Icon-based Filter Tabs */
-  $('hTabs').innerHTML = PER.map(([k, ic, en, bn]) =>
-    `<button type="button" data-p="${k}" class="${HP===k?'on':''}" title="${S.lang==='bn'?bn:en}">
-      <span class="ptab-ic">${ic}</span>
+  $('hTabs').innerHTML = PER.map(([k, icon, en, bn]) =>
+    `<button type="button" data-p="${k}" class="${HP===k?'on':''}" title="${S.lang==='bn'?bn:en}" aria-label="${S.lang==='bn'?bn:en}" aria-pressed="${HP===k?'true':'false'}">
+      <span class="ptab-ic" aria-hidden="true"><svg class="ptab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${PERIOD_ICONS[icon]}</svg></span>
       <span class="ptab-txt">${S.lang==='bn'?bn:en}</span>
     </button>`
   ).join('');
@@ -7864,6 +8001,9 @@ const dlg=(title,body,onOk,okText,hideOk)=>{ask(title,body,onOk,okText);$('ok').
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 const prods=()=>S.products.filter(p=>!p.del);
 const stockMap=()=>{const vb=new Set(S.bills.filter(b=>b.void).map(b=>b.id)),m={};S.moves.forEach(v=>{if(v.adminRejected||v.adminCheck&&!v.adminChecked||v.ref&&vb.has(v.ref))return;m[v.pid]=(m[v.pid]||0)+v.q});return m};
+const saleShortages=()=>{if(C.mode!=='sale')return[];const sm=stockMap(),totals=new Map();C.lines.forEach(l=>{if(l.pid)totals.set(l.pid,(totals.get(l.pid)||0)+(+l.qty||0))});return Array.from(totals,([pid,requested])=>{const p=S.products.find(x=>String(x.id)===String(pid)),available=sm[pid]||0;return{pid,name:p&&p.name||C.lines.find(x=>String(x.pid)===String(pid))?.name||'Product',available,requested,short:Math.max(0,requested-available),missing:!p||!!p.del}}).filter(x=>x.short>0||x.missing)};
+const shortageKey=list=>JSON.stringify(list.map(x=>[String(x.pid),x.available,x.requested,x.missing]));
+function stockOverrideDialog(shorts){const rows=shorts.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.available}</td><td>${x.requested}</td><td>${x.short}</td></tr>`).join(''),body=`<p>${lb('The sale contains quantities above recorded stock.','বিক্রয়ের পরিমাণ রেকর্ডকৃত স্টকের চেয়ে বেশি।')}</p><table><thead><tr><th>${lb('Product','পণ্য')}</th><th>${lb('Available','মজুত')}</th><th>${lb('Requested','চাহিদা')}</th><th>${lb('Short','ঘাটতি')}</th></tr></thead><tbody>${rows}</tbody></table><p>${lb('Only Admin can continue. Enter a reason; it will be saved with the bill and audit log.','শুধু Admin চালিয়ে যেতে পারবেন। কারণ লিখুন; এটি বিল ও অডিট লগে সংরক্ষিত হবে।')}</p><div class="f"><label>${lb('Admin override reason (required)','অ্যাডমিন অনুমোদনের কারণ (আবশ্যক)')}</label><input id="stockOverrideReason" maxlength="160" required></div>`;dlg(lb('Admin stock override','অ্যাডমিন স্টক অনুমোদন'),body,()=>{const reason=$('stockOverrideReason').value.trim();if(!reason){$('stockOverrideReason').style.borderColor='var(--neg)';return false}setTimeout(()=>checkout({reason,key:shortageKey(shorts)}),0)},lb('Continue to payment'))}
 const imgH=p=>p.img?`<img class="pimg" src="${esc(p.img)}" alt="">`:`<div class="pimg">${esc((p.name||'?').trim().slice(0,1).toUpperCase())}</div>`;
 const sub=()=>C.lines.reduce((s,l)=>s+l.price*l.qty,0),total=()=>Math.max(0,Math.round((sub()-(+C.disc||0))*100)/100);
 const bizDate=()=>{const x=new Date();let d=iso(x);while(S.days[d]&&S.days[d].closed){x.setDate(x.getDate()+1);d=iso(x)}return d};
@@ -7894,7 +8034,8 @@ function renderCart(){if(role()==='keeper')C.mode='purchase';const pm=C.mode==='
   discFix();$('st').textContent=n(sub());$('tt').textContent=tk(total());discShow();
   const t=pm?'Pay ':'Charge ',c=C.lines.reduce((s,l)=>s+l.qty,0);$('bPay').textContent=t+tk(total());$('bPay').disabled=!c;$('fab').textContent=c?t+tk(total())+' · '+c+' item'+(c>1?'s':''):'Cart is empty';$('fab').disabled=!c;
   const bClr=$('bClearCart');if(bClr){bClr.style.display=c?'':'none';bClr.onclick=()=>{if(confirm(lb('Clear cart?','কার্ট খালি করবেন?'))){C.lines=[];renderCart();}};}
-  const badge=$('cartCountBadge');if(badge){badge.style.display=c?'':'none';badge.textContent=c+(S.lang==='bn'?' টি পণ্য':(' item'+(c>1?'s':'')))}}
+  const badge=$('cartCountBadge');if(badge){badge.style.display=c?'':'none';badge.textContent=c+(S.lang==='bn'?' টি পণ্য':(' item'+(c>1?'s':'')))}const review=$('cartReviewToggle');if(review){const expanded=$('posCartTop').classList.contains('cart-expanded');review.textContent=expanded?(S.lang==='bn'?'কার্ট বন্ধ করুন':'Hide cart'):(S.lang==='bn'?'কার্ট দেখুন':'Review cart')+(c?' · '+c:'');review.setAttribute('aria-expanded',expanded?'true':'false')}}
+if($('cartReviewToggle'))$('cartReviewToggle').onclick=()=>{const cart=$('posCartTop'),expanded=cart.classList.toggle('cart-expanded'),btn=$('cartReviewToggle');btn.setAttribute('aria-expanded',expanded?'true':'false');btn.textContent=expanded?(S.lang==='bn'?'কার্ট বন্ধ করুন':'Hide cart'):(S.lang==='bn'?'কার্ট দেখুন':'Review cart')+(C.lines.length?' · '+C.lines.reduce((n,l)=>n+l.qty,0):'');if(expanded)cart.scrollIntoView({behavior:document.documentElement.dataset.rm?'auto':'smooth',block:'start'})};
 const byId=id=>S.products.find(p=>p.id==id);
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)addLine(byId(b.dataset.p))});
 $('top7').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)addLine(byId(b.dataset.p))});
@@ -7951,7 +8092,9 @@ $('bScan').onclick=async()=>{
 
 const split=x=>{const o={};x=Math.round(x);DEN.forEach(d=>{const c=Math.floor(x/d);if(c){o[d]=c;x-=c*d}});return o};
 const sumD=o=>DEN.reduce((s,d)=>s+d*(o[d]||0),0),txtD=o=>DEN.filter(d=>o[d]).map(d=>o[d]+'×'+d).join('  ')||'—';
-function checkout(){const T=total();if(!C.lines.length)return;
+function checkout(overrideGrant){const T=total();if(!C.lines.length)return;
+  const shorts=saleShortages(),deleted=shorts.filter(x=>x.missing);if(deleted.length){toast(lb('A cart product is deleted or unavailable. Remove it before checkout.','কার্টের একটি পণ্য মুছে ফেলা হয়েছে বা নেই। চেকআউটের আগে সরান।'));return}
+  if(shorts.length){const key=shortageKey(shorts);if(!isA()){toast(lb('Insufficient stock. Ask an Admin to review this sale.','স্টক কম। অ্যাডমিনকে বিক্রয়টি পর্যালোচনা করতে বলুন।'));return}if(!overrideGrant||!overrideGrant.reason||overrideGrant.key!==key){stockOverrideDialog(shorts);return}}
   const pm=C.mode==='purchase',ck={pay:'Cash',rec:{},party:'',phone:'',cu:''};
   const draw=()=>{const rec=sumD(ck.rec),ch=rec-T,cash=ck.pay==='Cash';
     $('ob').innerHTML=(bizDate()!==iso(new Date())?`<div class="mut" style="margin-bottom:8px">Today is closed. This bill will be saved under ${sd(bizDate())}.</div>`:'')+`<div class="tot big"><span>${pm?'To pay':'Total'}</span><b>${tk(T)}</b></div><div class="chips">${(pm?['Cash','Mobile Banking','Bank']:['Cash','Mobile Banking','Bank','Due']).map(x=>`<button data-pay="${x}" class="${ck.pay===x?'on':''}">${x}</button>`).join('')}</div>`+
@@ -7959,21 +8102,21 @@ function checkout(){const T=total();if(!C.lines.length)return;
     (cash?`<label>${pm?'Notes and coins paid out':'Notes and coins received'} <button class="ghost pbtn" data-exact="1">Exact</button></label>`+DEN.map(d=>`<div class="dn"><span>${d}</span><button data-m="${d}">−</button><b>${ck.rec[d]||0}</b><button data-pl="${d}">+</button></div>`).join('')+
       `<div class="prow"><span>${pm?'Paid':'Received'}</span><b>${tk(rec)}</b></div>`+(ch>=0?`<div class="prow"><span>${pm?'Change from supplier':'Change to give'}</span><b class="ok">${tk(ch)}</b></div>${ch?`<div class="mut">${txtD(split(ch))}</div>`:''}`:`<div class="prow bad"><span>Short by</span><b>${tk(-ch)}</b></div>`):'');
     ck.ok=cash?rec>=T:true};
-  dlg(pm?'Pay supplier':'Charge',' ',async()=>{if(ck.pay==='Due'&&!pm){if(posCust(ck)===false)return false}else if(ck.pay==='Due'&&!ck.party.trim())return false;if(ck.pay==='Cash'&&!ck.ok)return false;if(!await finishBill(ck))return false;toast('Saved')},pm?'Confirm payment':'Confirm sale');
+  dlg(pm?'Pay supplier':'Charge',' ',async()=>{if(ck.pay==='Due'&&!pm){if(posCust(ck)===false)return false}else if(ck.pay==='Due'&&!ck.party.trim())return false;if(ck.pay==='Cash'&&!ck.ok)return false;if(!await finishBill(ck,overrideGrant))return false;toast('Saved')},pm?'Confirm payment':'Confirm sale');
   draw();
   $('ob').onchange=e=>{if(e.target.id==='cpc'){ck.cu=e.target.value;draw()}};
   $('ob').oninput=e=>{if(e.target.id==='cpn')ck.party=e.target.value;if(e.target.id==='cph')ck.phone=e.target.value};
   $('ob').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.pay){ck.pay=d.pay;if(d.pay==='Mobile Banking'&&!ck.w)ck.w='bk'}if(d.w)ck.w=d.w;if(d.pl)ck.rec[d.pl]=(ck.rec[d.pl]||0)+1;if(d.m)ck.rec[d.m]=Math.max(0,(ck.rec[d.m]||0)-1);if(d.exact)ck.rec=split(T);draw()}}
-async function finishBill(ck){const pm=C.mode==='purchase',T=total(),rec=ck.pay==='Cash'?ck.rec:{},chg=ck.pay==='Cash'?split(sumD(ck.rec)-T):{};
+async function finishBill(ck,overrideGrant){const pm=C.mode==='purchase',T=total(),rec=ck.pay==='Cash'?ck.rec:{},chg=ck.pay==='Cash'?split(sumD(ck.rec)-T):{},shorts=saleShortages();if(shorts.length){const key=shortageKey(shorts);if(shorts.some(x=>x.missing)||!isA()||!overrideGrant||!overrideGrant.reason||overrideGrant.key!==key){toast(lb('Stock changed or override is no longer valid. Reopen checkout and review the current shortage.','স্টক বদলেছে বা অনুমোদন আর বৈধ নয়। চেকআউট আবার খুলে ঘাটতি পর্যালোচনা করুন।'));return false}}
   const old={seq:D.seq,rev:S.rev,bills:JSON.parse(JSON.stringify(S.bills)),entries:JSON.parse(JSON.stringify(S.entries)),moves:JSON.parse(JSON.stringify(S.moves)),parties:JSON.parse(JSON.stringify(S.parties||{})),log:JSON.parse(JSON.stringify(S.log||[]))};
   D.seq++;dsave();const no=D.dev+D.seq,items=C.lines.map(l=>l.qty+'× '+l.name).join(', '),id=uid();
   const party=(ck.party||'').trim(),phone=(ck.phone||'').trim(),addr=(ck.addr||'').trim(),ty=pm?'Purchase':'Sale',gross=sub(),disc=+C.disc||0,discPct=gross?disc/gross*100:0;
-  const b={id,no,d:bizDate(),t:nowT(),ts:Date.now(),user:U.name,mode:C.mode,desc:'POS #'+no+': '+items,lines:C.lines,subtotal:gross,disc:disc,discPct:discPct,...(discPct>5?{discountReview:{state:'pending',pct:discPct,by:U.name,at:Date.now(),note:'Discount exceeds 5% of bill subtotal'}}:{}),total:T,pay:ck.pay,party,phone,addr,rec,chg,...(ck.pay==='Mobile Banking'&&!pm?{w:ck.w||'bk'}:{}),...(ck.cuId&&!pm?{cu:ck.cuId}:{})};
+  const b={id,no,d:bizDate(),t:nowT(),ts:Date.now(),user:U.name,mode:C.mode,desc:'POS #'+no+': '+items,lines:C.lines,subtotal:gross,disc:disc,discPct:discPct,...(discPct>5?{discountReview:{state:'pending',pct:discPct,by:U.name,at:Date.now(),note:'Discount exceeds 5% of bill subtotal'}}:{}),...(shorts.length?{stockOverride:{by:U.name,reason:overrideGrant.reason,at:Date.now(),items:shorts.map(x=>({pid:x.pid,name:x.name,available:x.available,requested:x.requested,short:x.short}))}}:{}),total:T,pay:ck.pay,party,phone,addr,rec,chg,...(ck.pay==='Mobile Banking'&&!pm?{w:ck.w||'bk'}:{}),...(ck.cuId&&!pm?{cu:ck.cuId}:{})};
   S.bills.unshift(b);S.entries.push({id,d:b.d,t:b.t,type:ty,desc:b.desc.slice(0,200),cat:'POS',pay:ck.pay,amt:T,by:U.name,party,phone,pos:1,act:null,...(b.w?{w:b.w}:{}),...(b.cu?{cu:b.cu}:{})});
   C.lines.forEach((l,i)=>{if(l.pid)S.moves.push({id:id+'-'+i,pid:l.pid,q:(pm?1:-1)*l.qty,ref:id,t:pm?'in':'sale',d:b.d})});
   if(party)(S.parties[ty]=S.parties[ty]||{})[party]=phone;
-  lg('POS bill','#'+no+' '+tk(T)+' '+ck.pay);if(!await save()){D.seq=old.seq;dsave();S.rev=old.rev;S.bills=old.bills;S.entries=old.entries;S.moves=old.moves;S.parties=old.parties;S.log=old.log;primeLH();return false}Sound.chaChing();saveCheck();C.lines=[];C.disc=0;C.dpct=0;C.dm='a';renderGrid();renderCart();return true}
+  lg('POS bill','#'+no+' '+tk(T)+' '+ck.pay+(shorts.length?' · ADMIN STOCK OVERRIDE: '+overrideGrant.reason:''));if(!await save()){D.seq=old.seq;dsave();S.rev=old.rev;S.bills=old.bills;S.entries=old.entries;S.moves=old.moves;S.parties=old.parties;S.log=old.log;primeLH();return false}Sound.chaChing();saveCheck();C.lines=[];C.disc=0;C.dpct=0;C.dm='a';renderGrid();renderCart();return true}
 $('bPay').onclick=checkout;$('fab').onclick=checkout;
 
 // --- Bengali Amount in Words ---
@@ -9091,7 +9234,54 @@ function vhHTML(){return'<div class="vhbar"><small class="mut">'+VERS.length+' '
     return'<div class="vhg'+(gi===0?' on':'')+'"><button class="vhgh" data-vg="1"><b>'+lb(g.e,g.b)+'</b><small>'+vhDate(L[L.length-1].d)+' – '+vhDate(L[0].d)+' · '+L.length+'</small><i class="vhc">▾</i></button><div class="vhgb">'+
     L.map(function(v){var top=v===VERS[0];return'<div class="vhv'+(top?' on':'')+'"><button class="vhh" data-vv="1"><span class="vhn">v'+esc(v.v)+'</span><span class="vht">'+esc(v.t||'')+'</span>'+(top?'<span class="b">'+lb('Latest','সর্বশেষ')+'</span>':'')+'<span class="vhd">'+vhDate(v.d)+'</span><i class="vhc">▾</i></button><div class="vhx"><ul>'+v.n.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>'+(v.by?'<div class="vhby">'+lb('Built by','তৈরি করেছে')+': '+esc(v.by)+'</div>':'')+'</div></div>'}).join('')+'</div></div>'}).join('')+
   '<div class="vhnote">'+lb('Versions 1 to 7 were rebuilt from the project history.','ভার্সন ১ থেকে ৭ প্রকল্পের ইতিহাস থেকে।')+'</div>'}
-function verUI(){ask(lb('Version history','সংস্করণ ইতিহাস')+' · v'+APP_VERSION,'<div class="vhw">'+vhHTML()+'</div>',function(){dlFile('NCS_Version_History.txt',verTxt());return false},lb('Export .txt','এক্সপোর্ট .txt'),1);
+function versionUpdateMessage(result){
+  if(!result)return lb('Update check failed.','আপডেট পরীক্ষা করা যায়নি।');
+  if(result.status==='up-to-date')return lb('You are up to date','আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন')+' · v'+(result.version||APP_VERSION);
+  if(result.status==='ready')return lb('Update downloaded. Choose Restart now to apply it.','আপডেট ডাউনলোড হয়েছে। প্রয়োগ করতে এখনই রিস্টার্ট নির্বাচন করুন।')+(result.version?' · v'+result.version:'');
+  if(result.status==='apk-fallback')return lb('The live update could not download. Use the Download APK prompt to install the full update.','লাইভ আপডেট ডাউনলোড হয়নি। সম্পূর্ণ আপডেট ইনস্টল করতে Download APK নির্বাচন করুন।')+(result.version?' · v'+result.version:'');
+  if(result.status==='downloading')return lb('Latest version found. Downloading now; you will be prompted when it is ready.','নতুন সংস্করণ পাওয়া গেছে। ডাউনলোড হচ্ছে; প্রস্তুত হলে জানানো হবে।')+(result.version?' · v'+result.version:'');
+  if(result.status==='checking')return lb('An update check is already running.','আপডেট পরীক্ষা চলছে।');
+  if(result.status==='no-release')return lb('No published update is available yet.','এখনও কোনো প্রকাশিত আপডেট নেই।');
+  if(result.status==='unavailable')return lb('Update service is unavailable in this app.','এই অ্যাপে আপডেট সেবা পাওয়া যাচ্ছে না।');
+  if(result.status==='desktop-bridge-missing')return lb('This desktop build cannot start the updater. Download the latest Windows Setup below.','এই ডেস্কটপ বিল্ডে আপডেট চালু হচ্ছে না। নিচে সর্বশেষ Windows Setup ডাউনলোড করুন।');
+  if(result.status==='timeout')return lb('The update server did not respond in 30 seconds. Check your connection or use the release download below.','৩০ সেকেন্ডে আপডেট সার্ভার সাড়া দেয়নি। সংযোগ পরীক্ষা করুন অথবা নিচের রিলিজ ডাউনলোড ব্যবহার করুন।');
+  if(result.status==='error')return lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||'Unknown error');
+  return lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||result.status||'Unknown error');
+}
+function checkVersionUpdate(statusEl){
+  if(statusEl)statusEl.textContent=lb('Checking for the latest version…','সর্বশেষ সংস্করণ খোঁজা হচ্ছে…');
+  var timer,task=Promise.resolve().then(function(){
+    if(window.NCS_NATIVE==='android'&&typeof window.NCS_checkUpdate==='function')return window.NCS_checkUpdate();
+    if(window.NCS_NATIVE==='electron')return window.NCS_ELECTRON&&typeof window.NCS_ELECTRON.checkForUpdates==='function'?window.NCS_ELECTRON.checkForUpdates():{status:'desktop-bridge-missing'};
+    if(typeof window.NCS_checkPwaUpdate==='function')return window.NCS_checkPwaUpdate();
+    return {status:'unavailable'};
+  });
+  var timeout=new Promise(function(resolve){timer=setTimeout(function(){resolve({status:'timeout'})},30000)});
+  return Promise.race([task,timeout]).then(function(result){
+    if(statusEl&&statusEl.isConnected){
+      statusEl.textContent=versionUpdateMessage(result);
+      if(result&&(['desktop-bridge-missing','timeout'].indexOf(result.status)>=0||(window.NCS_NATIVE==='electron'&&result.status==='error'))){
+        var link=document.createElement('a');
+        link.href='https://github.com/nasiropintu/ncs-accounts/releases/latest';
+        link.target='_blank';link.rel='noopener';link.textContent=lb('Download latest release','সর্বশেষ রিলিজ ডাউনলোড করুন');
+        statusEl.appendChild(document.createElement('br'));statusEl.appendChild(link);
+      }
+    }
+    return result;
+  }).catch(function(error){
+    var result={status:'error',error:error&&error.message};
+    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage(result);
+    return result;
+  }).finally(function(){
+    clearTimeout(timer);
+  });
+}
+function verUI(checkNow){
+  var updatePanel='<div class="vh-update"><div><b>'+lb('App update','অ্যাপ আপডেট')+'</b><small id="vhUpdateStatus">'+lb('Tap to check for and download the latest version.','সর্বশেষ সংস্করণ খুঁজে ডাউনলোড করতে চাপ দিন।')+'</small></div><button type="button" class="ghost" id="vhUpdateBtn">'+lb('Check & update','খুঁজুন ও আপডেট করুন')+'</button></div>';
+  ask(lb('Version history','সংস্করণ ইতিহাস')+' · v'+APP_VERSION,'<div class="vhw">'+updatePanel+vhHTML()+'</div>',function(){dlFile('NCS_Version_History.txt',verTxt());return false},lb('Export .txt','এক্সপোর্ট .txt'),1);
+  var updateButton=$('vhUpdateBtn'),status=$('vhUpdateStatus');
+  if(updateButton)updateButton.onclick=function(){if(updateButton.disabled)return;updateButton.disabled=true;checkVersionUpdate(status).finally(function(){if(updateButton.isConnected)updateButton.disabled=false})};
+  if(checkNow)checkVersionUpdate(status);
   $('ob').onclick=function(e){var h=e.target.closest('[data-vv]'),g=e.target.closest('[data-vg]'),a=e.target.closest('[data-vh]');
     if(h)h.parentNode.classList.toggle('on');else if(g)g.parentNode.classList.toggle('on');
     else if(a){var all=a.dataset.vh==='all';$('ob').querySelectorAll('.vhg,.vhv').forEach(function(x){x.classList.toggle('on',all)});a.dataset.vh=all?'none':'all';a.textContent=all?lb('Collapse all','সব বন্ধ করুন'):lb('Expand all','সব খুলুন')}}}
@@ -9234,7 +9424,7 @@ function reviewQueue(){
 function rebootAsk(){ask(lb('Force logout all?','সবাইকে লগআউট করবেন?'),'<p>'+lb('Everyone, including you, will have to log in again.','সবাইকে লগইন করতে হবে।')+'</p>',async function(){S.rebootN=(S.rebootN||0)+1;S.rebootAt=Date.now();lg('Force logout all','By '+U.name);save();try{await push()}catch(e){}lock()},lb('Force logout','লগআউট করুন'))}
 (function(){
   document.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;var k=b.dataset.m;
-    if(k==='staff')staffUI();else if(k==='set')$('set').onclick();else if(k==='reports')$('rpb').onclick();else if(k==='log')showChangeLog();else if(k==='ver')verUI();else if(k==='reboot')rebootAsk();else if(k==='wlt')openWltSettings();else if(k==='reviewq')reviewQueue();else if(k==='selftest')selfTest();else if(k==='bugsv12')openBugReportsV12Admin();});
+    if(k==='staff')staffUI();else if(k==='set')$('set').onclick();else if(k==='reports')$('rpb').onclick();else if(k==='log')showChangeLog();else if(k==='ver')verUI(true);else if(k==='reboot')rebootAsk();else if(k==='wlt')openWltSettings();else if(k==='reviewq')reviewQueue();else if(k==='selftest')selfTest();else if(k==='bugsv12')openBugReportsV12Admin();});
   document.addEventListener('click',function(e){if(e.target.closest('[data-m]'))return;var h=e.target.closest('[data-bt]');if(!h)return;var c=h.closest('.bcd'),o=c.classList.toggle('on');h.setAttribute('aria-expanded',o)});
   if(window.matchMedia&&matchMedia('(hover:hover)').matches){document.addEventListener('mouseover',function(e){var c=e.target.closest('.bcd');if(c)c.classList.add('pv')});document.addEventListener('mouseout',function(e){var c=e.target.closest('.bcd');if(c&&!c.contains(e.relatedTarget))c.classList.remove('pv')})}
   setInterval(function(){if(U&&(S.rebootN||0)>(LRN||0))lock()},4000);
@@ -10097,7 +10287,59 @@ function restoreEntry(id){var e=S.entries.find(function(x){return x.id===id});if
 /* ---------- v9.22: sound engine, motion & wrapper download safety ---------- */
 
 
-/* Header Interactions: Role Dropdown, Hijri Toggle & Date Copy */
+/* Header Interactions: Authenticated Account Switcher, Hijri Toggle & Date Copy */
+async function switchAccountWithPin(targetRole){
+  if(!U||!S.users)return;
+  var allowed={admin:'Admin',cashier:'Cashier',keeper:'Stock manager',accountant:'Accountant'};
+  if(!Object.prototype.hasOwnProperty.call(allowed,targetRole))return;
+  var choices=targetRole==='admin'
+    ?(S.users.admin?[{id:'admin',name:'Admin',staffId:'ADMIN',role:'admin',account:S.users.admin}]:[])
+    :(S.users.staff||[]).filter(function(x){return x&&x.on&&x.role===targetRole}).map(function(x,i){return{id:String(x.id),name:x.name||allowed[targetRole],staffId:x.staffId||('Staff '+(i+1)),role:x.role,account:x}});
+  if(!choices.length){if(typeof toast==='function')toast(lb('No active account for this role','এই ভূমিকায় সক্রিয় কোনো অ্যাকাউন্ট নেই'));return}
+  var options=choices.map(function(x){return'<option value="'+esc(x.id)+'">'+esc(x.staffId)+' · '+esc(x.name)+'</option>'}).join('');
+  var body='<p class="mut">'+lb('Verify the account PIN to switch identity and permissions.','পরিচয় ও অনুমতি পরিবর্তন করতে অ্যাকাউন্টের পিন যাচাই করুন।')+'</p>'
+    +'<div class="f"><label for="rsAccount">'+lb('Account','অ্যাকাউন্ট')+'</label><select id="rsAccount">'+options+'</select></div>'
+    +'<div class="f"><label for="rsPin">'+lb('PIN','পিন')+'</label><input id="rsPin" type="password" inputmode="numeric" autocomplete="off"></div>'
+    +'<div id="rsError" class="neg" role="alert" aria-live="polite"></div>';
+  ask(lb('Switch account','অ্যাকাউন্ট পরিবর্তন'),body,async function(){
+    var err=$('rsError'),pin=$('rsPin').value,selected=$('rsAccount').value;
+    var lock=S.lockout||{n:0,until:0};
+    if(Date.now()<(+lock.until||0)){err.textContent=lb('Too many attempts. Try again in a minute.','অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার চেষ্টা করুন।');return false}
+    var choice=choices.find(function(x){return x.id===selected});
+    if(!choice){err.textContent=lb('Select an active account.','সক্রিয় অ্যাকাউন্ট নির্বাচন করুন।');return false}
+    var account=choice.role==='admin'?S.users.admin:(S.users.staff||[]).find(function(x){return x&&String(x.id)===choice.id&&x.on&&x.role===targetRole});
+    if(!account){err.textContent=lb('This account is no longer active.','এই অ্যাকাউন্টটি আর সক্রিয় নেই।');return false}
+    var valid=false;
+    try{valid=await ck(account,pin)}catch(e){valid=false}
+    if(!valid){
+      lock.n=(+lock.n||0)+1;
+      if(lock.n>=5){lock.n=0;lock.until=Date.now()+60000}
+      S.lockout=lock;
+      await save();
+      $('rsPin').value='';
+      err.textContent=Date.now()<lock.until?lb('Too many attempts. Try again in a minute.','অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার চেষ্টা করুন。'):lb('Incorrect PIN.','পিন সঠিক নয়।');
+      return false;
+    }
+    var nextUser={name:choice.role==='admin'?'Admin':account.name,role:choice.role,id:choice.role==='admin'?'admin':account.id};
+    if(U.id===nextUser.id&&U.role===nextUser.role){return true}
+    var previousUser=U,previousLock=S.lockout,previousLog=(S.log||[]).slice();
+    var oldCred={s:account.s,h:account.h,alg:account.alg,i:account.i};
+    if(account.alg!=='pbkdf2-sha256')Object.assign(account,await mk(pin));
+    U=nextUser;S.lockout={n:0,until:0};
+    lg('Account switch',previousUser.name+' ('+previousUser.role+') → '+nextUser.name+' ('+nextUser.role+')');
+    if(!await save()){
+      U=previousUser;S.lockout=previousLock;S.log=previousLog;
+      account.s=oldCred.s;account.h=oldCred.h;account.alg=oldCred.alg;account.i=oldCred.i;
+      err(lb('Could not save the account switch. Try again.','অ্যাকাউন্ট পরিবর্তন সংরক্ষণ হয়নি। আবার চেষ্টা করুন।'));
+      return false;
+    }
+    startSess();
+    enter();
+    if(typeof toast==='function')toast(lb('Switched account to ','অ্যাকাউন্ট পরিবর্তন হয়েছে: ')+nextUser.name+' · '+allowed[nextUser.role]);
+    return true;
+  },lb('Verify PIN','পিন যাচাই করুন'));
+  var pinField=$('rsPin');if(pinField)pinField.focus();
+}
 if(typeof document!=='undefined'){
   document.addEventListener('click',function(e){
     /* 1. Toggle Role Dropdown */
@@ -10113,8 +10355,7 @@ if(typeof document!=='undefined'){
           var curR=typeof role==='function'?role():'admin';
           document.querySelectorAll('.rd-role-btn').forEach(function(btn){
             var btnR=btn.getAttribute('data-role');
-            var match=btnR===curR||(btnR==='manager'&&curR==='admin');
-            btn.classList.toggle('active',match);
+            btn.classList.toggle('active',btnR===curR);
           });
         }else{
           rdEl.setAttribute('hidden','');
@@ -10127,15 +10368,8 @@ if(typeof document!=='undefined'){
     var roleBtn=e.target.closest('.rd-role-btn');
     if(roleBtn){
       var selRole=roleBtn.getAttribute('data-role');
-      if(selRole&&typeof U!=='undefined'&&U){
-        var mappedRole=selRole==='manager'?'admin':selRole;
-        U.role=mappedRole;
-        U.name=mappedRole.charAt(0).toUpperCase()+mappedRole.slice(1);
-        if(typeof buildTabs==='function')buildTabs();
-        try{sessionStorage.setItem('ncs_user_role_v1',mappedRole)}catch(err){}
-        if(typeof toast==='function')toast(lb('Switched role to '+selRole,'ভূমিকা পরিবর্তিত: '+selRole));
-      }
       if(rdEl)rdEl.setAttribute('hidden','');
+      if(selRole&&typeof U!=='undefined'&&U)switchAccountWithPin(selRole);
       return;
     }
 
@@ -10302,7 +10536,7 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.18';
+  APP_VERSION='11.30.30';
   UPC.unshift({v:'11.30.18',s:'Done',t:['Android update checks now use an explicit text response type, timeouts and JSON validation','Update errors identify whether GitHub metadata, updater status, or bundle download failed','Android now shows the specific update-check error instead of the generic internet message']});
   VERS.unshift({v:'11.30.18',d:'2026-12-14',t:'Diagnose Android Live Update Failures',by:'Codex',n:['Set explicit native HTTP response type and timeouts for GitHub release metadata requests','Validate GitHub update JSON and label metadata, updater-state, and bundle-download failures separately','Display the actual safe error detail in the Android update result']});
   UPC.unshift({v:'11.30.17',s:'Done',t:['Fixed Windows Google sign-in by exchanging the PKCE authorization code through Apps Script','Kept the Desktop OAuth client secret in Apps Script Script Properties; it is not bundled in the EXE or APK','Preserved Android ID-token sign-in and added clear guidance when Desktop OAuth properties are missing']});
@@ -10481,8 +10715,38 @@ function saveCheck(){if(document.documentElement.dataset.rm)return;var d=documen
   UPC.unshift({v:'11.4.0',s:'Done',t:['Executive header styling adapted to the existing NCS app','Original logo artwork retained with a smaller, unframed and less prominent presentation','Responsive two-row tablet/mobile header showing the date, weather and prayer control','Existing prayer, theme, refresh and live sync interactions preserved']});
   var sl=UPC.find(function(x){return x.v==='9.23'&&x.s==='Planned'});if(sl)sl.v='9.24';
   var sp=UPC.find(function(x){return x.v==='9.22'&&x.s==='Planned'});if(sp)sp.v='9.23';
+  UPC.unshift({v:'11.30.19',s:'Done',t:['Role and account switches now require the selected active account PIN','Removed the header Manager option that silently mapped to Admin; Stock manager now maps to the actual keeper role','Failed switch PINs use the existing lockout and successful switches update the authenticated session and audit log']});
+  VERS.unshift({v:'11.30.19',d:'2026-12-14',t:'Require PIN for Header Account Switching',by:'Codex',n:['Header role choices authenticate an active account in that exact role before changing identity or permissions','Removed the Manager-to-Admin role mapping and aligned the menu with the real Admin, Stock manager, Cashier, and Accountant roles','Record successful account switches, persist the authenticated session, and apply the existing failed-PIN lockout']});
+  UPC.unshift({v:'11.30.20',s:'Done',t:['Restore now previews affected data and saves a verified pre-restore recovery copy','Tracked sale shortages require an Admin override with a saved reason, including a final stock recheck before saving','Accounts clearly labels selected-day headline totals and the date scope and row count of filtered records']});
+  VERS.unshift({v:'11.30.20',d:'2026-12-15',t:'Reliable Restore, Stock Override and Accounts Scope',by:'Codex',n:['Validate and preview imported records, preserve local staff/session/preferences, write and verify a recoverable pre-restore snapshot, then await state persistence','Recheck tracked sale stock at checkout and immediately before mutation; permit Admin override only with a reason recorded on the bill and audit log','Label selected-day headline totals separately from the current Accounts table scope without changing financial calculations']});
+  UPC.unshift({v:'11.30.21',s:'Done',t:['Dashboard date filters wrap into a visible grid on narrow screens','Touch prayer controls open the full dialog without a hover preview covering date filters','Desktop navigation expands on keyboard focus with visible focus and current-page states','Mobile POS keeps cart review available in a compact collapsible summary']});
+  VERS.unshift({v:'11.30.21',d:'2026-12-15',t:'Responsive Header, Keyboard Navigation and Mobile Counter Flow',by:'Codex',n:['Wrap dashboard period controls into four columns on narrow screens and prevent the touch prayer preview from covering them; the full prayer schedule remains available in its dialog','Expand the desktop navigation rail on keyboard focus, provide visible focus rings, and expose each tab label and current page to assistive technology','Collapse POS cart lines by default on phones, with a clear Review cart / Hide cart control and a retained total and charge action']});
+  UPC.unshift({v:'11.30.22',s:'Done',t:['Kept the role selector and prayer card above dashboard content in every theme','Stopped desktop tab navigation from expanding across cards on hover or keyboard focus; native hover titles and accessible names remain','Added frosted glass backgrounds to the tab rail in both glass themes']});
+  VERS.unshift({v:'11.30.22',d:'2026-12-15',t:'Header Layering and Glass Navigation Polish',by:'Codex',n:['Raise the header stacking layer above dashboard content, including video-background themes, while preserving higher layers for app dialogs and the lock screen','Keep the desktop tab rail compact on hover and focus so it does not cover page cards; retain native hover titles, accessible names, focus indication and selected-page styling','Apply translucent blurred glass surfaces, subtle borders and inset highlights to the navigation in Glass Dark and Glass Light']});
+  UPC.unshift({v:'11.30.23',s:'Done',t:['Replaced emoji on Overview date filters with minimal outline icons matching the navigation tab icon style']});
+  VERS.unshift({v:'11.30.23',d:'2026-12-15',t:'Minimal Outline Icons for Date Filters',by:'Codex',n:['Replace the emoji date-range symbols with consistent 1.8px outline SVG icons matching the tab navigation; retain the existing period labels, sizing and filter behavior']});
+  UPC.unshift({v:'11.30.24',s:'Done',t:['Handover requires a version bump after every fix, change, update or upgrade, and exact Git commands in every completed-work response']});
+  VERS.unshift({v:'11.30.24',d:'2026-12-15',t:'Version Bump and Git Command Handover Rule',by:'Codex',n:['Require a patch version bump and synchronized release metadata after every fix, change, update or upgrade','Require exact Git add, commit and push commands in every completed-work response']});
+  UPC.unshift({v:'11.30.25',s:'Done',t:['Background videos remain muted at launch and now have an accessible header control to play or mute their audio','Audio control is shown only while a desktop background video is active and does not alter app sound effects']});
+  VERS.unshift({v:'11.30.25',d:'2026-12-15',t:'Background Video Audio Control',by:'Codex',n:['Added an accessible speaker control to the header for playing or muting the active background video audio','Keep autoplay muted by default, allow audio after an explicit click, and reset to muted when the video background is turned off','Keep audio preference local to active playback and independent from the application sound-effects setting']});
+  UPC.unshift({v:'11.30.26',s:'Done',t:['Clicking Version History opens the history and immediately forces an update check','Android downloads the latest live bundle, Windows uses the built-in installer updater, and web apps check for a waiting service-worker update','The history view shows update progress and offers a manual retry']});
+  VERS.unshift({v:'11.30.26',d:'2026-12-15',t:'Version History Update Check',by:'Codex',n:['Make the Version History card force an update check and open the current version history in one action','Route Android, Windows Electron and browser/PWA apps through their existing platform update mechanisms; download or stage the latest build and retain user confirmation before applying it','Show clear update status and a retry action in the version history dialog']});
+  UPC.unshift({v:'11.30.27',s:'Done',t:['Version History update checking now reports platform-specific status and retries only after a check completes','Repeated Android checks re-show the pending restart action when the latest bundle is already downloaded']});
+  VERS.unshift({v:'11.30.27',d:'2026-12-15',t:'Version History Update Flow Reliability',by:'Codex',n:['Make platform update checks from Version History report current, downloading, ready, unavailable and error states','Ensure repeat Android checks can present the restart action again for a previously downloaded pending bundle']});
+  UPC.unshift({v:'11.30.28',s:'Done',t:['Scroll over the background audio control to adjust only the video player volume in 5% steps','The speaker icon and accessible label reflect muted, low and high volume levels']});
+  VERS.unshift({v:'11.30.28',d:'2026-12-15',t:'Mouse-Wheel Background Volume Control',by:'Codex',n:['Adjust only the background video element volume when scrolling over its header speaker control; prevent the page from scrolling during the adjustment','Increase or lower in 5% steps and update the speaker icon, accessible label and volume percentage to reflect muted, low and high levels','Keep the system volume and application sound effects unchanged']});
+  UPC.unshift({v:'11.30.30',s:'Done',t:['Glass navigation tabs now share the same theme glass color, blur, border and shadow tokens as the cards and sections']});
+  VERS.unshift({v:'11.30.30',d:'2026-12-15',t:'Match Navigation Tabs to Glass Cards',by:'Codex',n:['Use the shared glass surface tokens for navigation tabs in Glass Dark and Glass Light, matching cards and sections']});
+  UPC.unshift({v:'11.30.29',s:'Done',t:['Hide the desktop-only background video speaker button on Android and other non-desktop builds','If Android live-bundle download fails, offer a direct download of the matching full APK','Show actionable desktop updater bridge and timeout states, with a latest Windows release link']});
+  VERS.unshift({v:'11.30.29',d:'2026-12-15',t:'Android Update Fallback and Platform Controls',by:'Codex',n:['Restrict the background-video sound control to Electron desktop and suppress it explicitly on Android','When an Android live bundle download fails, offer the matching full APK download as a recovery path','Give desktop update checks a visible timeout and an actionable latest-release link when the installed updater bridge is missing']});
   })();
 BUGS.unshift(
+  {d:'2026-12-15 21:55 (UTC+6)',v:'11.30.30',w:'Codex',a:'The navigation tab surface looked more opaque and visually different from the glass cards and sections',b:'Glass themes gave .tabs a separate hard-coded background, blur, border, and shadow, while another generated bundle override cleared its surface entirely',c:'Apply the shared --gcard, --gblu, --gbrd, and --sh tokens to tabs in both glass themes and remove the conflicting tab-only surface rules'},
+  {d:'2026-12-15 18:06 (UTC+6)',v:'11.30.23',w:'Codex',a:'Overview date-range filters used colorful emoji icons that did not match the app navigation icon style',b:'The period filter data stored emoji glyphs and rendered them as text instead of using the app’s outline SVG icon language',c:'Replace each emoji with a compact outline SVG for its date range, using the same stroke weight and rounded line style as tab icons while retaining all filter behavior'},
+  {d:'2026-12-15 13:40 (UTC+6)',v:'11.30.22',w:'Codex',a:'The account role selector and prayer schedule card opened behind dashboard cards; the desktop tab rail expanded across and obscured those cards; glass themes showed no frosted navigation surface',b:'The header creates a stacking context for backdrop effects, and video-background styling lowered the header below sibling content while its menus remained inside it; hover/focus widened the fixed rail over the page; glass styling explicitly cleared the tabs surface',c:'Raise the header stacking level above page content for every theme, including video backgrounds, while keeping app dialogs and lock screens above it; keep the desktop rail compact and use accessible names/native titles; restore translucent blurred glass backgrounds in Glass Dark and Glass Light'},
+  {d:'2026-12-15 13:30 (UTC+6)',v:'11.30.21',w:'Codex',a:'Dashboard date filters clipped horizontally on narrow screens; the prayer hover preview could cover them on touch devices; keyboard users could focus desktop navigation icons without seeing their labels; the tall POS cart pushed product search down the phone screen',b:'The dashboard filter row was forced into a horizontal scroller; mobile focus kept the hover preview visible; desktop navigation expanded only on pointer hover; full cart lines remained expanded on mobile',c:'Display date filters as a responsive grid on narrow screens and suppress the touch hover preview while retaining the full prayer dialog; expand navigation on focus-within and add accessible labels/current-page state; collapse POS cart lines on phones behind an explicit review toggle'},
+  {d:'2026-12-15 13:13 (UTC+6)',v:'11.30.20',w:'Codex',a:'Restore could claim success before data finished saving and lacked a durable pre-restore recovery point; POS checkout could oversell tracked products without explicit approval; Accounts rows and headline totals could describe different date scopes without saying so',b:'Restore replaced state and called save() without awaiting its result; checkout trusted cart quantities instead of checking current stock; the Accounts table broadened to filtered dates while summary cards continued using the selected day',c:'Preview and validate restores, verify a pre-restore copy in IndexedDB or localStorage, preserve this device’s staff/session/preferences, await persistence and report failure; require an Admin reason for a current stock shortage and verify it again before saving; label the day scope and table scope/count while leaving calculations unchanged'},
+  {d:'2026-12-14 23:54 (UTC+6)',v:'11.30.19',w:'Codex',a:'A signed-in user could change the header role without PIN verification, including selecting Manager which directly became Admin',b:'The header handler assigned U.role and U.name from a menu choice and rebuilt privileged tabs without authenticating a staff account',c:'Require the PIN of an active account in the selected role before switching identity, use the existing failed-PIN lockout, log and persist the authenticated switch, and remove the Manager-to-Admin mapping'},
   {d:'2026-12-14 00:17 (UTC+6)',v:'11.30.12',w:'Antigravity',a:'Android version failed to sync with Google Sheets',b:'the shared sync credential was exposed in an earlier local build and was rejected by Apps Script ({"ok":false,"error":"auth"})',c:'Restored the active Apps Script key in config.js and added automatic cleanup in syncKey() if the stale placeholder key was cached locally'},
   {d:'2026-11-02 00:30 (UTC+6)',v:'11.6.0',w:'Antigravity',a:'Header lacked role switcher, clock AM/PM was single-styled, prayer icon used generic outline, and PNG logo lacked theme reactivity',b:'1) Outline prayer icon did not reflect authentic local architectural style; 2) Clock rendered AM/PM at full size causing visual imbalance; 3) Role was static pill without switcher; 4) Header card radius was 20px; 5) Hijri date lacked English toggle',c:'1) Integrated solid silhouette Mosque SVG from user reference; 2) Split clock AM/PM into refined 58% proportional badge with subtle tick pulse; 3) Built sliding Role Switcher dropdown supporting Admin, Manager, Cashier, Accountant; 4) Upgraded to 24px card radius; 5) Added click-to-toggle BN/EN Hijri date, 1-tap date clipboard copy, and vector shop logo'},
   {d:'2026-10-31 17:15 (UTC+6)',v:'11.5.0',w:'Antigravity',a:'Header stuck to right edge, clock/store title small with basic font, emoji weather, and duplicate sync button in header',b:'1) Header lacked max-width/margin:auto centering and used 24px font; 2) Weather used emoji characters instead of minimal SVGs; 3) topR had duplicate sync appended via $(\'topR\').append($(\'sync\')); 4) Prayer icon silhouette resembled a steeple rather than a mosque',c:'1) Centered header as rounded card (border-radius: 20px) with 1fr auto 1fr grid; 2) Scaled clock to 44px in Lora font and store name to 36px/34px in SolaimanLipi; 3) Replaced emoji weather with minimal line SVGs and added Air Quality (AQI) modal with 64-district picker; 4) Replaced church glyph with authentic Mosque SVG; 5) Moved sync button into More tab preferences with in-flight single-flight guard'},
@@ -10562,6 +10826,48 @@ if ('serviceWorker' in navigator) {
     bar.append(message, refresh, close);
     document.body.appendChild(bar);
   }
+  window.NCS_checkPwaUpdate = function () {
+    if (!navigator.serviceWorker) return Promise.resolve({ status: 'unavailable' });
+    return navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return { status: 'unavailable' };
+      function ready() {
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          offerPwaUpdate(reg);
+          return true;
+        }
+        return false;
+      }
+      if (ready()) return { status: 'ready', version: (window.APP_VERSION || '') };
+      return new Promise(function (resolve) {
+        var finished = false, timer;
+        function done(status) {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          resolve({ status: status, version: window.APP_VERSION || '' });
+        }
+        function watch(worker) {
+          if (!worker) return;
+          worker.addEventListener('statechange', function () {
+            if (worker.state === 'installed') done(ready() ? 'ready' : 'up-to-date');
+            else if (worker.state === 'redundant') done('error');
+          });
+        }
+        reg.addEventListener('updatefound', function () { watch(reg.installing); }, { once: true });
+        if (reg.installing) watch(reg.installing);
+        timer = setTimeout(function () { done(ready() ? 'ready' : 'up-to-date'); }, 25000);
+        reg.update().then(function () {
+          if (ready()) done('ready');
+          else if (!reg.installing) done('up-to-date');
+        }).catch(function (error) {
+          done('error');
+          console.log('PWA update check failed', error);
+        });
+      });
+    }).catch(function (error) {
+      return { status: 'error', error: error && error.message ? error.message : String(error) };
+    });
+  };
   navigator.serviceWorker.addEventListener('message', function (event) {
     if (event.data && event.data.type === 'UPDATE_READY') offerPwaUpdate(event.data.registration);
   });
@@ -10680,7 +10986,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.18"></script>
-<script src="sync.js?v=11.30.18"></script>
+<script src="diag.js?v=11.30.30"></script>
+<script src="sync.js?v=11.30.30"></script>
 </body>
 </html>
