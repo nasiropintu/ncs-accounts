@@ -132,7 +132,7 @@
 
   // ---- Live updates from GitHub Releases ----
   var U = P.CapacitorUpdater;
-  var checking = false, checkPromise = null, lastCheck = 0, pendingVersion = '';
+  var checking = false, checkPromise = null, lastCheck = 0, pendingVersion = '', pendingBundleId = '';
 
   function num(v) { return String(v).split('.').map(function (x) { return parseInt(x, 10) || 0; }); }
   function newer(a, b) {
@@ -176,11 +176,17 @@
         return U.current().catch(function (e) { throw new Error('Updater status: ' + errorText(e)); }).then(function (cur) {
           var curVer = cur && cur.bundle && cur.bundle.version && cur.bundle.version !== 'builtin' ? cur.bundle.version : NATIVE_VERSION;
           if (!newer(meta.version, curVer)) return { status: 'up-to-date', version: curVer };
-          if (pendingVersion === meta.version) return { status: 'ready', version: meta.version };
+          if (pendingVersion === meta.version && pendingBundleId) {
+            notice('Update ' + meta.version + ' is ready to install.', 'Restart now', function () {
+              U.set({ id: pendingBundleId }).catch(function (e) { notice('Could not apply update: ' + errorText(e)); });
+            });
+            return { status: 'ready', version: meta.version };
+          }
           return U.download({ url: meta.url, version: meta.version }).catch(function (e) { throw new Error('Update download: ' + errorText(e)); }).then(function (b) {
             pendingVersion = meta.version;
+            pendingBundleId = b.id;
             return notice('Update ' + meta.version + ' is ready to install.', 'Restart now', function () {
-              U.set({ id: b.id }).catch(function (e) { notice('Could not apply update: ' + errorText(e)); });
+              U.set({ id: pendingBundleId }).catch(function (e) { notice('Could not apply update: ' + errorText(e)); });
             });
           }).then(function () {
             return { status: 'ready', version: meta.version };

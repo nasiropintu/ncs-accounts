@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.25 | ncs-v122 | 2026-12-15
+# NCS Accounts — Handover | v11.30.27 | ncs-v124 | 2026-12-15
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.25** (`versionCode 113025`) |
-| **Service worker cache** | `ncs-v122` |
+| **Current version** | **v11.30.27** (`versionCode 113027`) |
+| **Service worker cache** | `ncs-v124` |
 | **Last entry** | 2026-12-15 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,20 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.27 · 2026-12-15 · Codex
+**Harden the Version History update flow.**
+- Added platform-specific update status and a retry button to the Version History dialog; clicking its More card starts a forced check.
+- Android checks and downloads the latest live bundle, Windows uses the Electron installer updater, and browser/PWA installs check the service worker; each keeps the platform's user-controlled apply/restart step.
+- Repeated Android checks can show the restart action again when an update is already downloaded.
+- Bumped app version to `11.30.27` (`versionCode 113027`) and PWA cache to `ncs-v124`.
+
+### v11.30.26 · 2026-12-15 · Codex
+**Make Version History trigger an update check.**
+- Clicking the Version History card now opens the history and immediately forces a platform update check.
+- Android downloads the latest live bundle and asks before restarting; Windows checks and downloads via Electron's updater and prompts before install; browser/PWA installs check for a waiting service-worker build and offer refresh.
+- Added update status and a retry button to the version history dialog.
+- Bumped app version to `11.30.26` (`versionCode 113026`) and PWA cache to `ncs-v123`.
+
 ### v11.30.25 · 2026-12-15 · Codex
 **Add an audio toggle for desktop background videos.**
 - Background video audio is muted on startup and can be enabled or muted from a speaker button in the header.

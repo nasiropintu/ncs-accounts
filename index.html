@@ -672,6 +672,11 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
 
 .vhw{max-height:62vh;overflow:auto}
 .vhbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.vh-update{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.vh-update>div{display:grid;gap:3px;min-width:0}
+.vh-update b{font-size:13.5px;color:var(--ink)}
+.vh-update small{font-size:12px;color:var(--mut);line-height:1.4}
+.vh-update button{flex:none}
 .vhg{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;background:var(--card)}
 .vhgh,.vhh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;padding:12px 14px;font:inherit}
 .vhgh{background:var(--soft)}.vhgh b{font-size:14.5px}
@@ -684,7 +689,7 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
 .vhx{display:none;padding:0 14px 12px}.vhv.on>.vhx{display:block}
 .vhx ul{margin:0;padding-left:18px}.vhx li{font-size:14px;padding:2px 0}
 .vhnote{color:var(--mut);font-size:12.5px;margin:6px 2px 0}
-@media(max-width:560px){.vhht{display:none}.vhd{font-size:11.5px}.vhh{padding:12px 10px}.vhgh{padding:12px 10px}}
+@media(max-width:560px){.vhht{display:none}.vhd{font-size:11.5px}.vhh{padding:12px 10px}.vhgh{padding:12px 10px}.vh-update{align-items:flex-start;flex-direction:column}}
 
 /* ===== v9.19 sync status dot (single, calm pulse) ===== */
 .sdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;background:var(--mut);flex:none}
@@ -9218,7 +9223,36 @@ function vhHTML(){return'<div class="vhbar"><small class="mut">'+VERS.length+' '
     return'<div class="vhg'+(gi===0?' on':'')+'"><button class="vhgh" data-vg="1"><b>'+lb(g.e,g.b)+'</b><small>'+vhDate(L[L.length-1].d)+' – '+vhDate(L[0].d)+' · '+L.length+'</small><i class="vhc">▾</i></button><div class="vhgb">'+
     L.map(function(v){var top=v===VERS[0];return'<div class="vhv'+(top?' on':'')+'"><button class="vhh" data-vv="1"><span class="vhn">v'+esc(v.v)+'</span><span class="vht">'+esc(v.t||'')+'</span>'+(top?'<span class="b">'+lb('Latest','সর্বশেষ')+'</span>':'')+'<span class="vhd">'+vhDate(v.d)+'</span><i class="vhc">▾</i></button><div class="vhx"><ul>'+v.n.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>'+(v.by?'<div class="vhby">'+lb('Built by','তৈরি করেছে')+': '+esc(v.by)+'</div>':'')+'</div></div>'}).join('')+'</div></div>'}).join('')+
   '<div class="vhnote">'+lb('Versions 1 to 7 were rebuilt from the project history.','ভার্সন ১ থেকে ৭ প্রকল্পের ইতিহাস থেকে।')+'</div>'}
-function verUI(){ask(lb('Version history','সংস্করণ ইতিহাস')+' · v'+APP_VERSION,'<div class="vhw">'+vhHTML()+'</div>',function(){dlFile('NCS_Version_History.txt',verTxt());return false},lb('Export .txt','এক্সপোর্ট .txt'),1);
+function versionUpdateMessage(result){
+  if(!result)return lb('Update check failed.','আপডেট পরীক্ষা করা যায়নি।');
+  if(result.status==='up-to-date')return lb('You are up to date','আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন')+' · v'+(result.version||APP_VERSION);
+  if(result.status==='ready')return lb('Update downloaded. Choose Restart now to apply it.','আপডেট ডাউনলোড হয়েছে। প্রয়োগ করতে এখনই রিস্টার্ট নির্বাচন করুন।')+(result.version?' · v'+result.version:'');
+  if(result.status==='downloading')return lb('Latest version found. Downloading now; you will be prompted when it is ready.','নতুন সংস্করণ পাওয়া গেছে। ডাউনলোড হচ্ছে; প্রস্তুত হলে জানানো হবে।')+(result.version?' · v'+result.version:'');
+  if(result.status==='checking')return lb('An update check is already running.','আপডেট পরীক্ষা চলছে।');
+  if(result.status==='no-release')return lb('No published update is available yet.','এখনও কোনো প্রকাশিত আপডেট নেই।');
+  if(result.status==='unavailable')return lb('Update service is unavailable in this app.','এই অ্যাপে আপডেট সেবা পাওয়া যাচ্ছে না।');
+  if(result.status==='error')return lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||'Unknown error');
+  return lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||result.status||'Unknown error');
+}
+function checkVersionUpdate(statusEl){
+  if(statusEl)statusEl.textContent=lb('Checking for the latest version…','সর্বশেষ সংস্করণ খোঁজা হচ্ছে…');
+  var task;
+  if(window.NCS_NATIVE==='android'&&typeof window.NCS_checkUpdate==='function')task=window.NCS_checkUpdate();
+  else if(window.NCS_NATIVE==='electron'&&window.NCS_ELECTRON&&typeof window.NCS_ELECTRON.checkForUpdates==='function')task=window.NCS_ELECTRON.checkForUpdates();
+  else if(typeof window.NCS_checkPwaUpdate==='function')task=window.NCS_checkPwaUpdate();
+  else task=Promise.resolve({status:'unavailable'});
+  return Promise.resolve(task).then(function(result){
+    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage(result);
+  }).catch(function(error){
+    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage({status:'error',error:error&&error.message});
+  });
+}
+function verUI(checkNow){
+  var updatePanel='<div class="vh-update"><div><b>'+lb('App update','অ্যাপ আপডেট')+'</b><small id="vhUpdateStatus">'+lb('Tap to check for and download the latest version.','সর্বশেষ সংস্করণ খুঁজে ডাউনলোড করতে চাপ দিন।')+'</small></div><button type="button" class="ghost" id="vhUpdateBtn">'+lb('Check & update','খুঁজুন ও আপডেট করুন')+'</button></div>';
+  ask(lb('Version history','সংস্করণ ইতিহাস')+' · v'+APP_VERSION,'<div class="vhw">'+updatePanel+vhHTML()+'</div>',function(){dlFile('NCS_Version_History.txt',verTxt());return false},lb('Export .txt','এক্সপোর্ট .txt'),1);
+  var updateButton=$('vhUpdateBtn'),status=$('vhUpdateStatus');
+  if(updateButton)updateButton.onclick=function(){if(updateButton.disabled)return;updateButton.disabled=true;checkVersionUpdate(status).finally(function(){if(updateButton.isConnected)updateButton.disabled=false})};
+  if(checkNow)checkVersionUpdate(status);
   $('ob').onclick=function(e){var h=e.target.closest('[data-vv]'),g=e.target.closest('[data-vg]'),a=e.target.closest('[data-vh]');
     if(h)h.parentNode.classList.toggle('on');else if(g)g.parentNode.classList.toggle('on');
     else if(a){var all=a.dataset.vh==='all';$('ob').querySelectorAll('.vhg,.vhv').forEach(function(x){x.classList.toggle('on',all)});a.dataset.vh=all?'none':'all';a.textContent=all?lb('Collapse all','সব বন্ধ করুন'):lb('Expand all','সব খুলুন')}}}
@@ -9361,7 +9395,7 @@ function reviewQueue(){
 function rebootAsk(){ask(lb('Force logout all?','সবাইকে লগআউট করবেন?'),'<p>'+lb('Everyone, including you, will have to log in again.','সবাইকে লগইন করতে হবে।')+'</p>',async function(){S.rebootN=(S.rebootN||0)+1;S.rebootAt=Date.now();lg('Force logout all','By '+U.name);save();try{await push()}catch(e){}lock()},lb('Force logout','লগআউট করুন'))}
 (function(){
   document.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;var k=b.dataset.m;
-    if(k==='staff')staffUI();else if(k==='set')$('set').onclick();else if(k==='reports')$('rpb').onclick();else if(k==='log')showChangeLog();else if(k==='ver')verUI();else if(k==='reboot')rebootAsk();else if(k==='wlt')openWltSettings();else if(k==='reviewq')reviewQueue();else if(k==='selftest')selfTest();else if(k==='bugsv12')openBugReportsV12Admin();});
+    if(k==='staff')staffUI();else if(k==='set')$('set').onclick();else if(k==='reports')$('rpb').onclick();else if(k==='log')showChangeLog();else if(k==='ver')verUI(true);else if(k==='reboot')rebootAsk();else if(k==='wlt')openWltSettings();else if(k==='reviewq')reviewQueue();else if(k==='selftest')selfTest();else if(k==='bugsv12')openBugReportsV12Admin();});
   document.addEventListener('click',function(e){if(e.target.closest('[data-m]'))return;var h=e.target.closest('[data-bt]');if(!h)return;var c=h.closest('.bcd'),o=c.classList.toggle('on');h.setAttribute('aria-expanded',o)});
   if(window.matchMedia&&matchMedia('(hover:hover)').matches){document.addEventListener('mouseover',function(e){var c=e.target.closest('.bcd');if(c)c.classList.add('pv')});document.addEventListener('mouseout',function(e){var c=e.target.closest('.bcd');if(c&&!c.contains(e.relatedTarget))c.classList.remove('pv')})}
   setInterval(function(){if(U&&(S.rebootN||0)>(LRN||0))lock()},4000);
@@ -10473,7 +10507,7 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.25';
+  APP_VERSION='11.30.27';
   UPC.unshift({v:'11.30.18',s:'Done',t:['Android update checks now use an explicit text response type, timeouts and JSON validation','Update errors identify whether GitHub metadata, updater status, or bundle download failed','Android now shows the specific update-check error instead of the generic internet message']});
   VERS.unshift({v:'11.30.18',d:'2026-12-14',t:'Diagnose Android Live Update Failures',by:'Codex',n:['Set explicit native HTTP response type and timeouts for GitHub release metadata requests','Validate GitHub update JSON and label metadata, updater-state, and bundle-download failures separately','Display the actual safe error detail in the Android update result']});
   UPC.unshift({v:'11.30.17',s:'Done',t:['Fixed Windows Google sign-in by exchanging the PKCE authorization code through Apps Script','Kept the Desktop OAuth client secret in Apps Script Script Properties; it is not bundled in the EXE or APK','Preserved Android ID-token sign-in and added clear guidance when Desktop OAuth properties are missing']});
@@ -10666,6 +10700,10 @@ function saveCheck(){if(document.documentElement.dataset.rm)return;var d=documen
   VERS.unshift({v:'11.30.24',d:'2026-12-15',t:'Version Bump and Git Command Handover Rule',by:'Codex',n:['Require a patch version bump and synchronized release metadata after every fix, change, update or upgrade','Require exact Git add, commit and push commands in every completed-work response']});
   UPC.unshift({v:'11.30.25',s:'Done',t:['Background videos remain muted at launch and now have an accessible header control to play or mute their audio','Audio control is shown only while a desktop background video is active and does not alter app sound effects']});
   VERS.unshift({v:'11.30.25',d:'2026-12-15',t:'Background Video Audio Control',by:'Codex',n:['Added an accessible speaker control to the header for playing or muting the active background video audio','Keep autoplay muted by default, allow audio after an explicit click, and reset to muted when the video background is turned off','Keep audio preference local to active playback and independent from the application sound-effects setting']});
+  UPC.unshift({v:'11.30.26',s:'Done',t:['Clicking Version History opens the history and immediately forces an update check','Android downloads the latest live bundle, Windows uses the built-in installer updater, and web apps check for a waiting service-worker update','The history view shows update progress and offers a manual retry']});
+  VERS.unshift({v:'11.30.26',d:'2026-12-15',t:'Version History Update Check',by:'Codex',n:['Make the Version History card force an update check and open the current version history in one action','Route Android, Windows Electron and browser/PWA apps through their existing platform update mechanisms; download or stage the latest build and retain user confirmation before applying it','Show clear update status and a retry action in the version history dialog']});
+  UPC.unshift({v:'11.30.27',s:'Done',t:['Version History update checking now reports platform-specific status and retries only after a check completes','Repeated Android checks re-show the pending restart action when the latest bundle is already downloaded']});
+  VERS.unshift({v:'11.30.27',d:'2026-12-15',t:'Version History Update Flow Reliability',by:'Codex',n:['Make platform update checks from Version History report current, downloading, ready, unavailable and error states','Ensure repeat Android checks can present the restart action again for a previously downloaded pending bundle']});
   })();
 BUGS.unshift(
   {d:'2026-12-15 18:06 (UTC+6)',v:'11.30.23',w:'Codex',a:'Overview date-range filters used colorful emoji icons that did not match the app navigation icon style',b:'The period filter data stored emoji glyphs and rendered them as text instead of using the app’s outline SVG icon language',c:'Replace each emoji with a compact outline SVG for its date range, using the same stroke weight and rounded line style as tab icons while retaining all filter behavior'},
@@ -10752,6 +10790,48 @@ if ('serviceWorker' in navigator) {
     bar.append(message, refresh, close);
     document.body.appendChild(bar);
   }
+  window.NCS_checkPwaUpdate = function () {
+    if (!navigator.serviceWorker) return Promise.resolve({ status: 'unavailable' });
+    return navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return { status: 'unavailable' };
+      function ready() {
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          offerPwaUpdate(reg);
+          return true;
+        }
+        return false;
+      }
+      if (ready()) return { status: 'ready', version: (window.APP_VERSION || '') };
+      return new Promise(function (resolve) {
+        var finished = false, timer;
+        function done(status) {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          resolve({ status: status, version: window.APP_VERSION || '' });
+        }
+        function watch(worker) {
+          if (!worker) return;
+          worker.addEventListener('statechange', function () {
+            if (worker.state === 'installed') done(ready() ? 'ready' : 'up-to-date');
+            else if (worker.state === 'redundant') done('error');
+          });
+        }
+        reg.addEventListener('updatefound', function () { watch(reg.installing); }, { once: true });
+        if (reg.installing) watch(reg.installing);
+        timer = setTimeout(function () { done(ready() ? 'ready' : 'up-to-date'); }, 25000);
+        reg.update().then(function () {
+          if (ready()) done('ready');
+          else if (!reg.installing) done('up-to-date');
+        }).catch(function (error) {
+          done('error');
+          console.log('PWA update check failed', error);
+        });
+      });
+    }).catch(function (error) {
+      return { status: 'error', error: error && error.message ? error.message : String(error) };
+    });
+  };
   navigator.serviceWorker.addEventListener('message', function (event) {
     if (event.data && event.data.type === 'UPDATE_READY') offerPwaUpdate(event.data.registration);
   });
@@ -10870,7 +10950,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.25"></script>
-<script src="sync.js?v=11.30.25"></script>
+<script src="diag.js?v=11.30.27"></script>
+<script src="sync.js?v=11.30.27"></script>
 </body>
 </html>

@@ -373,6 +373,21 @@ app.whenReady().then(() => {
     });
   });
 
+  ipcMain.handle('ncs:check-for-updates', async (event) => {
+    if (!event.senderFrame || !String(event.senderFrame.url || '').startsWith('app://')) throw new Error('Update request rejected.');
+    if (!app.isPackaged) return { status: 'unavailable' };
+    manualCheck = true;
+    try {
+      const result = await autoUpdater.checkForUpdates();
+      return result && result.isUpdateAvailable
+        ? { status: 'downloading', version: result.updateInfo && result.updateInfo.version }
+        : { status: 'up-to-date', version: app.getVersion() };
+    } catch (error) {
+      manualCheck = false;
+      return { status: 'error', error: error && error.message ? error.message : String(error) };
+    }
+  });
+
   buildMenu();
   createWindow();
   setupUpdater();

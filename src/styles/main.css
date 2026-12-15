@@ -664,6 +664,11 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
 
 .vhw{max-height:62vh;overflow:auto}
 .vhbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.vh-update{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.vh-update>div{display:grid;gap:3px;min-width:0}
+.vh-update b{font-size:13.5px;color:var(--ink)}
+.vh-update small{font-size:12px;color:var(--mut);line-height:1.4}
+.vh-update button{flex:none}
 .vhg{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;background:var(--card)}
 .vhgh,.vhh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;padding:12px 14px;font:inherit}
 .vhgh{background:var(--soft)}.vhgh b{font-size:14.5px}
@@ -676,7 +681,7 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
 .vhx{display:none;padding:0 14px 12px}.vhv.on>.vhx{display:block}
 .vhx ul{margin:0;padding-left:18px}.vhx li{font-size:14px;padding:2px 0}
 .vhnote{color:var(--mut);font-size:12.5px;margin:6px 2px 0}
-@media(max-width:560px){.vhht{display:none}.vhd{font-size:11.5px}.vhh{padding:12px 10px}.vhgh{padding:12px 10px}}
+@media(max-width:560px){.vhht{display:none}.vhd{font-size:11.5px}.vhh{padding:12px 10px}.vhgh{padding:12px 10px}.vh-update{align-items:flex-start;flex-direction:column}}
 
 /* ===== v9.19 sync status dot (single, calm pulse) ===== */
 .sdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;background:var(--mut);flex:none}

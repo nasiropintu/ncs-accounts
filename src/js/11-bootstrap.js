@@ -48,6 +48,48 @@ if ('serviceWorker' in navigator) {
     bar.append(message, refresh, close);
     document.body.appendChild(bar);
   }
+  window.NCS_checkPwaUpdate = function () {
+    if (!navigator.serviceWorker) return Promise.resolve({ status: 'unavailable' });
+    return navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return { status: 'unavailable' };
+      function ready() {
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          offerPwaUpdate(reg);
+          return true;
+        }
+        return false;
+      }
+      if (ready()) return { status: 'ready', version: (window.APP_VERSION || '') };
+      return new Promise(function (resolve) {
+        var finished = false, timer;
+        function done(status) {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          resolve({ status: status, version: window.APP_VERSION || '' });
+        }
+        function watch(worker) {
+          if (!worker) return;
+          worker.addEventListener('statechange', function () {
+            if (worker.state === 'installed') done(ready() ? 'ready' : 'up-to-date');
+            else if (worker.state === 'redundant') done('error');
+          });
+        }
+        reg.addEventListener('updatefound', function () { watch(reg.installing); }, { once: true });
+        if (reg.installing) watch(reg.installing);
+        timer = setTimeout(function () { done(ready() ? 'ready' : 'up-to-date'); }, 25000);
+        reg.update().then(function () {
+          if (ready()) done('ready');
+          else if (!reg.installing) done('up-to-date');
+        }).catch(function (error) {
+          done('error');
+          console.log('PWA update check failed', error);
+        });
+      });
+    }).catch(function (error) {
+      return { status: 'error', error: error && error.message ? error.message : String(error) };
+    });
+  };
   navigator.serviceWorker.addEventListener('message', function (event) {
     if (event.data && event.data.type === 'UPDATE_READY') offerPwaUpdate(event.data.registration);
   });

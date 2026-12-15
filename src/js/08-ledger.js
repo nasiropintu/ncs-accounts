@@ -103,7 +103,36 @@ function vhHTML(){return'<div class="vhbar"><small class="mut">'+VERS.length+' '
     return'<div class="vhg'+(gi===0?' on':'')+'"><button class="vhgh" data-vg="1"><b>'+lb(g.e,g.b)+'</b><small>'+vhDate(L[L.length-1].d)+' – '+vhDate(L[0].d)+' · '+L.length+'</small><i class="vhc">▾</i></button><div class="vhgb">'+
     L.map(function(v){var top=v===VERS[0];return'<div class="vhv'+(top?' on':'')+'"><button class="vhh" data-vv="1"><span class="vhn">v'+esc(v.v)+'</span><span class="vht">'+esc(v.t||'')+'</span>'+(top?'<span class="b">'+lb('Latest','সর্বশেষ')+'</span>':'')+'<span class="vhd">'+vhDate(v.d)+'</span><i class="vhc">▾</i></button><div class="vhx"><ul>'+v.n.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>'+(v.by?'<div class="vhby">'+lb('Built by','তৈরি করেছে')+': '+esc(v.by)+'</div>':'')+'</div></div>'}).join('')+'</div></div>'}).join('')+
   '<div class="vhnote">'+lb('Versions 1 to 7 were rebuilt from the project history.','ভার্সন ১ থেকে ৭ প্রকল্পের ইতিহাস থেকে।')+'</div>'}
-function verUI(){ask(lb('Version history','সংস্করণ ইতিহাস')+' · v'+APP_VERSION,'<div class="vhw">'+vhHTML()+'</div>',function(){dlFile('NCS_Version_History.txt',verTxt());return false},lb('Export .txt','এক্সপোর্ট .txt'),1);
+function versionUpdateMessage(result){
+  if(!result)return lb('Update check failed.','আপডেট পরীক্ষা করা যায়নি।');
+  if(result.status==='up-to-date')return lb('You are up to date','আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন')+' · v'+(result.version||APP_VERSION);
+  if(result.status==='ready')return lb('Update downloaded. Choose Restart now to apply it.','আপডেট ডাউনলোড হয়েছে। প্রয়োগ করতে এখনই রিস্টার্ট নির্বাচন করুন।')+(result.version?' · v'+result.version:'');
+  if(result.status==='downloading')return lb('Latest version found. Downloading now; you will be prompted when it is ready.','নতুন সংস্করণ পাওয়া গেছে। ডাউনলোড হচ্ছে; প্রস্তুত হলে জানানো হবে।')+(result.version?' · v'+result.version:'');
+  if(result.status==='checking')return lb('An update check is already running.','আপডেট পরীক্ষা চলছে।');
+  if(result.status==='no-release')return lb('No published update is available yet.','এখনও কোনো প্রকাশিত আপডেট নেই।');
+  if(result.status==='unavailable')return lb('Update service is unavailable in this app.','এই অ্যাপে আপডেট সেবা পাওয়া যাচ্ছে না।');
+  if(result.status==='error')return lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||'Unknown error');
+  return lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||result.status||'Unknown error');
+}
+function checkVersionUpdate(statusEl){
+  if(statusEl)statusEl.textContent=lb('Checking for the latest version…','সর্বশেষ সংস্করণ খোঁজা হচ্ছে…');
+  var task;
+  if(window.NCS_NATIVE==='android'&&typeof window.NCS_checkUpdate==='function')task=window.NCS_checkUpdate();
+  else if(window.NCS_NATIVE==='electron'&&window.NCS_ELECTRON&&typeof window.NCS_ELECTRON.checkForUpdates==='function')task=window.NCS_ELECTRON.checkForUpdates();
+  else if(typeof window.NCS_checkPwaUpdate==='function')task=window.NCS_checkPwaUpdate();
+  else task=Promise.resolve({status:'unavailable'});
+  return Promise.resolve(task).then(function(result){
+    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage(result);
+  }).catch(function(error){
+    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage({status:'error',error:error&&error.message});
+  });
+}
+function verUI(checkNow){
+  var updatePanel='<div class="vh-update"><div><b>'+lb('App update','অ্যাপ আপডেট')+'</b><small id="vhUpdateStatus">'+lb('Tap to check for and download the latest version.','সর্বশেষ সংস্করণ খুঁজে ডাউনলোড করতে চাপ দিন।')+'</small></div><button type="button" class="ghost" id="vhUpdateBtn">'+lb('Check & update','খুঁজুন ও আপডেট করুন')+'</button></div>';
+  ask(lb('Version history','সংস্করণ ইতিহাস')+' · v'+APP_VERSION,'<div class="vhw">'+updatePanel+vhHTML()+'</div>',function(){dlFile('NCS_Version_History.txt',verTxt());return false},lb('Export .txt','এক্সপোর্ট .txt'),1);
+  var updateButton=$('vhUpdateBtn'),status=$('vhUpdateStatus');
+  if(updateButton)updateButton.onclick=function(){if(updateButton.disabled)return;updateButton.disabled=true;checkVersionUpdate(status).finally(function(){if(updateButton.isConnected)updateButton.disabled=false})};
+  if(checkNow)checkVersionUpdate(status);
   $('ob').onclick=function(e){var h=e.target.closest('[data-vv]'),g=e.target.closest('[data-vg]'),a=e.target.closest('[data-vh]');
     if(h)h.parentNode.classList.toggle('on');else if(g)g.parentNode.classList.toggle('on');
     else if(a){var all=a.dataset.vh==='all';$('ob').querySelectorAll('.vhg,.vhv').forEach(function(x){x.classList.toggle('on',all)});a.dataset.vh=all?'none':'all';a.textContent=all?lb('Collapse all','সব বন্ধ করুন'):lb('Expand all','সব খুলুন')}}}
