@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.30 | ncs-v127 | 2026-12-15
+# NCS Accounts — Handover | v11.30.31 | ncs-v128 | 2026-12-15
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.30** (`versionCode 113030`) |
-| **Service worker cache** | `ncs-v127` |
+| **Current version** | **v11.30.31** (`versionCode 113031`) |
+| **Service worker cache** | `ncs-v128` |
 | **Last entry** | 2026-12-15 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.31 · 2026-12-15 · Codex
+**Hide the desktop background sound control on Android.**
+- Made the hidden-state CSS rule global so mobile `.top .ic` display styling cannot override the button's hidden attribute.
+- Platform logic continues to enable the control only for an active Electron desktop background video.
+- Bumped app version to `11.30.31` (`versionCode 113031`) and PWA cache to `ncs-v128`.
+- Build and version consistency checks completed; tests and Android visual acceptance remain pending.
+
 ### v11.30.30 · 2026-12-15 · Codex
 **Match navigation tabs to the glass cards.**
 - Glass Dark and Glass Light navigation tabs now share the card and section surface tokens for background, blur, border, and shadow.
@@ -880,6 +887,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+
+### v11.30.31 · 2026-12-15 · Codex
+- **Symptom:** The desktop background-video sound icon remained visible on Android.
+- **Cause:** Its hidden-state CSS rule was scoped to desktop widths, while the shared mobile header icon rule set `display:grid`, overriding the browser's hidden rendering.
+- **Fix:** Apply `#bgAudioToggle[hidden]{display:none!important}` globally so non-desktop and inactive states remain hidden at every viewport width.
 
 ### v11.30.30 · 2026-12-15 · Codex
 - **Symptom:** The navigation tab surface looked more opaque and visually different from the glass cards and sections.

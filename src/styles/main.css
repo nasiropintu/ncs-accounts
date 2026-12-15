@@ -392,7 +392,6 @@ th{color:var(--ink);font-weight:500}
  .top-actions{display:flex;align-items:center;gap:6px}
  .top .ic{height:var(--hdr-ctl);width:var(--hdr-ctl);min-width:var(--hdr-ctl);display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:all .15s ease}
  .top .ic:hover,.top .ic:focus-visible{border-color:var(--acc);color:var(--acc);background:var(--soft);outline:none}
- #bgAudioToggle[hidden]{display:none!important}
  #bgAudioToggle .bg-audio-low,#bgAudioToggle .bg-audio-on{display:none}
  #bgAudioToggle.is-low .bg-audio-off,#bgAudioToggle.is-on .bg-audio-off{display:none}
  #bgAudioToggle.is-low .bg-audio-low{display:block}
@@ -704,6 +703,7 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
 #sync:hover{border-color:transparent}
 #sync:focus-visible,#refresh:focus-visible,#themeBtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .top .ic{height:32px;width:36px;display:grid;place-items:center;padding:0}
+#bgAudioToggle[hidden]{display:none!important}
 .view .scroll table:not(.rt){border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:12px}
 .view .scroll table:not(.rt) thead th{position:sticky;top:0;z-index:1;background:var(--soft);color:var(--ink);font-weight:600}
 .view .scroll table:not(.rt) tbody tr:nth-child(even){background:var(--table-alt)}
