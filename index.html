@@ -3736,7 +3736,8 @@ $('pick').onchange=e=>{
 $('pd').onclick=()=>shift(-1);$('nd').onclick=()=>shift(1);$('today').onclick=()=>{cur=todayIso();reset();render()};
 
 var _THEMES=['auto','light','dark','glass-dark','glass-light'];
-var _isElectron=(typeof window!=='undefined'&&window.location&&window.location.protocol==='app:');
+var _isAndroid=!!(typeof window!=='undefined'&&(window.NCS_NATIVE==='android'||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())));
+var _isElectron=!!(typeof window!=='undefined'&&!_isAndroid&&(window.NCS_NATIVE==='electron'||/Electron\//.test(navigator.userAgent)||window.location&&window.location.protocol==='app:'));
 var _vidState={files:[],folder:'',mode:'',idx:-1,syncedFolder:''};
 var _bgVideoAudioEnabled=false;
 var _bgVideoLastVolume=0.8;
@@ -4851,6 +4852,7 @@ updateBtn.onclick=function(){
       result=result||{status:'error'};
       if(result.status==='up-to-date')ltoast(lb('NCS Accounts is up to date','NCS Accounts আপডেট করা আছে')+' · v'+result.version);
       else if(result.status==='ready')ltoast(lb('Update downloaded. Use the restart prompt to install it.','আপডেট ডাউনলোড হয়েছে। ইনস্টল করতে Restart now চাপুন।')+' · v'+result.version);
+      else if(result.status==='apk-fallback')ltoast(lb('Live update failed. Use the Download APK prompt to install the latest app.','লাইভ আপডেট ব্যর্থ। সর্বশেষ অ্যাপ ইনস্টল করতে Download APK নির্বাচন করুন।')+' · v'+result.version);
       else if(result.status==='no-release')ltoast(lb('No update is available right now','এখন কোনো আপডেট নেই'));
       else if(result.status==='recent')ltoast(lb('Update check was completed recently','কিছুক্ষণ আগেই আপডেট দেখা হয়েছে'));
       else if(result.status==='unavailable')ltoast(lb('Update service is unavailable in this build','এই সংস্করণে আপডেট সেবা পাওয়া যাচ্ছে না'));
@@ -9252,24 +9254,42 @@ function versionUpdateMessage(result){
   if(!result)return lb('Update check failed.','আপডেট পরীক্ষা করা যায়নি।');
   if(result.status==='up-to-date')return lb('You are up to date','আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন')+' · v'+(result.version||APP_VERSION);
   if(result.status==='ready')return lb('Update downloaded. Choose Restart now to apply it.','আপডেট ডাউনলোড হয়েছে। প্রয়োগ করতে এখনই রিস্টার্ট নির্বাচন করুন।')+(result.version?' · v'+result.version:'');
+  if(result.status==='apk-fallback')return lb('The live update could not download. Use the Download APK prompt to install the full update.','লাইভ আপডেট ডাউনলোড হয়নি। সম্পূর্ণ আপডেট ইনস্টল করতে Download APK নির্বাচন করুন।')+(result.version?' · v'+result.version:'');
   if(result.status==='downloading')return lb('Latest version found. Downloading now; you will be prompted when it is ready.','নতুন সংস্করণ পাওয়া গেছে। ডাউনলোড হচ্ছে; প্রস্তুত হলে জানানো হবে।')+(result.version?' · v'+result.version:'');
   if(result.status==='checking')return lb('An update check is already running.','আপডেট পরীক্ষা চলছে।');
   if(result.status==='no-release')return lb('No published update is available yet.','এখনও কোনো প্রকাশিত আপডেট নেই।');
   if(result.status==='unavailable')return lb('Update service is unavailable in this app.','এই অ্যাপে আপডেট সেবা পাওয়া যাচ্ছে না।');
+  if(result.status==='desktop-bridge-missing')return lb('This desktop build cannot start the updater. Download the latest Windows Setup below.','এই ডেস্কটপ বিল্ডে আপডেট চালু হচ্ছে না। নিচে সর্বশেষ Windows Setup ডাউনলোড করুন।');
+  if(result.status==='timeout')return lb('The update server did not respond in 30 seconds. Check your connection or use the release download below.','৩০ সেকেন্ডে আপডেট সার্ভার সাড়া দেয়নি। সংযোগ পরীক্ষা করুন অথবা নিচের রিলিজ ডাউনলোড ব্যবহার করুন।');
   if(result.status==='error')return lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||'Unknown error');
   return lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||result.status||'Unknown error');
 }
 function checkVersionUpdate(statusEl){
   if(statusEl)statusEl.textContent=lb('Checking for the latest version…','সর্বশেষ সংস্করণ খোঁজা হচ্ছে…');
-  var task;
-  if(window.NCS_NATIVE==='android'&&typeof window.NCS_checkUpdate==='function')task=window.NCS_checkUpdate();
-  else if(window.NCS_NATIVE==='electron'&&window.NCS_ELECTRON&&typeof window.NCS_ELECTRON.checkForUpdates==='function')task=window.NCS_ELECTRON.checkForUpdates();
-  else if(typeof window.NCS_checkPwaUpdate==='function')task=window.NCS_checkPwaUpdate();
-  else task=Promise.resolve({status:'unavailable'});
-  return Promise.resolve(task).then(function(result){
-    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage(result);
+  var timer,task=Promise.resolve().then(function(){
+    if(window.NCS_NATIVE==='android'&&typeof window.NCS_checkUpdate==='function')return window.NCS_checkUpdate();
+    if(window.NCS_NATIVE==='electron')return window.NCS_ELECTRON&&typeof window.NCS_ELECTRON.checkForUpdates==='function'?window.NCS_ELECTRON.checkForUpdates():{status:'desktop-bridge-missing'};
+    if(typeof window.NCS_checkPwaUpdate==='function')return window.NCS_checkPwaUpdate();
+    return {status:'unavailable'};
+  });
+  var timeout=new Promise(function(resolve){timer=setTimeout(function(){resolve({status:'timeout'})},30000)});
+  return Promise.race([task,timeout]).then(function(result){
+    if(statusEl&&statusEl.isConnected){
+      statusEl.textContent=versionUpdateMessage(result);
+      if(result&&(['desktop-bridge-missing','timeout'].indexOf(result.status)>=0||(window.NCS_NATIVE==='electron'&&result.status==='error'))){
+        var link=document.createElement('a');
+        link.href='https://github.com/nasiropintu/ncs-accounts/releases/latest';
+        link.target='_blank';link.rel='noopener';link.textContent=lb('Download latest release','সর্বশেষ রিলিজ ডাউনলোড করুন');
+        statusEl.appendChild(document.createElement('br'));statusEl.appendChild(link);
+      }
+    }
+    return result;
   }).catch(function(error){
-    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage({status:'error',error:error&&error.message});
+    var result={status:'error',error:error&&error.message};
+    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage(result);
+    return result;
+  }).finally(function(){
+    clearTimeout(timer);
   });
 }
 function verUI(checkNow){
@@ -10532,7 +10552,7 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.28';
+  APP_VERSION='11.30.29';
   UPC.unshift({v:'11.30.18',s:'Done',t:['Android update checks now use an explicit text response type, timeouts and JSON validation','Update errors identify whether GitHub metadata, updater status, or bundle download failed','Android now shows the specific update-check error instead of the generic internet message']});
   VERS.unshift({v:'11.30.18',d:'2026-12-14',t:'Diagnose Android Live Update Failures',by:'Codex',n:['Set explicit native HTTP response type and timeouts for GitHub release metadata requests','Validate GitHub update JSON and label metadata, updater-state, and bundle-download failures separately','Display the actual safe error detail in the Android update result']});
   UPC.unshift({v:'11.30.17',s:'Done',t:['Fixed Windows Google sign-in by exchanging the PKCE authorization code through Apps Script','Kept the Desktop OAuth client secret in Apps Script Script Properties; it is not bundled in the EXE or APK','Preserved Android ID-token sign-in and added clear guidance when Desktop OAuth properties are missing']});
@@ -10731,6 +10751,8 @@ function saveCheck(){if(document.documentElement.dataset.rm)return;var d=documen
   VERS.unshift({v:'11.30.27',d:'2026-12-15',t:'Version History Update Flow Reliability',by:'Codex',n:['Make platform update checks from Version History report current, downloading, ready, unavailable and error states','Ensure repeat Android checks can present the restart action again for a previously downloaded pending bundle']});
   UPC.unshift({v:'11.30.28',s:'Done',t:['Scroll over the background audio control to adjust only the video player volume in 5% steps','The speaker icon and accessible label reflect muted, low and high volume levels']});
   VERS.unshift({v:'11.30.28',d:'2026-12-15',t:'Mouse-Wheel Background Volume Control',by:'Codex',n:['Adjust only the background video element volume when scrolling over its header speaker control; prevent the page from scrolling during the adjustment','Increase or lower in 5% steps and update the speaker icon, accessible label and volume percentage to reflect muted, low and high levels','Keep the system volume and application sound effects unchanged']});
+  UPC.unshift({v:'11.30.29',s:'Done',t:['Hide the desktop-only background video speaker button on Android and other non-desktop builds','If Android live-bundle download fails, offer a direct download of the matching full APK','Show actionable desktop updater bridge and timeout states, with a latest Windows release link']});
+  VERS.unshift({v:'11.30.29',d:'2026-12-15',t:'Android Update Fallback and Platform Controls',by:'Codex',n:['Restrict the background-video sound control to Electron desktop and suppress it explicitly on Android','When an Android live bundle download fails, offer the matching full APK download as a recovery path','Give desktop update checks a visible timeout and an actionable latest-release link when the installed updater bridge is missing']});
   })();
 BUGS.unshift(
   {d:'2026-12-15 18:06 (UTC+6)',v:'11.30.23',w:'Codex',a:'Overview date-range filters used colorful emoji icons that did not match the app navigation icon style',b:'The period filter data stored emoji glyphs and rendered them as text instead of using the app’s outline SVG icon language',c:'Replace each emoji with a compact outline SVG for its date range, using the same stroke weight and rounded line style as tab icons while retaining all filter behavior'},
@@ -10977,7 +10999,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.28"></script>
-<script src="sync.js?v=11.30.28"></script>
+<script src="diag.js?v=11.30.29"></script>
+<script src="sync.js?v=11.30.29"></script>
 </body>
 </html>

@@ -107,24 +107,42 @@ function versionUpdateMessage(result){
   if(!result)return lb('Update check failed.','আপডেট পরীক্ষা করা যায়নি।');
   if(result.status==='up-to-date')return lb('You are up to date','আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন')+' · v'+(result.version||APP_VERSION);
   if(result.status==='ready')return lb('Update downloaded. Choose Restart now to apply it.','আপডেট ডাউনলোড হয়েছে। প্রয়োগ করতে এখনই রিস্টার্ট নির্বাচন করুন।')+(result.version?' · v'+result.version:'');
+  if(result.status==='apk-fallback')return lb('The live update could not download. Use the Download APK prompt to install the full update.','লাইভ আপডেট ডাউনলোড হয়নি। সম্পূর্ণ আপডেট ইনস্টল করতে Download APK নির্বাচন করুন।')+(result.version?' · v'+result.version:'');
   if(result.status==='downloading')return lb('Latest version found. Downloading now; you will be prompted when it is ready.','নতুন সংস্করণ পাওয়া গেছে। ডাউনলোড হচ্ছে; প্রস্তুত হলে জানানো হবে।')+(result.version?' · v'+result.version:'');
   if(result.status==='checking')return lb('An update check is already running.','আপডেট পরীক্ষা চলছে।');
   if(result.status==='no-release')return lb('No published update is available yet.','এখনও কোনো প্রকাশিত আপডেট নেই।');
   if(result.status==='unavailable')return lb('Update service is unavailable in this app.','এই অ্যাপে আপডেট সেবা পাওয়া যাচ্ছে না।');
+  if(result.status==='desktop-bridge-missing')return lb('This desktop build cannot start the updater. Download the latest Windows Setup below.','এই ডেস্কটপ বিল্ডে আপডেট চালু হচ্ছে না। নিচে সর্বশেষ Windows Setup ডাউনলোড করুন।');
+  if(result.status==='timeout')return lb('The update server did not respond in 30 seconds. Check your connection or use the release download below.','৩০ সেকেন্ডে আপডেট সার্ভার সাড়া দেয়নি। সংযোগ পরীক্ষা করুন অথবা নিচের রিলিজ ডাউনলোড ব্যবহার করুন।');
   if(result.status==='error')return lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||'Unknown error');
   return lb('Update check failed: ','আপডেট পরীক্ষা ব্যর্থ: ')+(result.error||result.status||'Unknown error');
 }
 function checkVersionUpdate(statusEl){
   if(statusEl)statusEl.textContent=lb('Checking for the latest version…','সর্বশেষ সংস্করণ খোঁজা হচ্ছে…');
-  var task;
-  if(window.NCS_NATIVE==='android'&&typeof window.NCS_checkUpdate==='function')task=window.NCS_checkUpdate();
-  else if(window.NCS_NATIVE==='electron'&&window.NCS_ELECTRON&&typeof window.NCS_ELECTRON.checkForUpdates==='function')task=window.NCS_ELECTRON.checkForUpdates();
-  else if(typeof window.NCS_checkPwaUpdate==='function')task=window.NCS_checkPwaUpdate();
-  else task=Promise.resolve({status:'unavailable'});
-  return Promise.resolve(task).then(function(result){
-    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage(result);
+  var timer,task=Promise.resolve().then(function(){
+    if(window.NCS_NATIVE==='android'&&typeof window.NCS_checkUpdate==='function')return window.NCS_checkUpdate();
+    if(window.NCS_NATIVE==='electron')return window.NCS_ELECTRON&&typeof window.NCS_ELECTRON.checkForUpdates==='function'?window.NCS_ELECTRON.checkForUpdates():{status:'desktop-bridge-missing'};
+    if(typeof window.NCS_checkPwaUpdate==='function')return window.NCS_checkPwaUpdate();
+    return {status:'unavailable'};
+  });
+  var timeout=new Promise(function(resolve){timer=setTimeout(function(){resolve({status:'timeout'})},30000)});
+  return Promise.race([task,timeout]).then(function(result){
+    if(statusEl&&statusEl.isConnected){
+      statusEl.textContent=versionUpdateMessage(result);
+      if(result&&(['desktop-bridge-missing','timeout'].indexOf(result.status)>=0||(window.NCS_NATIVE==='electron'&&result.status==='error'))){
+        var link=document.createElement('a');
+        link.href='https://github.com/nasiropintu/ncs-accounts/releases/latest';
+        link.target='_blank';link.rel='noopener';link.textContent=lb('Download latest release','সর্বশেষ রিলিজ ডাউনলোড করুন');
+        statusEl.appendChild(document.createElement('br'));statusEl.appendChild(link);
+      }
+    }
+    return result;
   }).catch(function(error){
-    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage({status:'error',error:error&&error.message});
+    var result={status:'error',error:error&&error.message};
+    if(statusEl&&statusEl.isConnected)statusEl.textContent=versionUpdateMessage(result);
+    return result;
+  }).finally(function(){
+    clearTimeout(timer);
   });
 }
 function verUI(checkNow){

@@ -139,7 +139,8 @@ $('pick').onchange=e=>{
 $('pd').onclick=()=>shift(-1);$('nd').onclick=()=>shift(1);$('today').onclick=()=>{cur=todayIso();reset();render()};
 
 var _THEMES=['auto','light','dark','glass-dark','glass-light'];
-var _isElectron=(typeof window!=='undefined'&&window.location&&window.location.protocol==='app:');
+var _isAndroid=!!(typeof window!=='undefined'&&(window.NCS_NATIVE==='android'||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())));
+var _isElectron=!!(typeof window!=='undefined'&&!_isAndroid&&(window.NCS_NATIVE==='electron'||/Electron\//.test(navigator.userAgent)||window.location&&window.location.protocol==='app:'));
 var _vidState={files:[],folder:'',mode:'',idx:-1,syncedFolder:''};
 var _bgVideoAudioEnabled=false;
 var _bgVideoLastVolume=0.8;

@@ -182,14 +182,22 @@
             });
             return { status: 'ready', version: meta.version };
           }
-          return U.download({ url: meta.url, version: meta.version }).catch(function (e) { throw new Error('Update download: ' + errorText(e)); }).then(function (b) {
+          return U.download({ url: meta.url, version: meta.version }).then(function (b) {
             pendingVersion = meta.version;
             pendingBundleId = b.id;
-            return notice('Update ' + meta.version + ' is ready to install.', 'Restart now', function () {
+            notice('Update ' + meta.version + ' is ready to install.', 'Restart now', function () {
               U.set({ id: pendingBundleId }).catch(function (e) { notice('Could not apply update: ' + errorText(e)); });
             });
-          }).then(function () {
             return { status: 'ready', version: meta.version };
+          }).catch(function (e) {
+            var apkUrl='https://github.com/'+REPO+'/releases/download/v'+encodeURIComponent(meta.version)+'/NCS-Accounts-'+encodeURIComponent(meta.version)+'.apk';
+            notice('Live update download failed. Download the full APK instead.', 'Download APK', function () {
+              try{
+                if(P.Browser&&P.Browser.open){var opened=P.Browser.open({url:apkUrl});if(opened&&opened.catch)opened.catch(function(){window.open(apkUrl,'_system');});}
+                else window.open(apkUrl,'_system');
+              }catch(openError){window.open(apkUrl,'_system');}
+            });
+            return { status: 'apk-fallback', version: meta.version, error: errorText(e) };
           });
         });
       })

@@ -247,6 +247,7 @@ updateBtn.onclick=function(){
       result=result||{status:'error'};
       if(result.status==='up-to-date')ltoast(lb('NCS Accounts is up to date','NCS Accounts আপডেট করা আছে')+' · v'+result.version);
       else if(result.status==='ready')ltoast(lb('Update downloaded. Use the restart prompt to install it.','আপডেট ডাউনলোড হয়েছে। ইনস্টল করতে Restart now চাপুন।')+' · v'+result.version);
+      else if(result.status==='apk-fallback')ltoast(lb('Live update failed. Use the Download APK prompt to install the latest app.','লাইভ আপডেট ব্যর্থ। সর্বশেষ অ্যাপ ইনস্টল করতে Download APK নির্বাচন করুন।')+' · v'+result.version);
       else if(result.status==='no-release')ltoast(lb('No update is available right now','এখন কোনো আপডেট নেই'));
       else if(result.status==='recent')ltoast(lb('Update check was completed recently','কিছুক্ষণ আগেই আপডেট দেখা হয়েছে'));
       else if(result.status==='unavailable')ltoast(lb('Update service is unavailable in this build','এই সংস্করণে আপডেট সেবা পাওয়া যাচ্ছে না'));

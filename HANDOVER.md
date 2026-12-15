@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.28 | ncs-v125 | 2026-12-15
+# NCS Accounts — Handover | v11.30.29 | ncs-v126 | 2026-12-15
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.28** (`versionCode 113028`) |
-| **Service worker cache** | `ncs-v125` |
+| **Current version** | **v11.30.29** (`versionCode 113029`) |
+| **Service worker cache** | `ncs-v126` |
 | **Last entry** | 2026-12-15 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.29 · 2026-12-15 · Codex
+**Fix Android update recovery, desktop updater feedback and platform sound control.**
+- The background-video speaker control now requires Electron desktop and is suppressed on Android.
+- Android live-bundle download failures offer the matching full APK as a fallback; Android still requires the user to approve the APK installation.
+- Version History shows a clear error if the desktop updater bridge is missing or does not respond, with a link to the latest release.
+- Bumped app version to `11.30.29` (`versionCode 113029`) and PWA cache to `ncs-v126`.
+
 ### v11.30.28 · 2026-12-15 · Codex
 **Adjust background video volume with the mouse wheel.**
 - Scrolling over the speaker control changes the background video element volume by 5% per wheel step and prevents the page from scrolling while adjusting.
