@@ -401,10 +401,12 @@ th{color:var(--ink);font-weight:500}
  .top .ic{height:var(--hdr-ctl);width:var(--hdr-ctl);min-width:var(--hdr-ctl);display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:all .15s ease}
  .top .ic:hover,.top .ic:focus-visible{border-color:var(--acc);color:var(--acc);background:var(--soft);outline:none}
  #bgAudioToggle[hidden]{display:none!important}
- #bgAudioToggle .bg-audio-on{display:none}
- #bgAudioToggle.is-on .bg-audio-off{display:none}
+ #bgAudioToggle .bg-audio-low,#bgAudioToggle .bg-audio-on{display:none}
+ #bgAudioToggle.is-low .bg-audio-off,#bgAudioToggle.is-on .bg-audio-off{display:none}
+ #bgAudioToggle.is-low .bg-audio-low{display:block}
  #bgAudioToggle.is-on .bg-audio-on{display:block}
  #bgAudioToggle.is-on{color:var(--pos);border-color:color-mix(in srgb,var(--pos) 42%,var(--line))}
+ #bgAudioToggle.is-low{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 38%,var(--line))}
  .top-sync-pill{display:inline-flex;align-items:center;gap:7px;height:var(--hdr-ctl);padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;user-select:none;transition:all .15s ease}
  .top-sync-pill:hover{border-color:var(--acc);transform:translateY(-1px)}
  .top-sync-pill .sdot{margin:0}
@@ -2827,6 +2829,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
       </div>
         <button type="button" class="ic bg-audio-toggle" id="bgAudioToggle" aria-label="Play background video audio" title="Play background video audio" aria-pressed="false" hidden>
           <svg class="bg-audio-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
+          <svg class="bg-audio-low" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
           <svg class="bg-audio-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
         </button>
         <button type="button" class="ic" id="refresh" aria-label="Refresh current view" title="Refresh current view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.66-5.66L20 8"/><path d="M20 3v5h-5"/><path d="M20 12a8 8 0 0 1-13.66 5.66L4 16"/><path d="M4 21v-5h5"/></svg></button>
@@ -3736,20 +3739,27 @@ var _THEMES=['auto','light','dark','glass-dark','glass-light'];
 var _isElectron=(typeof window!=='undefined'&&window.location&&window.location.protocol==='app:');
 var _vidState={files:[],folder:'',mode:'',idx:-1,syncedFolder:''};
 var _bgVideoAudioEnabled=false;
+var _bgVideoLastVolume=0.8;
 function updateBgAudioButton(){
   var btn=$('bgAudioToggle'),vid=$('bgVideo');
   if(!btn)return;
   var active=!!(_isElectron&&vid&&vid.getAttribute('src')&&document.documentElement.dataset.videoActive==='1');
   btn.hidden=!active;
-  btn.classList.toggle('is-on',_bgVideoAudioEnabled&&active);
-  btn.setAttribute('aria-pressed',String(_bgVideoAudioEnabled&&active));
-  var label=_bgVideoAudioEnabled?lb('Mute background video audio','ব্যাকগ্রাউন্ড ভিডিওর অডিও বন্ধ করুন'):lb('Play background video audio','ব্যাকগ্রাউন্ড ভিডিওর অডিও চালু করুন');
+  var audible=!!(active&&_bgVideoAudioEnabled&&!vid.muted&&vid.volume>0);
+  btn.classList.toggle('is-on',audible&&vid.volume>0.5);
+  btn.classList.toggle('is-low',audible&&vid.volume<=0.5);
+  btn.setAttribute('aria-pressed',String(audible));
+  var pct=active?Math.round(vid.volume*100):0;
+  var label=audible?lb('Background video volume: '+pct+'%. Click to mute; scroll to adjust.','ব্যাকগ্রাউন্ড ভিডিওর শব্দ: '+pct+'%। বন্ধ করতে ক্লিক করুন, কম-বেশি করতে স্ক্রল করুন।'):lb('Background video muted. Click or scroll up to play audio.','ব্যাকগ্রাউন্ড ভিডিওর অডিও বন্ধ। চালাতে ক্লিক করুন বা ওপরের দিকে স্ক্রল করুন।');
   btn.setAttribute('aria-label',label);btn.title=label;
 }
 function setBgVideoAudio(enabled){
   var vid=$('bgVideo');
   _bgVideoAudioEnabled=!!enabled;
-  if(vid){vid.muted=!_bgVideoAudioEnabled;vid.volume=0.8;}
+  if(vid){
+    if(_bgVideoAudioEnabled&&vid.volume<=0)vid.volume=_bgVideoLastVolume||0.8;
+    vid.muted=!_bgVideoAudioEnabled;
+  }
   updateBgAudioButton();
   if(_bgVideoAudioEnabled&&vid){
     var p=vid.play();
@@ -3850,7 +3860,7 @@ function playBgVideoIndex(idx){
     }
   };
   document.documentElement.dataset.videoActive='1';
-  vid.muted=!audioWasEnabled;vid.volume=0.8;
+  vid.muted=!audioWasEnabled;vid.volume=_bgVideoLastVolume;
   if(vid.getAttribute('src')!==src){
     vid.setAttribute('src',src);
     vid.load();
@@ -3949,6 +3959,21 @@ function applyTheme(){
   var btn=$('themeBtn'),panel=$('tppPanel'),wrap=$('tppWrap'),closeBtn=$('tppClose');
   var bgAudioBtn=$('bgAudioToggle');
   if(bgAudioBtn)bgAudioBtn.onclick=function(e){e.stopPropagation();setBgVideoAudio(!_bgVideoAudioEnabled);};
+  if(bgAudioBtn)bgAudioBtn.addEventListener('wheel',function(e){
+    var vid=$('bgVideo');
+    if(bgAudioBtn.hidden||!vid||!vid.getAttribute('src'))return;
+    e.preventDefault();e.stopPropagation();
+    if(!e.deltaY)return;
+    if(e.deltaY<0&&!_bgVideoAudioEnabled)setBgVideoAudio(true);
+    if(!_bgVideoAudioEnabled||vid.muted)return;
+    var delta=Math.abs(e.deltaY);
+    if(e.deltaMode===1)delta*=16;else if(e.deltaMode===2)delta*=window.innerHeight;
+    var steps=Math.min(5,Math.max(1,Math.round(delta/100)));
+    vid.volume=Math.max(0,Math.min(1,vid.volume+(e.deltaY<0?1:-1)*steps*0.05));
+    if(vid.volume>0){_bgVideoLastVolume=vid.volume;vid.muted=false;}
+    else{vid.muted=true;_bgVideoAudioEnabled=false;}
+    updateBgAudioButton();
+  },{passive:false});
   if(!btn||!panel) return;
   var panelHome=panel.parentNode,portal=false;
   /* Always portal to body — escapes the .top backdrop-filter stacking context on all sizes */
@@ -10507,7 +10532,7 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.27';
+  APP_VERSION='11.30.28';
   UPC.unshift({v:'11.30.18',s:'Done',t:['Android update checks now use an explicit text response type, timeouts and JSON validation','Update errors identify whether GitHub metadata, updater status, or bundle download failed','Android now shows the specific update-check error instead of the generic internet message']});
   VERS.unshift({v:'11.30.18',d:'2026-12-14',t:'Diagnose Android Live Update Failures',by:'Codex',n:['Set explicit native HTTP response type and timeouts for GitHub release metadata requests','Validate GitHub update JSON and label metadata, updater-state, and bundle-download failures separately','Display the actual safe error detail in the Android update result']});
   UPC.unshift({v:'11.30.17',s:'Done',t:['Fixed Windows Google sign-in by exchanging the PKCE authorization code through Apps Script','Kept the Desktop OAuth client secret in Apps Script Script Properties; it is not bundled in the EXE or APK','Preserved Android ID-token sign-in and added clear guidance when Desktop OAuth properties are missing']});
@@ -10704,6 +10729,8 @@ function saveCheck(){if(document.documentElement.dataset.rm)return;var d=documen
   VERS.unshift({v:'11.30.26',d:'2026-12-15',t:'Version History Update Check',by:'Codex',n:['Make the Version History card force an update check and open the current version history in one action','Route Android, Windows Electron and browser/PWA apps through their existing platform update mechanisms; download or stage the latest build and retain user confirmation before applying it','Show clear update status and a retry action in the version history dialog']});
   UPC.unshift({v:'11.30.27',s:'Done',t:['Version History update checking now reports platform-specific status and retries only after a check completes','Repeated Android checks re-show the pending restart action when the latest bundle is already downloaded']});
   VERS.unshift({v:'11.30.27',d:'2026-12-15',t:'Version History Update Flow Reliability',by:'Codex',n:['Make platform update checks from Version History report current, downloading, ready, unavailable and error states','Ensure repeat Android checks can present the restart action again for a previously downloaded pending bundle']});
+  UPC.unshift({v:'11.30.28',s:'Done',t:['Scroll over the background audio control to adjust only the video player volume in 5% steps','The speaker icon and accessible label reflect muted, low and high volume levels']});
+  VERS.unshift({v:'11.30.28',d:'2026-12-15',t:'Mouse-Wheel Background Volume Control',by:'Codex',n:['Adjust only the background video element volume when scrolling over its header speaker control; prevent the page from scrolling during the adjustment','Increase or lower in 5% steps and update the speaker icon, accessible label and volume percentage to reflect muted, low and high levels','Keep the system volume and application sound effects unchanged']});
   })();
 BUGS.unshift(
   {d:'2026-12-15 18:06 (UTC+6)',v:'11.30.23',w:'Codex',a:'Overview date-range filters used colorful emoji icons that did not match the app navigation icon style',b:'The period filter data stored emoji glyphs and rendered them as text instead of using the app’s outline SVG icon language',c:'Replace each emoji with a compact outline SVG for its date range, using the same stroke weight and rounded line style as tab icons while retaining all filter behavior'},
@@ -10950,7 +10977,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.27"></script>
-<script src="sync.js?v=11.30.27"></script>
+<script src="diag.js?v=11.30.28"></script>
+<script src="sync.js?v=11.30.28"></script>
 </body>
 </html>

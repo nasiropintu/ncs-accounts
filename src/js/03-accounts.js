@@ -142,20 +142,27 @@ var _THEMES=['auto','light','dark','glass-dark','glass-light'];
 var _isElectron=(typeof window!=='undefined'&&window.location&&window.location.protocol==='app:');
 var _vidState={files:[],folder:'',mode:'',idx:-1,syncedFolder:''};
 var _bgVideoAudioEnabled=false;
+var _bgVideoLastVolume=0.8;
 function updateBgAudioButton(){
   var btn=$('bgAudioToggle'),vid=$('bgVideo');
   if(!btn)return;
   var active=!!(_isElectron&&vid&&vid.getAttribute('src')&&document.documentElement.dataset.videoActive==='1');
   btn.hidden=!active;
-  btn.classList.toggle('is-on',_bgVideoAudioEnabled&&active);
-  btn.setAttribute('aria-pressed',String(_bgVideoAudioEnabled&&active));
-  var label=_bgVideoAudioEnabled?lb('Mute background video audio','ব্যাকগ্রাউন্ড ভিডিওর অডিও বন্ধ করুন'):lb('Play background video audio','ব্যাকগ্রাউন্ড ভিডিওর অডিও চালু করুন');
+  var audible=!!(active&&_bgVideoAudioEnabled&&!vid.muted&&vid.volume>0);
+  btn.classList.toggle('is-on',audible&&vid.volume>0.5);
+  btn.classList.toggle('is-low',audible&&vid.volume<=0.5);
+  btn.setAttribute('aria-pressed',String(audible));
+  var pct=active?Math.round(vid.volume*100):0;
+  var label=audible?lb('Background video volume: '+pct+'%. Click to mute; scroll to adjust.','ব্যাকগ্রাউন্ড ভিডিওর শব্দ: '+pct+'%। বন্ধ করতে ক্লিক করুন, কম-বেশি করতে স্ক্রল করুন।'):lb('Background video muted. Click or scroll up to play audio.','ব্যাকগ্রাউন্ড ভিডিওর অডিও বন্ধ। চালাতে ক্লিক করুন বা ওপরের দিকে স্ক্রল করুন।');
   btn.setAttribute('aria-label',label);btn.title=label;
 }
 function setBgVideoAudio(enabled){
   var vid=$('bgVideo');
   _bgVideoAudioEnabled=!!enabled;
-  if(vid){vid.muted=!_bgVideoAudioEnabled;vid.volume=0.8;}
+  if(vid){
+    if(_bgVideoAudioEnabled&&vid.volume<=0)vid.volume=_bgVideoLastVolume||0.8;
+    vid.muted=!_bgVideoAudioEnabled;
+  }
   updateBgAudioButton();
   if(_bgVideoAudioEnabled&&vid){
     var p=vid.play();
@@ -256,7 +263,7 @@ function playBgVideoIndex(idx){
     }
   };
   document.documentElement.dataset.videoActive='1';
-  vid.muted=!audioWasEnabled;vid.volume=0.8;
+  vid.muted=!audioWasEnabled;vid.volume=_bgVideoLastVolume;
   if(vid.getAttribute('src')!==src){
     vid.setAttribute('src',src);
     vid.load();
@@ -355,6 +362,21 @@ function applyTheme(){
   var btn=$('themeBtn'),panel=$('tppPanel'),wrap=$('tppWrap'),closeBtn=$('tppClose');
   var bgAudioBtn=$('bgAudioToggle');
   if(bgAudioBtn)bgAudioBtn.onclick=function(e){e.stopPropagation();setBgVideoAudio(!_bgVideoAudioEnabled);};
+  if(bgAudioBtn)bgAudioBtn.addEventListener('wheel',function(e){
+    var vid=$('bgVideo');
+    if(bgAudioBtn.hidden||!vid||!vid.getAttribute('src'))return;
+    e.preventDefault();e.stopPropagation();
+    if(!e.deltaY)return;
+    if(e.deltaY<0&&!_bgVideoAudioEnabled)setBgVideoAudio(true);
+    if(!_bgVideoAudioEnabled||vid.muted)return;
+    var delta=Math.abs(e.deltaY);
+    if(e.deltaMode===1)delta*=16;else if(e.deltaMode===2)delta*=window.innerHeight;
+    var steps=Math.min(5,Math.max(1,Math.round(delta/100)));
+    vid.volume=Math.max(0,Math.min(1,vid.volume+(e.deltaY<0?1:-1)*steps*0.05));
+    if(vid.volume>0){_bgVideoLastVolume=vid.volume;vid.muted=false;}
+    else{vid.muted=true;_bgVideoAudioEnabled=false;}
+    updateBgAudioButton();
+  },{passive:false});
   if(!btn||!panel) return;
   var panelHome=panel.parentNode,portal=false;
   /* Always portal to body — escapes the .top backdrop-filter stacking context on all sizes */

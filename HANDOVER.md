@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.27 | ncs-v124 | 2026-12-15
+# NCS Accounts — Handover | v11.30.28 | ncs-v125 | 2026-12-15
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.27** (`versionCode 113027`) |
-| **Service worker cache** | `ncs-v124` |
+| **Current version** | **v11.30.28** (`versionCode 113028`) |
+| **Service worker cache** | `ncs-v125` |
 | **Last entry** | 2026-12-15 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.28 · 2026-12-15 · Codex
+**Adjust background video volume with the mouse wheel.**
+- Scrolling over the speaker control changes the background video element volume by 5% per wheel step and prevents the page from scrolling while adjusting.
+- The icon and accessible label reflect muted, low and high volume states; this never changes system volume or the app sound-effects preference.
+- Bumped app version to `11.30.28` (`versionCode 113028`) and PWA cache to `ncs-v125`.
+
 ### v11.30.27 · 2026-12-15 · Codex
 **Harden the Version History update flow.**
 - Added platform-specific update status and a retry button to the Version History dialog; clicking its More card starts a forced check.
