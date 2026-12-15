@@ -1452,6 +1452,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 :root[data-theme="glass-dark"] #vPos .pos-cart,
 :root[data-theme="glass-dark"] #vPos .pos-products,
 :root[data-theme="glass-dark"] .top,
+:root[data-theme="glass-dark"] .tabs,
 :root[data-theme="glass-light"] .card,
 :root[data-theme="glass-light"] .stat,
 :root[data-theme="glass-light"] .stats .stat,
@@ -1473,7 +1474,8 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 :root[data-theme="glass-light"] #fsec,
 :root[data-theme="glass-light"] #vPos .pos-cart,
 :root[data-theme="glass-light"] #vPos .pos-products,
-:root[data-theme="glass-light"] .top{
+:root[data-theme="glass-light"] .top,
+:root[data-theme="glass-light"] .tabs{
   background:var(--gcard)!important;
   -webkit-backdrop-filter:var(--gblu)!important;
   backdrop-filter:var(--gblu)!important;
@@ -1481,24 +1483,6 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
   box-shadow:var(--sh)!important;
   color:var(--ink)!important
 }
-:root[data-theme="glass-dark"] .tabs,
-:root[data-theme="glass-light"] .tabs{
-  background:rgba(12,18,32,0.70)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
-  backdrop-filter:blur(18px) saturate(155%)!important;
-  border:1px solid rgba(255,255,255,0.14)!important;
-  box-shadow:0 12px 34px rgba(0,0,0,0.34),inset 0 1px 0 rgba(255,255,255,0.12)!important;
-  color:var(--ink)!important
-}
-:root[data-theme="glass-light"] .tabs{
-  background:rgba(237,245,253,0.76)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(165%)!important;
-  backdrop-filter:blur(18px) saturate(165%)!important;
-  border:1px solid rgba(255,255,255,0.78)!important;
-  box-shadow:0 12px 34px rgba(15,23,42,0.16),inset 0 1px 0 rgba(255,255,255,0.84)!important;
-  color:var(--ink)!important
-}
-
 /* ============================================================
    2. INNER CARDS — shadow only, no backdrop-filter stacking
    These live inside a parent glass card; a second blur layer

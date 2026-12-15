@@ -1415,6 +1415,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 :root[data-theme="glass-dark"] #vPos .pos-cart,
 :root[data-theme="glass-dark"] #vPos .pos-products,
 :root[data-theme="glass-dark"] .top,
+:root[data-theme="glass-dark"] .tabs,
 :root[data-theme="glass-light"] .card,
 :root[data-theme="glass-light"] .stat,
 :root[data-theme="glass-light"] .stats .stat,
@@ -1436,7 +1437,8 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 :root[data-theme="glass-light"] #fsec,
 :root[data-theme="glass-light"] #vPos .pos-cart,
 :root[data-theme="glass-light"] #vPos .pos-products,
-:root[data-theme="glass-light"] .top{
+:root[data-theme="glass-light"] .top,
+:root[data-theme="glass-light"] .tabs{
   background:var(--gcard)!important;
   -webkit-backdrop-filter:var(--gblu)!important;
   backdrop-filter:var(--gblu)!important;
@@ -1444,18 +1446,6 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
   box-shadow:var(--sh)!important;
   color:var(--ink)!important
 }
-:root[data-theme="glass-dark"] .tabs,
-:root[data-theme="glass-light"] .tabs,
-:root[data-theme="glass-dark"] .tabs:hover,
-:root[data-theme="glass-light"] .tabs:hover{
-  background:transparent!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-  border:0!important;
-  box-shadow:none!important;
-  color:var(--ink)!important
-}
-
 /* ============================================================
    2. INNER CARDS — shadow only, no backdrop-filter stacking
    These live inside a parent glass card; a second blur layer
