@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.21 | ncs-v118 | 2026-12-15
+# NCS Accounts — Handover | v11.30.22 | ncs-v119 | 2026-12-15
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.21** (`versionCode 113021`) |
-| **Service worker cache** | `ncs-v118` |
+| **Current version** | **v11.30.22** (`versionCode 113022`) |
+| **Service worker cache** | `ncs-v119` |
 | **Last entry** | 2026-12-15 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -369,6 +369,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.22 · 2026-12-15 · Codex
+**Keep header menus above page cards and polish the navigation rail.**
+- Raised the header layer above page content, including the video-background theme, while preserving higher layers for dialogs and the lock screen. This fixes both the role selector and prayer schedule card being obscured by dashboard cards.
+- Desktop tab navigation stays compact on hover and keyboard focus rather than expanding over dashboard cards. Native hover titles, accessible names, visible focus and selected-page styling remain.
+- Added frosted translucent surfaces to the tabs in Glass Dark and Glass Light.
+- Bumped app version to `11.30.22` (`versionCode 113022`) and PWA cache to `ncs-v119`.
+- Build, version consistency and whitespace checks completed; tests, visual acceptance and GitHub Actions release verification remain pending.
+
 ### v11.30.21 · 2026-12-15 · Codex
 **Repair mobile header overflow, desktop keyboard navigation and POS phone flow.**
 - Dashboard period filters wrap into a four-column grid on narrow screens; touch devices open the full prayer schedule dialog without retaining the hover preview over dashboard controls.
@@ -801,6 +809,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+
+### v11.30.22 · 2026-12-15 · Codex
+- **Symptom:** account and prayer menus appeared behind dashboard cards, the desktop tab rail expanded over cards on hover, and glass themes lacked a glass tab surface.
+- **Cause:** header-owned overlays were trapped in a lowered header stacking layer; the fixed nav widened over page content; glass-specific tab rules removed the surface and blur.
+- **Fix:** keep the header above page cards but below dialogs and lock screens; keep the tab rail compact and retain accessible names/native titles; apply a translucent blurred surface in both glass themes.
 
 ### v11.30.21 · 2026-12-15 · Codex
 - **Symptom:** dashboard period controls were clipped on phone widths; prayer preview could cover the filters on touch; keyboard focus did not expand desktop navigation labels; the POS cart occupied too much of the initial phone view.

@@ -90,11 +90,11 @@ The priorities below are adjusted from the report where its evidence or impact d
 
 ### Phase 3 — Repair narrow-screen header and navigation (P2)
 
-**Implementation status:** Phase 3A–3C are implemented in source candidate v11.30.21. Visual acceptance at 320–380 px, landscape, desktop keyboard-only review, and GitHub Actions release verification remain pending.
+**Implementation status:** Phase 3A–3C are implemented in source candidate v11.30.22. Visual acceptance at 320–380 px, landscape, desktop keyboard-only review, glass-theme review, and GitHub Actions release verification remain pending.
 
 #### 3A. Header screenshots
 
-**Observed:** At narrow width, date-range pills are clipped. In the second screenshot, period controls overlap the prayer-times popover.
+**Observed:** At narrow width, date-range pills are clipped. In the screenshots, the account selector and prayer card can appear behind dashboard cards.
 
 **Implementation approach:** keep the role/shop control and essential header actions reachable; wrap dashboard date controls into a responsive grid on narrow screens. On touch devices, open the full prayer schedule dialog from the prayer control and suppress the smaller hover preview that covered the period filters.
 
@@ -104,9 +104,9 @@ The priorities below are adjusted from the report where its evidence or impact d
 
 **Finding:** Desktop navigation expands labels on pointer hover, with no matching focus-triggered expansion in the reviewed CSS.
 
-**Implementation approach:** expand the compact desktop navigation when it receives keyboard focus, provide a visible focus ring, add accessible tab names and expose the selected destination as the current page. Keep the selected-state marker visible independently of its color.
+**Implementation approach:** keep the desktop navigation rail compact on hover and keyboard focus so it does not expand over dashboard cards. Retain native tab titles, accessible names, visible focus, a selected-page marker independent of color, and add glass surfaces for both glass themes.
 
-**Acceptance criteria:** keyboard-only users can identify and activate every destination; focus and selected states remain visible in all supported themes.
+**Acceptance criteria:** keyboard-only users can activate every destination and identify it through its accessible name; focus and selected states remain visible in all supported themes without opening a wide panel over page content.
 
 #### 3C. POS mobile task order
 
@@ -141,7 +141,7 @@ Deliver as individually reviewable improvements after the risk fixes:
 
 ## 3. Release strategy
 
-Keep future phases in separate changesets where practical. The current uncommitted v11.30.21 candidate carries forward the prepared Phase 1 and Phase 2 changes together with Phase 3; validate all three phases before releasing this cumulative candidate.
+Keep future phases in separate changesets where practical. The current uncommitted v11.30.22 candidate carries forward the prepared Phase 1 and Phase 2 changes together with Phase 3; validate all three phases before releasing this cumulative candidate.
 
 1. **Security release:** Phase 1 only.
 2. **Data-action release:** Phase 2A–2C under the approved Admin-with-reason stock policy; keep Accounts calculations unchanged.

@@ -439,7 +439,7 @@ th{color:var(--ink);font-weight:500}
    gap: 6px;
    padding: 8px 5px;
    z-index: 50;
-   transition: width .22s cubic-bezier(.16,1,.3,1), box-shadow .22s ease;
+   transition: box-shadow .22s ease;
    overflow: hidden;
  }
  .tabs::before{display:none!important}
@@ -448,9 +448,9 @@ th{color:var(--ink);font-weight:500}
  .tabs button svg{flex:none;width:22px;height:22px}
  .tabs button.on{background:var(--soft);color:var(--acc);font-weight:600}
  .tabs button.on::after{content:"";position:absolute;left:2px;top:10px;bottom:10px;width:3px;border-radius:6px;background:var(--acc)}
- .tabs:hover,.tabs:focus-within{width:190px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
- .tabs:hover button .t-lbl,.tabs:focus-within button .t-lbl{display:inline;opacity:1}
- .tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;z-index:1}
+ .tabs:hover,.tabs:focus-within{width:54px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
+ .tabs button:hover:not(.on){background:var(--soft);color:var(--acc)}
+ .tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px;z-index:1}
  .top{max-width:1208px}
  .wrap{max-width:1240px;padding-top:20px}}
 
@@ -1469,14 +1469,20 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
   color:var(--ink)!important
 }
 :root[data-theme="glass-dark"] .tabs,
-:root[data-theme="glass-light"] .tabs,
-:root[data-theme="glass-dark"] .tabs:hover,
-:root[data-theme="glass-light"] .tabs:hover{
-  background:transparent!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-  border:0!important;
-  box-shadow:none!important;
+:root[data-theme="glass-light"] .tabs{
+  background:rgba(12,18,32,0.70)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+  backdrop-filter:blur(18px) saturate(155%)!important;
+  border:1px solid rgba(255,255,255,0.14)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,0.34),inset 0 1px 0 rgba(255,255,255,0.12)!important;
+  color:var(--ink)!important
+}
+:root[data-theme="glass-light"] .tabs{
+  background:rgba(237,245,253,0.76)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(165%)!important;
+  backdrop-filter:blur(18px) saturate(165%)!important;
+  border:1px solid rgba(255,255,255,0.78)!important;
+  box-shadow:0 12px 34px rgba(15,23,42,0.16),inset 0 1px 0 rgba(255,255,255,0.84)!important;
   color:var(--ink)!important
 }
 
@@ -2670,6 +2676,10 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 #lk.auth-lock .auth-recovery-code{border:1px solid rgba(255,194,74,.35);background:rgba(255,194,74,.08);border-radius:14px;padding:18px;text-align:center;color:#ffd06b;font-size:27px;letter-spacing:.2em;font-weight:800}
 @media(max-width:480px){#lk.auth-lock .auth-screen{padding:14px 12px}#lk.auth-lock .auth-card{border-radius:23px;padding:24px 21px}#lk.auth-lock .auth-brand{margin-bottom:27px}#lk.auth-lock .auth-heading h1{font-size:24px}}
 @media(max-height:650px){#lk.auth-lock .auth-screen{justify-content:flex-start}#lk.auth-lock .auth-card{margin:auto 0;padding-top:22px;padding-bottom:22px}#lk.auth-lock .auth-brand{margin-bottom:20px}#lk.auth-lock .auth-footer{margin-top:17px}}
+
+/* Header-owned role and prayer menus must paint above page cards in every theme. Dialogs and the lock screen retain higher layers. */
+.top{z-index:100}
+:root[data-video-active="1"] .top{z-index:100}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F766E"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -10411,7 +10421,7 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.21';
+  APP_VERSION='11.30.22';
   UPC.unshift({v:'11.30.18',s:'Done',t:['Android update checks now use an explicit text response type, timeouts and JSON validation','Update errors identify whether GitHub metadata, updater status, or bundle download failed','Android now shows the specific update-check error instead of the generic internet message']});
   VERS.unshift({v:'11.30.18',d:'2026-12-14',t:'Diagnose Android Live Update Failures',by:'Codex',n:['Set explicit native HTTP response type and timeouts for GitHub release metadata requests','Validate GitHub update JSON and label metadata, updater-state, and bundle-download failures separately','Display the actual safe error detail in the Android update result']});
   UPC.unshift({v:'11.30.17',s:'Done',t:['Fixed Windows Google sign-in by exchanging the PKCE authorization code through Apps Script','Kept the Desktop OAuth client secret in Apps Script Script Properties; it is not bundled in the EXE or APK','Preserved Android ID-token sign-in and added clear guidance when Desktop OAuth properties are missing']});
@@ -10596,8 +10606,11 @@ function saveCheck(){if(document.documentElement.dataset.rm)return;var d=documen
   VERS.unshift({v:'11.30.20',d:'2026-12-15',t:'Reliable Restore, Stock Override and Accounts Scope',by:'Codex',n:['Validate and preview imported records, preserve local staff/session/preferences, write and verify a recoverable pre-restore snapshot, then await state persistence','Recheck tracked sale stock at checkout and immediately before mutation; permit Admin override only with a reason recorded on the bill and audit log','Label selected-day headline totals separately from the current Accounts table scope without changing financial calculations']});
   UPC.unshift({v:'11.30.21',s:'Done',t:['Dashboard date filters wrap into a visible grid on narrow screens','Touch prayer controls open the full dialog without a hover preview covering date filters','Desktop navigation expands on keyboard focus with visible focus and current-page states','Mobile POS keeps cart review available in a compact collapsible summary']});
   VERS.unshift({v:'11.30.21',d:'2026-12-15',t:'Responsive Header, Keyboard Navigation and Mobile Counter Flow',by:'Codex',n:['Wrap dashboard period controls into four columns on narrow screens and prevent the touch prayer preview from covering them; the full prayer schedule remains available in its dialog','Expand the desktop navigation rail on keyboard focus, provide visible focus rings, and expose each tab label and current page to assistive technology','Collapse POS cart lines by default on phones, with a clear Review cart / Hide cart control and a retained total and charge action']});
+  UPC.unshift({v:'11.30.22',s:'Done',t:['Kept the role selector and prayer card above dashboard content in every theme','Stopped desktop tab navigation from expanding across cards on hover or keyboard focus; native hover titles and accessible names remain','Added frosted glass backgrounds to the tab rail in both glass themes']});
+  VERS.unshift({v:'11.30.22',d:'2026-12-15',t:'Header Layering and Glass Navigation Polish',by:'Codex',n:['Raise the header stacking layer above dashboard content, including video-background themes, while preserving higher layers for app dialogs and the lock screen','Keep the desktop tab rail compact on hover and focus so it does not cover page cards; retain native hover titles, accessible names, focus indication and selected-page styling','Apply translucent blurred glass surfaces, subtle borders and inset highlights to the navigation in Glass Dark and Glass Light']});
   })();
 BUGS.unshift(
+  {d:'2026-12-15 13:40 (UTC+6)',v:'11.30.22',w:'Codex',a:'The account role selector and prayer schedule card opened behind dashboard cards; the desktop tab rail expanded across and obscured those cards; glass themes showed no frosted navigation surface',b:'The header creates a stacking context for backdrop effects, and video-background styling lowered the header below sibling content while its menus remained inside it; hover/focus widened the fixed rail over the page; glass styling explicitly cleared the tabs surface',c:'Raise the header stacking level above page content for every theme, including video backgrounds, while keeping app dialogs and lock screens above it; keep the desktop rail compact and use accessible names/native titles; restore translucent blurred glass backgrounds in Glass Dark and Glass Light'},
   {d:'2026-12-15 13:30 (UTC+6)',v:'11.30.21',w:'Codex',a:'Dashboard date filters clipped horizontally on narrow screens; the prayer hover preview could cover them on touch devices; keyboard users could focus desktop navigation icons without seeing their labels; the tall POS cart pushed product search down the phone screen',b:'The dashboard filter row was forced into a horizontal scroller; mobile focus kept the hover preview visible; desktop navigation expanded only on pointer hover; full cart lines remained expanded on mobile',c:'Display date filters as a responsive grid on narrow screens and suppress the touch hover preview while retaining the full prayer dialog; expand navigation on focus-within and add accessible labels/current-page state; collapse POS cart lines on phones behind an explicit review toggle'},
   {d:'2026-12-15 13:13 (UTC+6)',v:'11.30.20',w:'Codex',a:'Restore could claim success before data finished saving and lacked a durable pre-restore recovery point; POS checkout could oversell tracked products without explicit approval; Accounts rows and headline totals could describe different date scopes without saying so',b:'Restore replaced state and called save() without awaiting its result; checkout trusted cart quantities instead of checking current stock; the Accounts table broadened to filtered dates while summary cards continued using the selected day',c:'Preview and validate restores, verify a pre-restore copy in IndexedDB or localStorage, preserve this device’s staff/session/preferences, await persistence and report failure; require an Admin reason for a current stock shortage and verify it again before saving; label the day scope and table scope/count while leaving calculations unchanged'},
   {d:'2026-12-14 23:54 (UTC+6)',v:'11.30.19',w:'Codex',a:'A signed-in user could change the header role without PIN verification, including selecting Manager which directly became Admin',b:'The header handler assigned U.role and U.name from a menu choice and rebuilt privileged tabs without authenticating a staff account',c:'Require the PIN of an active account in the selected role before switching identity, use the existing failed-PIN lockout, log and persist the authenticated switch, and remove the Manager-to-Admin mapping'},
@@ -10798,7 +10811,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.21"></script>
-<script src="sync.js?v=11.30.21"></script>
+<script src="diag.js?v=11.30.22"></script>
+<script src="sync.js?v=11.30.22"></script>
 </body>
 </html>

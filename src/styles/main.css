@@ -431,7 +431,7 @@ th{color:var(--ink);font-weight:500}
    gap: 6px;
    padding: 8px 5px;
    z-index: 50;
-   transition: width .22s cubic-bezier(.16,1,.3,1), box-shadow .22s ease;
+   transition: box-shadow .22s ease;
    overflow: hidden;
  }
  .tabs::before{display:none!important}
@@ -440,9 +440,9 @@ th{color:var(--ink);font-weight:500}
  .tabs button svg{flex:none;width:22px;height:22px}
  .tabs button.on{background:var(--soft);color:var(--acc);font-weight:600}
  .tabs button.on::after{content:"";position:absolute;left:2px;top:10px;bottom:10px;width:3px;border-radius:6px;background:var(--acc)}
- .tabs:hover,.tabs:focus-within{width:190px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
- .tabs:hover button .t-lbl,.tabs:focus-within button .t-lbl{display:inline;opacity:1}
- .tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;z-index:1}
+ .tabs:hover,.tabs:focus-within{width:54px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
+ .tabs button:hover:not(.on){background:var(--soft);color:var(--acc)}
+ .tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px;z-index:1}
  .top{max-width:1208px}
  .wrap{max-width:1240px;padding-top:20px}}
 
@@ -1461,14 +1461,20 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
   color:var(--ink)!important
 }
 :root[data-theme="glass-dark"] .tabs,
-:root[data-theme="glass-light"] .tabs,
-:root[data-theme="glass-dark"] .tabs:hover,
-:root[data-theme="glass-light"] .tabs:hover{
-  background:transparent!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-  border:0!important;
-  box-shadow:none!important;
+:root[data-theme="glass-light"] .tabs{
+  background:rgba(12,18,32,0.70)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+  backdrop-filter:blur(18px) saturate(155%)!important;
+  border:1px solid rgba(255,255,255,0.14)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,0.34),inset 0 1px 0 rgba(255,255,255,0.12)!important;
+  color:var(--ink)!important
+}
+:root[data-theme="glass-light"] .tabs{
+  background:rgba(237,245,253,0.76)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(165%)!important;
+  backdrop-filter:blur(18px) saturate(165%)!important;
+  border:1px solid rgba(255,255,255,0.78)!important;
+  box-shadow:0 12px 34px rgba(15,23,42,0.16),inset 0 1px 0 rgba(255,255,255,0.84)!important;
   color:var(--ink)!important
 }
 
@@ -2662,3 +2668,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 #lk.auth-lock .auth-recovery-code{border:1px solid rgba(255,194,74,.35);background:rgba(255,194,74,.08);border-radius:14px;padding:18px;text-align:center;color:#ffd06b;font-size:27px;letter-spacing:.2em;font-weight:800}
 @media(max-width:480px){#lk.auth-lock .auth-screen{padding:14px 12px}#lk.auth-lock .auth-card{border-radius:23px;padding:24px 21px}#lk.auth-lock .auth-brand{margin-bottom:27px}#lk.auth-lock .auth-heading h1{font-size:24px}}
 @media(max-height:650px){#lk.auth-lock .auth-screen{justify-content:flex-start}#lk.auth-lock .auth-card{margin:auto 0;padding-top:22px;padding-bottom:22px}#lk.auth-lock .auth-brand{margin-bottom:20px}#lk.auth-lock .auth-footer{margin-top:17px}}
+
+/* Header-owned role and prayer menus must paint above page cards in every theme. Dialogs and the lock screen retain higher layers. */
+.top{z-index:100}
+:root[data-video-active="1"] .top{z-index:100}
