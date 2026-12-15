@@ -1,7 +1,7 @@
 # NCS Accounts — UI/UX and Risk Fix Development Plan
 
 **Basis:** Whole-app UI/UX audit supplied for v11.30.18, current repository source review, and the two supplied header screenshots.  
-**Status:** Proposed plan; no application changes have been made.  
+**Status:** Phase 1–3 changes are implemented in source candidate v11.30.24; runtime acceptance and GitHub Actions release verification remain pending. Phases 4–5 remain planned.
 **Goal:** Resolve confirmed authorization, persistence, and usability risks in small, reviewable releases while preserving accounting behavior and existing shop data.
 
 ## 1. Planning decisions
@@ -90,7 +90,7 @@ The priorities below are adjusted from the report where its evidence or impact d
 
 ### Phase 3 — Repair narrow-screen header and navigation (P2)
 
-**Implementation status:** Phase 3A–3C are implemented in source candidate v11.30.22. Visual acceptance at 320–380 px, landscape, desktop keyboard-only review, glass-theme review, and GitHub Actions release verification remain pending.
+**Implementation status:** Phase 3A–3C are implemented in source candidate v11.30.23. Visual acceptance at 320–380 px, landscape, desktop keyboard-only review, glass-theme review, and GitHub Actions release verification remain pending.
 
 #### 3A. Header screenshots
 
@@ -133,6 +133,7 @@ Deliver as individually reviewable improvements after the risk fixes:
 - Product entry: field-level validation, deliberate zero-price handling, normalized duplicate-barcode feedback, and disambiguation when a search has multiple matches.
 - Mobile transaction tables: prioritize key fields in a compact row/card while retaining complete details and desktop/print output.
 - Home dashboard: label selected-period, today, last-seven-days, and current-balance scopes; localize primary labels and empty states.
+- Date-filter icons: use the same minimal outline SVG style as the navigation tabs. Implemented for Overview period filters in v11.30.23.
 - More section: group tools by user goal and identify role-restricted actions.
 - Diagnostics and force logout: disclose impact and what data will be copied/shared before the action.
 - Themes: confirm the supported theme set, then align UI and handover documentation.
@@ -141,7 +142,7 @@ Deliver as individually reviewable improvements after the risk fixes:
 
 ## 3. Release strategy
 
-Keep future phases in separate changesets where practical. The current uncommitted v11.30.22 candidate carries forward the prepared Phase 1 and Phase 2 changes together with Phase 3; validate all three phases before releasing this cumulative candidate.
+Keep future phases in separate changesets where practical. The current v11.30.24 candidate carries forward the prepared Phase 1 and Phase 2 changes together with Phase 3; validate all three phases before releasing this cumulative candidate.
 
 1. **Security release:** Phase 1 only.
 2. **Data-action release:** Phase 2A–2C under the approved Admin-with-reason stock policy; keep Accounts calculations unchanged.

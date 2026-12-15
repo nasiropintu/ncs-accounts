@@ -1,15 +1,25 @@
 /* ---------- 06-home: Dashboard Overview, Icon Filters & Salat Module ---------- */
 
 const PER = [
-  ['today', '📅', 'Today', 'আজ'],
-  ['yest', '⏪', 'Yesterday', 'গতকাল'],
-  ['7', '7️⃣', '7 Days', '৭ দিন'],
-  ['30', '🗓️', '1 Month', '১ মাস'],
-  ['90', '📊', '3 Months', '৩ মাস'],
-  ['180', '📈', '6 Months', '৬ মাস'],
-  ['all', '🌐', 'Overall', 'সর্বমোট'],
-  ['custom', '📆', 'Custom', 'কাস্টম']
+  ['today', 'calendarDay', 'Today', 'আজ'],
+  ['yest', 'history', 'Yesterday', 'গতকাল'],
+  ['7', 'calendarWeek', '7 Days', '৭ দিন'],
+  ['30', 'calendarMonth', '1 Month', '১ মাস'],
+  ['90', 'chartBars', '3 Months', '৩ মাস'],
+  ['180', 'chartTrend', '6 Months', '৬ মাস'],
+  ['all', 'globe', 'Overall', 'সর্বমোট'],
+  ['custom', 'calendarRange', 'Custom', 'কাস্টম']
 ];
+const PERIOD_ICONS={
+  calendarDay:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01"/>',
+  history:'<path d="M3 11a9 9 0 1 1 2.7 6.4"/><path d="M3 4v7h7"/><path d="M12 7v5l3 2"/>',
+  calendarWeek:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7 14h.01M10 14h.01M13 14h.01M16 14h.01M19 14h.01M7 17h.01M10 17h.01"/>',
+  calendarMonth:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
+  chartBars:'<path d="M4 20V5M4 20h17"/><rect x="7" y="13" width="3" height="7" rx=".5"/><rect x="12" y="9" width="3" height="11" rx=".5"/><rect x="17" y="6" width="3" height="14" rx=".5"/>',
+  chartTrend:'<path d="M3 20h18M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+  calendarRange:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M7 14h3M14 14h3M7 17h3M14 17h3"/>'
+};
 let HP = 'today', HCA = '', HCB = '';
 
 function prange(p){
@@ -914,9 +924,9 @@ function homeUI(){
   });
 
   /* Icon-based Filter Tabs */
-  $('hTabs').innerHTML = PER.map(([k, ic, en, bn]) =>
-    `<button type="button" data-p="${k}" class="${HP===k?'on':''}" title="${S.lang==='bn'?bn:en}">
-      <span class="ptab-ic">${ic}</span>
+  $('hTabs').innerHTML = PER.map(([k, icon, en, bn]) =>
+    `<button type="button" data-p="${k}" class="${HP===k?'on':''}" title="${S.lang==='bn'?bn:en}" aria-label="${S.lang==='bn'?bn:en}" aria-pressed="${HP===k?'true':'false'}">
+      <span class="ptab-ic" aria-hidden="true"><svg class="ptab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${PERIOD_ICONS[icon]}</svg></span>
       <span class="ptab-txt">${S.lang==='bn'?bn:en}</span>
     </button>`
   ).join('');

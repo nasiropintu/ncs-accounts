@@ -1108,7 +1108,8 @@ button:active{transform:scale(.97)}
 .icon-ptabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .icon-ptabs::-webkit-scrollbar{display:none}
 .icon-ptabs button{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;transition:all .15s ease}
-.ptab-ic{font-size:14px;line-height:1}
+.ptab-ic{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;color:currentColor}
+.ptab-svg{display:block;width:16px;height:16px;stroke:currentColor;stroke-width:1.8}
 
 .h-custom-bar{margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--sh);animation:slideIn .2s ease}
 .hcr-wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}

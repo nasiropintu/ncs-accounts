@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.22 | ncs-v119 | 2026-12-15
+# NCS Accounts — Handover | v11.30.24 | ncs-v121 | 2026-12-15
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.22** (`versionCode 113022`) |
-| **Service worker cache** | `ncs-v119` |
+| **Current version** | **v11.30.24** (`versionCode 113024`) |
+| **Service worker cache** | `ncs-v121` |
 | **Last entry** | 2026-12-15 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -59,6 +59,11 @@ Prepend it to **Section 8** of this document **and** to the in-app `BUGS` array.
 
 ### 0.5 Main Push and Commit Contract (permanent)
 At the completion of any task, feature or fix, always provide the full Git commands using the exact changed-file list, commit summary, and `git push origin main`. Do not replace commands with GitHub Desktop steps.
+
+### 0.5.1 Version Bump After Every Change (permanent)
+- After **every fix, change, update or upgrade**, bump `APP_VERSION` by one patch version before handoff, including documentation-only changes.
+- Keep `package.json`, `package-lock.json`, `.native-version.json` (`versionCode`), the service-worker cache, generated `index.html`, `VERS`, `UPC`, this handover and the active plan consistent as applicable. Build the web bundle and run version consistency and diff checks.
+- Every completed-work response must include the exact Git add, commit and push commands for the changed files.
 
 ```
 git add <all changed files>
@@ -180,6 +185,7 @@ GET protocol restored for `getRemote()`, `importPos()` and `importCatalog()`. `b
 
 ### Release and delivery
 1. **Every release** follows Section 0.2: bump `APP_VERSION`, add `VERS` (ascending) and `UPC`, bump `sw.js`, `package.json` and `.native-version.json`, add a Section 7 entry, run `npm run prepare-www`. **Deliver complete files, not patches.**
+40. **Every fix, change, update or upgrade is a versioned release**: follow Sections 0.2 and 0.5.1; documentation-only changes also get a patch bump.
 10. Run `node --check` before handback.
 14. **Parallel merge** is three-way. Expect conflicts in `APP_VERSION`, `VERS`, `UPC` and the `sw.js` cache.
 25. Record who built it (`by` / `w`).
@@ -369,6 +375,19 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.24 · 2026-12-15 · Codex
+**Require version bumps and Git commands after every change.**
+- Added a permanent handover rule requiring a patch version bump after every fix, change, update or upgrade, including documentation-only work.
+- Required every completed-work response to give the exact Git add, commit and push commands.
+- Bumped app version to `11.30.24` (`versionCode 113024`) and PWA cache to `ncs-v121`.
+
+### v11.30.23 · 2026-12-15 · Codex
+**Match Overview date-filter icons to the navigation line icons.**
+- Replaced the emoji period icons with consistent outline SVGs using the same stroke weight and rounded line style as the navigation tabs.
+- Kept the existing period labels, filter behavior and responsive layout.
+- Bumped app version to `11.30.23` (`versionCode 113023`) and PWA cache to `ncs-v120`.
+- Build, version consistency and whitespace checks completed; tests, visual acceptance and GitHub Actions release verification remain pending.
+
 ### v11.30.22 · 2026-12-15 · Codex
 **Keep header menus above page cards and polish the navigation rail.**
 - Raised the header layer above page content, including the video-background theme, while preserving higher layers for dialogs and the lock screen. This fixes both the role selector and prayer schedule card being obscured by dashboard cards.
@@ -809,6 +828,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+
+### v11.30.23 · 2026-12-15 · Codex
+- **Symptom:** Overview period filters used emoji symbols that looked inconsistent with the restrained navigation icons.
+- **Cause:** date-filter metadata stored colorful emoji glyphs and rendered them as text.
+- **Fix:** render each period with a compact outline SVG matching the navigation icon stroke and rounded line style; leave filter labels and actions unchanged.
 
 ### v11.30.22 · 2026-12-15 · Codex
 - **Symptom:** account and prayer menus appeared behind dashboard cards, the desktop tab rail expanded over cards on hover, and glass themes lacked a glass tab surface.
