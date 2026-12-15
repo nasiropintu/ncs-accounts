@@ -440,8 +440,9 @@ th{color:var(--ink);font-weight:500}
  .tabs button svg{flex:none;width:22px;height:22px}
  .tabs button.on{background:var(--soft);color:var(--acc);font-weight:600}
  .tabs button.on::after{content:"";position:absolute;left:2px;top:10px;bottom:10px;width:3px;border-radius:6px;background:var(--acc)}
- .tabs:hover{width:190px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
- .tabs:hover button .t-lbl{display:inline;opacity:1}
+ .tabs:hover,.tabs:focus-within{width:190px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
+ .tabs:hover button .t-lbl,.tabs:focus-within button .t-lbl{display:inline;opacity:1}
+ .tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;z-index:1}
  .top{max-width:1208px}
  .wrap{max-width:1240px;padding-top:20px}}
 
@@ -813,7 +814,9 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width:0;
 }
+.cart-review-toggle{display:none;height:30px;padding:0 9px;font-size:12px;white-space:nowrap}
 .cart-actions-quick {
   display: flex;
   align-items: center;
@@ -867,6 +870,17 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
     grid-column: 1 / -1;
     width: 100%;
   }
+}
+@media(max-width:800px){
+  #vPos .cart-review-toggle{display:inline-flex;align-items:center;justify-content:center}
+  #vPos .cart-head{gap:8px;flex-wrap:wrap}
+  #vPos .cart-actions-quick{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-lines-wrap{display:none}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar{display:flex;justify-content:flex-end;gap:8px;padding-top:6px;border-top:0}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .cart-metric:not(.cart-total-metric),
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .cart-disc-metric,
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .dcn{display:none!important}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .cart-total-metric{grid-column:auto;margin-left:0;flex:1}
 }
 
 /* Stable Counter Header */
@@ -1287,6 +1301,14 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
   .hdr-weather{padding:0;border:0;border-radius:0;background:transparent;white-space:nowrap;font-size:12px}
   .hw-icon{display:inline-flex;align-items:center;justify-content:center;color:var(--acc)}
   .hw-icon svg{display:block}
+}
+@media(max-width:899px){
+  .icon-ptabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;padding:2px 0 6px}
+  .icon-ptabs button{min-width:0;justify-content:center;padding:7px 4px;white-space:normal;text-align:center;font-size:clamp(10px,3.2vw,12px);line-height:1.2}
+}
+@media(max-width:899px) and (hover:none) and (pointer:coarse){
+  /* Touch opens the full accessible prayer dialog; suppress the hover preview that can cover dashboard controls. */
+  .hdr-prayer-popover{display:none!important}
 }
 @media(max-width:520px){
   .top{padding:8px 10px;gap:5px 6px}

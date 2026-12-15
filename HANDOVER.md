@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.20 | ncs-v117 | 2026-12-15
+# NCS Accounts — Handover | v11.30.21 | ncs-v118 | 2026-12-15
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.20** (`versionCode 113020`) |
-| **Service worker cache** | `ncs-v117` |
+| **Current version** | **v11.30.21** (`versionCode 113021`) |
+| **Service worker cache** | `ncs-v118` |
 | **Last entry** | 2026-12-15 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -369,6 +369,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.21 · 2026-12-15 · Codex
+**Repair mobile header overflow, desktop keyboard navigation and POS phone flow.**
+- Dashboard period filters wrap into a four-column grid on narrow screens; touch devices open the full prayer schedule dialog without retaining the hover preview over dashboard controls.
+- Desktop navigation labels expand on keyboard focus. Tabs expose accessible names, current-page state and a visible focus ring.
+- Mobile POS starts with a compact cart summary. Staff can open or hide cart lines through an explicit review control; the existing single Charge action remains available.
+- Bumped app version to `11.30.21` (`versionCode 113021`) and PWA cache to `ncs-v118`.
+- Build and version consistency checks completed; tests, runtime acceptance and GitHub Actions release verification remain pending.
+
 ### v11.30.20 · 2026-12-15 · Codex
 **Restore recovery, Admin stock overrides and Accounts scope labels.**
 - Restore validates known collections, previews incoming/current counts, preserves this device’s staff accounts and local session/preferences, and writes a verified pre-restore snapshot before changing state. Restore awaits persistence and leaves the recovery copy downloadable from Settings.
@@ -793,6 +801,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+
+### v11.30.21 · 2026-12-15 · Codex
+- **Symptom:** dashboard period controls were clipped on phone widths; prayer preview could cover the filters on touch; keyboard focus did not expand desktop navigation labels; the POS cart occupied too much of the initial phone view.
+- **Cause:** period controls used a non-wrapping horizontal row; focus-within exposed the hover preview on mobile; nav expansion relied on pointer hover; POS cart lines stayed expanded.
+- **Fix:** wrap period controls into a responsive grid and suppress the touch preview while retaining the full prayer dialog; expand navigation on focus and add accessible current-page and label state; collapse cart lines behind a review toggle on phones.
 
 ### v11.30.20 · 2026-12-15 · Codex
 - **Symptom:** restore could claim success before saving and had no durable pre-restore recovery point; checkout could record a tracked sale below available stock; Accounts filters could show rows from dates that differed from headline totals without identifying the scope.

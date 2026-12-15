@@ -90,11 +90,13 @@ The priorities below are adjusted from the report where its evidence or impact d
 
 ### Phase 3 — Repair narrow-screen header and navigation (P2)
 
+**Implementation status:** Phase 3A–3C are implemented in source candidate v11.30.21. Visual acceptance at 320–380 px, landscape, desktop keyboard-only review, and GitHub Actions release verification remain pending.
+
 #### 3A. Header screenshots
 
 **Observed:** At narrow width, date-range pills are clipped. In the second screenshot, period controls overlap the prayer-times popover.
 
-**Implementation approach:** inspect the header and page stacking contexts at the supplied viewport sizes. Keep the role/shop control and essential header actions reachable; allow date controls to wrap, scroll, or move to a separate row without cropping. Ensure the prayer panel and page controls occupy distinct layers and that the panel remains dismissible and usable with touch and keyboard.
+**Implementation approach:** keep the role/shop control and essential header actions reachable; wrap dashboard date controls into a responsive grid on narrow screens. On touch devices, open the full prayer schedule dialog from the prayer control and suppress the smaller hover preview that covered the period filters.
 
 **Acceptance criteria:** at 320–380 px, no essential header/date option is clipped; prayer content and period controls do not cover each other; opening/dismissing the role and prayer menus does not trap or obscure page interaction; verify portrait and landscape plus desktop layout.
 
@@ -102,7 +104,7 @@ The priorities below are adjusted from the report where its evidence or impact d
 
 **Finding:** Desktop navigation expands labels on pointer hover, with no matching focus-triggered expansion in the reviewed CSS.
 
-**Implementation approach:** give keyboard focus equivalent navigation labels, visible focus styling, and a current-view indication that is not color-only. Preserve compact pointer behavior if desired.
+**Implementation approach:** expand the compact desktop navigation when it receives keyboard focus, provide a visible focus ring, add accessible tab names and expose the selected destination as the current page. Keep the selected-state marker visible independently of its color.
 
 **Acceptance criteria:** keyboard-only users can identify and activate every destination; focus and selected states remain visible in all supported themes.
 
@@ -110,7 +112,7 @@ The priorities below are adjusted from the report where its evidence or impact d
 
 **Finding:** The cart precedes search and product browsing in document order, which may require repeated scrolling on a phone.
 
-**Implementation approach:** first measure realistic cart/catalog use at phone width. If the cost is confirmed, introduce a compact cart summary or collapsible cart while keeping review and charge steps explicit. Avoid changing transaction logic in this layout task.
+**Implementation approach:** collapse POS cart lines by default on phone widths, retaining the item count, total and single Charge action. Add a Review cart / Hide cart control so staff can inspect and edit the full cart before charging. Keep this change within presentation behavior.
 
 **Acceptance criteria:** users can search, add items, review the full cart, and charge without hidden controls or ambiguous duplicate Charge actions.
 
@@ -139,7 +141,7 @@ Deliver as individually reviewable improvements after the risk fixes:
 
 ## 3. Release strategy
 
-Keep future phases in separate changesets where practical. The current uncommitted v11.30.20 candidate carries forward the already prepared v11.30.19 Phase 1 changes together with Phase 2; validate both phases before releasing this cumulative candidate.
+Keep future phases in separate changesets where practical. The current uncommitted v11.30.21 candidate carries forward the prepared Phase 1 and Phase 2 changes together with Phase 3; validate all three phases before releasing this cumulative candidate.
 
 1. **Security release:** Phase 1 only.
 2. **Data-action release:** Phase 2A–2C under the approved Admin-with-reason stock policy; keep Accounts calculations unchanged.

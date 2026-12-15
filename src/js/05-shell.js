@@ -42,7 +42,7 @@ if($('cViewStock'))$('cViewStock').onclick=function(){switchCounterView('stock')
 
 function buildTabs(){
   const T=TABS[role()];
-  $('tabs').innerHTML=T.map(k=>`<button data-v="${k}" title="${TL[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg><span class="t-lbl">${(S.lang==='bn'&&TL_BN[k])?TL_BN[k]:TL[k]}</span></button>`).join('');
+  $('tabs').innerHTML=T.map(k=>{const label=(S.lang==='bn'&&TL_BN[k])?TL_BN[k]:TL[k];return`<button data-v="${k}" title="${label}" aria-label="${label}" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><span class="t-lbl">${label}</span></button>`}).join('');
   $('tabs').hidden=false;
   var tsubTxt=$('tsubText')||$('tsub'); if(tsubTxt) tsubTxt.textContent=(U.name.toLowerCase()===role()?'':U.name+' · ')+role();
   let saved=CUR;
@@ -57,7 +57,7 @@ function go(v){
   CUR=v;
   try{sessionStorage.setItem('ncs_active_view_v1_'+role(),v)}catch(e){}
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v'+v[0].toUpperCase()+v.slice(1)));
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.querySelectorAll('#tabs button').forEach(b=>{const active=b.dataset.v===v;b.classList.toggle('on',active);b.setAttribute('aria-current',active?'page':'false')});
   if(v==='home'){homeUI();try{applyCardSettings()}catch(e){}}
   if(v==='pos'){
     if(role()==='keeper'){$('posViewSeg').style.display='none';switchCounterView('stock')}

@@ -42,7 +42,8 @@ function renderCart(){if(role()==='keeper')C.mode='purchase';const pm=C.mode==='
   discFix();$('st').textContent=n(sub());$('tt').textContent=tk(total());discShow();
   const t=pm?'Pay ':'Charge ',c=C.lines.reduce((s,l)=>s+l.qty,0);$('bPay').textContent=t+tk(total());$('bPay').disabled=!c;$('fab').textContent=c?t+tk(total())+' · '+c+' item'+(c>1?'s':''):'Cart is empty';$('fab').disabled=!c;
   const bClr=$('bClearCart');if(bClr){bClr.style.display=c?'':'none';bClr.onclick=()=>{if(confirm(lb('Clear cart?','কার্ট খালি করবেন?'))){C.lines=[];renderCart();}};}
-  const badge=$('cartCountBadge');if(badge){badge.style.display=c?'':'none';badge.textContent=c+(S.lang==='bn'?' টি পণ্য':(' item'+(c>1?'s':'')))}}
+  const badge=$('cartCountBadge');if(badge){badge.style.display=c?'':'none';badge.textContent=c+(S.lang==='bn'?' টি পণ্য':(' item'+(c>1?'s':'')))}const review=$('cartReviewToggle');if(review){const expanded=$('posCartTop').classList.contains('cart-expanded');review.textContent=expanded?(S.lang==='bn'?'কার্ট বন্ধ করুন':'Hide cart'):(S.lang==='bn'?'কার্ট দেখুন':'Review cart')+(c?' · '+c:'');review.setAttribute('aria-expanded',expanded?'true':'false')}}
+if($('cartReviewToggle'))$('cartReviewToggle').onclick=()=>{const cart=$('posCartTop'),expanded=cart.classList.toggle('cart-expanded'),btn=$('cartReviewToggle');btn.setAttribute('aria-expanded',expanded?'true':'false');btn.textContent=expanded?(S.lang==='bn'?'কার্ট বন্ধ করুন':'Hide cart'):(S.lang==='bn'?'কার্ট দেখুন':'Review cart')+(C.lines.length?' · '+C.lines.reduce((n,l)=>n+l.qty,0):'');if(expanded)cart.scrollIntoView({behavior:document.documentElement.dataset.rm?'auto':'smooth',block:'start'})};
 const byId=id=>S.products.find(p=>p.id==id);
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)addLine(byId(b.dataset.p))});
 $('top7').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)addLine(byId(b.dataset.p))});

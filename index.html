@@ -448,8 +448,9 @@ th{color:var(--ink);font-weight:500}
  .tabs button svg{flex:none;width:22px;height:22px}
  .tabs button.on{background:var(--soft);color:var(--acc);font-weight:600}
  .tabs button.on::after{content:"";position:absolute;left:2px;top:10px;bottom:10px;width:3px;border-radius:6px;background:var(--acc)}
- .tabs:hover{width:190px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
- .tabs:hover button .t-lbl{display:inline;opacity:1}
+ .tabs:hover,.tabs:focus-within{width:190px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
+ .tabs:hover button .t-lbl,.tabs:focus-within button .t-lbl{display:inline;opacity:1}
+ .tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;z-index:1}
  .top{max-width:1208px}
  .wrap{max-width:1240px;padding-top:20px}}
 
@@ -821,7 +822,9 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width:0;
 }
+.cart-review-toggle{display:none;height:30px;padding:0 9px;font-size:12px;white-space:nowrap}
 .cart-actions-quick {
   display: flex;
   align-items: center;
@@ -875,6 +878,17 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
     grid-column: 1 / -1;
     width: 100%;
   }
+}
+@media(max-width:800px){
+  #vPos .cart-review-toggle{display:inline-flex;align-items:center;justify-content:center}
+  #vPos .cart-head{gap:8px;flex-wrap:wrap}
+  #vPos .cart-actions-quick{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-lines-wrap{display:none}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar{display:flex;justify-content:flex-end;gap:8px;padding-top:6px;border-top:0}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .cart-metric:not(.cart-total-metric),
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .cart-disc-metric,
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .dcn{display:none!important}
+  #vPos .pos-cart-top:not(.cart-expanded) .cart-summary-bar .cart-total-metric{grid-column:auto;margin-left:0;flex:1}
 }
 
 /* Stable Counter Header */
@@ -1295,6 +1309,14 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
   .hdr-weather{padding:0;border:0;border-radius:0;background:transparent;white-space:nowrap;font-size:12px}
   .hw-icon{display:inline-flex;align-items:center;justify-content:center;color:var(--acc)}
   .hw-icon svg{display:block}
+}
+@media(max-width:899px){
+  .icon-ptabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;padding:2px 0 6px}
+  .icon-ptabs button{min-width:0;justify-content:center;padding:7px 4px;white-space:normal;text-align:center;font-size:clamp(10px,3.2vw,12px);line-height:1.2}
+}
+@media(max-width:899px) and (hover:none) and (pointer:coarse){
+  /* Touch opens the full accessible prayer dialog; suppress the hover preview that can cover dashboard controls. */
+  .hdr-prayer-popover{display:none!important}
 }
 @media(max-width:520px){
   .top{padding:8px 10px;gap:5px 6px}
@@ -2657,7 +2679,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 <body>
 <div id="bgVideoWrap" class="bg-video-wrap" aria-hidden="true"><video id="bgVideo" autoplay muted loop playsinline preload="auto"></video><div class="bg-video-scrim"></div></div>
 
-<aside class="tabs" id="tabs" hidden></aside>
+<nav class="tabs" id="tabs" aria-label="Main navigation" hidden></nav>
 <header class="top" id="top">
   <div class="top-brand" id="topBrand">
     <span class="top-brand-mark" id="topBrandMark" aria-label="Shop Logo" role="button" tabindex="0" title="Click for Shop Profile & Role Switcher">
@@ -2863,6 +2885,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
         <div class="cart-title-wrap">
           <h3 id="ct" style="margin:0;font-size:15px;font-weight:600">Sale cart</h3>
           <span id="cartCountBadge" class="b o" style="font-size:11.5px;display:none">0 items</span>
+          <button type="button" class="ghost cart-review-toggle" id="cartReviewToggle" aria-controls="lines" aria-expanded="false">Review cart</button>
         </div>
         <div class="cart-actions-quick">
           <button type="button" class="go" id="bCustomInvoice" style="height:32px;padding:0 12px;font-size:12.5px">+ কাস্টম চালান</button>
@@ -4541,7 +4564,7 @@ if($('cViewStock'))$('cViewStock').onclick=function(){switchCounterView('stock')
 
 function buildTabs(){
   const T=TABS[role()];
-  $('tabs').innerHTML=T.map(k=>`<button data-v="${k}" title="${TL[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg><span class="t-lbl">${(S.lang==='bn'&&TL_BN[k])?TL_BN[k]:TL[k]}</span></button>`).join('');
+  $('tabs').innerHTML=T.map(k=>{const label=(S.lang==='bn'&&TL_BN[k])?TL_BN[k]:TL[k];return`<button data-v="${k}" title="${label}" aria-label="${label}" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><span class="t-lbl">${label}</span></button>`}).join('');
   $('tabs').hidden=false;
   var tsubTxt=$('tsubText')||$('tsub'); if(tsubTxt) tsubTxt.textContent=(U.name.toLowerCase()===role()?'':U.name+' · ')+role();
   let saved=CUR;
@@ -4556,7 +4579,7 @@ function go(v){
   CUR=v;
   try{sessionStorage.setItem('ncs_active_view_v1_'+role(),v)}catch(e){}
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v'+v[0].toUpperCase()+v.slice(1)));
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.querySelectorAll('#tabs button').forEach(b=>{const active=b.dataset.v===v;b.classList.toggle('on',active);b.setAttribute('aria-current',active?'page':'false')});
   if(v==='home'){homeUI();try{applyCardSettings()}catch(e){}}
   if(v==='pos'){
     if(role()==='keeper'){$('posViewSeg').style.display='none';switchCounterView('stock')}
@@ -7933,7 +7956,8 @@ function renderCart(){if(role()==='keeper')C.mode='purchase';const pm=C.mode==='
   discFix();$('st').textContent=n(sub());$('tt').textContent=tk(total());discShow();
   const t=pm?'Pay ':'Charge ',c=C.lines.reduce((s,l)=>s+l.qty,0);$('bPay').textContent=t+tk(total());$('bPay').disabled=!c;$('fab').textContent=c?t+tk(total())+' · '+c+' item'+(c>1?'s':''):'Cart is empty';$('fab').disabled=!c;
   const bClr=$('bClearCart');if(bClr){bClr.style.display=c?'':'none';bClr.onclick=()=>{if(confirm(lb('Clear cart?','কার্ট খালি করবেন?'))){C.lines=[];renderCart();}};}
-  const badge=$('cartCountBadge');if(badge){badge.style.display=c?'':'none';badge.textContent=c+(S.lang==='bn'?' টি পণ্য':(' item'+(c>1?'s':'')))}}
+  const badge=$('cartCountBadge');if(badge){badge.style.display=c?'':'none';badge.textContent=c+(S.lang==='bn'?' টি পণ্য':(' item'+(c>1?'s':'')))}const review=$('cartReviewToggle');if(review){const expanded=$('posCartTop').classList.contains('cart-expanded');review.textContent=expanded?(S.lang==='bn'?'কার্ট বন্ধ করুন':'Hide cart'):(S.lang==='bn'?'কার্ট দেখুন':'Review cart')+(c?' · '+c:'');review.setAttribute('aria-expanded',expanded?'true':'false')}}
+if($('cartReviewToggle'))$('cartReviewToggle').onclick=()=>{const cart=$('posCartTop'),expanded=cart.classList.toggle('cart-expanded'),btn=$('cartReviewToggle');btn.setAttribute('aria-expanded',expanded?'true':'false');btn.textContent=expanded?(S.lang==='bn'?'কার্ট বন্ধ করুন':'Hide cart'):(S.lang==='bn'?'কার্ট দেখুন':'Review cart')+(C.lines.length?' · '+C.lines.reduce((n,l)=>n+l.qty,0):'');if(expanded)cart.scrollIntoView({behavior:document.documentElement.dataset.rm?'auto':'smooth',block:'start'})};
 const byId=id=>S.products.find(p=>p.id==id);
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)addLine(byId(b.dataset.p))});
 $('top7').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)addLine(byId(b.dataset.p))});
@@ -10387,7 +10411,7 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.20';
+  APP_VERSION='11.30.21';
   UPC.unshift({v:'11.30.18',s:'Done',t:['Android update checks now use an explicit text response type, timeouts and JSON validation','Update errors identify whether GitHub metadata, updater status, or bundle download failed','Android now shows the specific update-check error instead of the generic internet message']});
   VERS.unshift({v:'11.30.18',d:'2026-12-14',t:'Diagnose Android Live Update Failures',by:'Codex',n:['Set explicit native HTTP response type and timeouts for GitHub release metadata requests','Validate GitHub update JSON and label metadata, updater-state, and bundle-download failures separately','Display the actual safe error detail in the Android update result']});
   UPC.unshift({v:'11.30.17',s:'Done',t:['Fixed Windows Google sign-in by exchanging the PKCE authorization code through Apps Script','Kept the Desktop OAuth client secret in Apps Script Script Properties; it is not bundled in the EXE or APK','Preserved Android ID-token sign-in and added clear guidance when Desktop OAuth properties are missing']});
@@ -10570,8 +10594,11 @@ function saveCheck(){if(document.documentElement.dataset.rm)return;var d=documen
   VERS.unshift({v:'11.30.19',d:'2026-12-14',t:'Require PIN for Header Account Switching',by:'Codex',n:['Header role choices authenticate an active account in that exact role before changing identity or permissions','Removed the Manager-to-Admin role mapping and aligned the menu with the real Admin, Stock manager, Cashier, and Accountant roles','Record successful account switches, persist the authenticated session, and apply the existing failed-PIN lockout']});
   UPC.unshift({v:'11.30.20',s:'Done',t:['Restore now previews affected data and saves a verified pre-restore recovery copy','Tracked sale shortages require an Admin override with a saved reason, including a final stock recheck before saving','Accounts clearly labels selected-day headline totals and the date scope and row count of filtered records']});
   VERS.unshift({v:'11.30.20',d:'2026-12-15',t:'Reliable Restore, Stock Override and Accounts Scope',by:'Codex',n:['Validate and preview imported records, preserve local staff/session/preferences, write and verify a recoverable pre-restore snapshot, then await state persistence','Recheck tracked sale stock at checkout and immediately before mutation; permit Admin override only with a reason recorded on the bill and audit log','Label selected-day headline totals separately from the current Accounts table scope without changing financial calculations']});
+  UPC.unshift({v:'11.30.21',s:'Done',t:['Dashboard date filters wrap into a visible grid on narrow screens','Touch prayer controls open the full dialog without a hover preview covering date filters','Desktop navigation expands on keyboard focus with visible focus and current-page states','Mobile POS keeps cart review available in a compact collapsible summary']});
+  VERS.unshift({v:'11.30.21',d:'2026-12-15',t:'Responsive Header, Keyboard Navigation and Mobile Counter Flow',by:'Codex',n:['Wrap dashboard period controls into four columns on narrow screens and prevent the touch prayer preview from covering them; the full prayer schedule remains available in its dialog','Expand the desktop navigation rail on keyboard focus, provide visible focus rings, and expose each tab label and current page to assistive technology','Collapse POS cart lines by default on phones, with a clear Review cart / Hide cart control and a retained total and charge action']});
   })();
 BUGS.unshift(
+  {d:'2026-12-15 13:30 (UTC+6)',v:'11.30.21',w:'Codex',a:'Dashboard date filters clipped horizontally on narrow screens; the prayer hover preview could cover them on touch devices; keyboard users could focus desktop navigation icons without seeing their labels; the tall POS cart pushed product search down the phone screen',b:'The dashboard filter row was forced into a horizontal scroller; mobile focus kept the hover preview visible; desktop navigation expanded only on pointer hover; full cart lines remained expanded on mobile',c:'Display date filters as a responsive grid on narrow screens and suppress the touch hover preview while retaining the full prayer dialog; expand navigation on focus-within and add accessible labels/current-page state; collapse POS cart lines on phones behind an explicit review toggle'},
   {d:'2026-12-15 13:13 (UTC+6)',v:'11.30.20',w:'Codex',a:'Restore could claim success before data finished saving and lacked a durable pre-restore recovery point; POS checkout could oversell tracked products without explicit approval; Accounts rows and headline totals could describe different date scopes without saying so',b:'Restore replaced state and called save() without awaiting its result; checkout trusted cart quantities instead of checking current stock; the Accounts table broadened to filtered dates while summary cards continued using the selected day',c:'Preview and validate restores, verify a pre-restore copy in IndexedDB or localStorage, preserve this device’s staff/session/preferences, await persistence and report failure; require an Admin reason for a current stock shortage and verify it again before saving; label the day scope and table scope/count while leaving calculations unchanged'},
   {d:'2026-12-14 23:54 (UTC+6)',v:'11.30.19',w:'Codex',a:'A signed-in user could change the header role without PIN verification, including selecting Manager which directly became Admin',b:'The header handler assigned U.role and U.name from a menu choice and rebuilt privileged tabs without authenticating a staff account',c:'Require the PIN of an active account in the selected role before switching identity, use the existing failed-PIN lockout, log and persist the authenticated switch, and remove the Manager-to-Admin mapping'},
   {d:'2026-12-14 00:17 (UTC+6)',v:'11.30.12',w:'Antigravity',a:'Android version failed to sync with Google Sheets',b:'the shared sync credential was exposed in an earlier local build and was rejected by Apps Script ({"ok":false,"error":"auth"})',c:'Restored the active Apps Script key in config.js and added automatic cleanup in syncKey() if the stale placeholder key was cached locally'},
@@ -10771,7 +10798,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.20"></script>
-<script src="sync.js?v=11.30.20"></script>
+<script src="diag.js?v=11.30.21"></script>
+<script src="sync.js?v=11.30.21"></script>
 </body>
 </html>
