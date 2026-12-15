@@ -19,6 +19,7 @@ function render(){try{renderWalletCards()}catch(e){}try{applyCardSettings()}catc
   if(pdBtn){var atMin=cur<=NCS_MIN_DATE;pdBtn.disabled=atMin;pdBtn.style.opacity=atMin?'0.35':'';pdBtn.style.pointerEvents=atMin?'none':'';}
   if(ndBtn){var atMax=cur>=todayIso();ndBtn.disabled=atMax;ndBtn.style.opacity=atMax?'0.35':'';ndBtn.style.pointerEvents=atMax?'none':'';}
   const m=calc(),all=sorted(),day=all.filter(e=>e.d===cur),act=day.filter(e=>!e.void),f=flt(),tv0=f?all.filter(e=>match(e,f)):day,tv=tv0.filter(e=>!e.void),vd=lEd()?tv0.filter(e=>e.void):[];
+  const scope=$('accScopeSummary');if(scope){const rowScope=f?(f.a||f.b?((f.a?sd(f.a):'Beginning')+' – '+(f.b?sd(f.b):'Latest')):'All dates'):'Selected day '+sd(cur);scope.innerHTML='<b>'+lb('Headline totals: selected day','শিরোনামের মোট: নির্বাচিত দিন')+' '+esc(sd(cur))+'</b><span>'+lb('Table rows:','টেবিলের সারি:')+' '+esc(rowScope)+' · '+tv.length+' '+lb('active','সক্রিয়')+(lEd()?' · '+vd.length+' '+lb('void','বাতিল'):'')+'</span>'}
   if(ACC_D!==cur+'|'+(f?JSON.stringify(f):'')){ACC_D=cur+'|'+(f?JSON.stringify(f):'');ACC_N=150}
   const sum=(ty)=>act.filter(e=>e.type===ty&&!isWalletTransfer(e)),tot=a=>a.reduce((s,e)=>s+e.amt,0);
   const split=a=>{const c=tot(a.filter(e=>e.pay==='Cash')),g=tot(a.filter(e=>e.pay==='Mobile Banking'||e.pay==='Bank')),u=tot(a.filter(e=>e.pay==='Due'));return `Cash ${n(c)} · Digital ${n(g)} · Due ${n(u)}`};
@@ -440,8 +441,15 @@ function applyTheme(){
   document.addEventListener('click',function(e){if(wrap&&!wrap.contains(e.target)&&!panel.contains(e.target))close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();
- $('set').onclick=()=>{const legacySyncHtml=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="googleSignInSync" style="height:36px;font-size:13px">${syncKey()?lb('Reconnect Google account','গুগল অ্যাকাউন্ট আবার যুক্ত করুন'):lb('Sign in with Google','গুগল দিয়ে সাইন ইন')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Sign out of sync','সিঙ্ক থেকে সাইন আউট')}</button><div id="testSyncStatus" style="font-size:12.5px">${esc(localStorage.getItem('ncs_google_email')||'')}</div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> `;const backupHint=lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টোর')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
+ $('set').onclick=()=>{const legacySyncHtml=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button type="button" class="ghost" id="googleSignInSync" style="height:36px;font-size:13px">${syncKey()?lb('Reconnect Google account','গুগল অ্যাকাউন্ট আবার যুক্ত করুন'):lb('Sign in with Google','গুগল দিয়ে সাইন ইন')}</button><button type="button" class="ghost" id="clearSyncCreds" style="height:32px;font-size:12.5px;color:var(--neg)">🗑 ${lb('Sign out of sync','সিঙ্ক থেকে সাইন আউট')}</button><div id="testSyncStatus" style="font-size:12.5px">${esc(localStorage.getItem('ncs_google_email')||'')}</div></div><button type="button" class="ghost" id="setpin">${lb('Change admin PIN','এডমিন পিন পরিবর্তন')}</button> `;const backupHint=lb('Backups are files you download; the app does not back up by itself. Data lives in this browser, and in the Google Sheet only if sync is on. Keep a recent download off this device (for example in Drive).','ব্যাকআপ হলো ডাউনলোড করা ফাইল; অ্যাপ নিজে ব্যাকআপ নেয় না। তথ্য এই ব্রাউজারে থাকে, আর সিঙ্ক চালু থাকলে গুগল শিটে। সাম্প্রতিক একটি ডাউনলোড এই ডিভাইসের বাইরে রাখুন (যেমন ড্রাইভে)।');ask(lb('Settings','সেটিংস'),`<div class="f"><label>${lb('Starting cash','শুরুর ক্যাশ')}</label><input id="s1" type="number" min="0" step="any" value="${S.start||0}"></div><div class="f"><label class="tg" style="justify-content:space-between"><span>${lb('Sound effects','সাউন্ড ইফেক্ট')} <small class="mut">(tick, cha-ching, buzz, chime)</small></span><input type="checkbox" id="snd" ${S.sound?'checked':''}></label><button type="button" class="ghost" id="sndTest" style="margin-top:6px;height:32px;font-size:13px">▶ ${lb('Test sound','সাউন্ড টেস্ট')}</button></div><div class="f"><label>${lb('Reason for changing opening cash (required when changed)','শুরুর ক্যাশ পরিবর্তনের কারণ (পরিবর্তন করলে আবশ্যক)')}</label><input id="s1r" maxlength="160"></div>${legacySyncHtml}<button type="button" class="ghost" id="sfr" style="color:var(--neg)">${lb('Start fresh (carry forward balances)','নতুন শুরু (ব্যালেন্স এগিয়ে নেওয়া)')}</button> <button type="button" class="ghost" id="backupJson">${lb('Download data backup','ডাটা ব্যাকআপ ডাউনলোড')}</button> <button type="button" class="ghost" id="restoreJson">${lb('Restore from backup','ব্যাকআপ থেকে রিস্টور')}</button> <button type="button" class="ghost" id="downloadRestoreRecovery">${lb('Download pre-restore recovery copy','রিস্টোরের আগের পুনরুদ্ধার কপি ডাউনলোড')}</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">${backupHint} ${S.lastBackup?lb('Last download from this device: ','এই ডিভাইস থেকে শেষ ডাউনলোড: ')+sd(iso(new Date(S.lastBackup))):lb('No backup downloaded from this device yet.','এই ডিভাইস থেকে এখনো ব্যাকআপ ডাউনলোড হয়নি।')}</p>`,async()=>{const before={start:S.start,sync:S.sync,sound:S.sound},raw=$('s1').value.trim(),start=raw===''?NaN:Number(raw),old=+S.start||0,reason=$('s1r').value.trim();if(!Number.isFinite(start)||start<0)return false;if(start!==old){if(!reason){$('s1r').style.borderColor='var(--neg)';return false}lg('Opening cash changed',old+' → '+start+' · '+reason);S.start=start}S.sound=!!$('snd').checked;if(!await save()){Object.assign(S,before);if(start!==old)S.log.shift();return false}pull();applyTheme();render()},lb('Save','সংরক্ষণ'))};
  $('ob').addEventListener('click', async e => {
+    if (e.target.id === 'downloadRestoreRecovery') {
+      let recovery=await NcsDB.get(RESTORE_RECOVERY_KEY);
+      if(!recovery){try{recovery=JSON.parse(localStorage.getItem(RESTORE_RECOVERY_KEY)||'null')}catch(err){}}
+      if(!recovery){alert(lb('No pre-restore recovery copy is stored on this device yet.','এই ডিভাইসে এখনো রিস্টোর-পূর্ব পুনরুদ্ধার কপি নেই।'));return}
+      dlFile('NCS_PreRestore_Recovery_'+iso(new Date(recovery.exportedAt||Date.now()))+'.json',JSON.stringify(recovery,null,2));
+      return;
+    }
     if (e.target.id === 'backupJson') {
       const backup = { app: 'NCS Daily Accounts', version: APP_VERSION, exportedAt: new Date().toISOString(), state: stateOut() };
       ask(lb('Backup options', 'ব্যাকআপ অপশন'), '<div class="f"><label>' + lb('Backup format', 'ব্যাকআপের ধরন') + '</label><select id="bkFmt"><option value="plain">' + lb('Standard JSON (unencrypted)', 'সাধারণ JSON (লক ছাড়া)') + '</option><option value="enc">' + lb('Password-protected (AES-GCM encrypted)', 'পাসওয়ার্ড দিয়ে সুরক্ষিত (AES এনক্রিপ্টেড)') + '</option></select></div><div class="f" id="bkPassBox" hidden><label>' + lb('Encryption password', 'পাসওয়ার্ড দিন') + '</label><input type="password" id="bkPass" placeholder="4+ characters" autocomplete="new-password"></div>', async () => {
@@ -482,10 +490,14 @@ function applyTheme(){
                 try {
                   const decStr = await decryptBackup(data, pass);
                   const decData = JSON.parse(decStr);
-                  executeRestore(decData);
+                  setTimeout(() => executeRestore(decData), 0);
+                  return true;
                 } catch (err) {
                   Sound.buzz();
-                  alert(lb('Decryption failed! Incorrect password or corrupted file.', 'আনলক ব্যর্থ হয়েছে! ভুল পাসওয়ার্ড বা ত্রুটিপূর্ণ ফাইল।'));
+                  $('rstPass').style.borderColor='var(--neg)';
+                  $('rstPass').setCustomValidity(lb('Incorrect password or corrupted backup file.','ভুল পাসওয়ার্ড বা ব্যাকআপ ফাইল নষ্ট।'));
+                  $('rstPass').reportValidity();
+                  return false;
                 }
               }, lb('Unlock & Restore', 'আনলক ও রিস্টোর'));
               return;
@@ -502,22 +514,32 @@ function applyTheme(){
     }
   });
 
-  function executeRestore(raw) {
-    const st = raw.state || raw;
-    if (!st || !Array.isArray(st.entries) || !Array.isArray(st.products)) {
-      alert(lb('Invalid state: missing required collections.', 'ভুল ফরম্যাট: প্রয়োজনীয় তথ্য নেই।'));
-      return;
+  async function executeRestore(raw) {
+    const st=raw&&raw.state||raw,arrays=['entries','products','bills','moves','cust','ltx','atts','tasks','brams','walletDates','counts','pending','history','log'];
+    if(!st||typeof st!=='object'||!Array.isArray(st.entries)||!Array.isArray(st.products)||arrays.some(k=>st[k]!=null&&!Array.isArray(st[k]))||(st.days!=null&&(typeof st.days!=='object'||Array.isArray(st.days)))||(st.users!=null&&typeof st.users!=='object')){
+      alert(lb('Invalid backup: one or more data collections have the wrong format.','ব্যাকআপের ফরম্যাট সঠিক নয়।'));return;
     }
-    ask(lb('Confirm restore', 'রিস্টোর নিশ্চিতকরণ'), '<p><b>' + lb('Warning: Current data will be replaced!', 'সতর্কতা: বর্তমান ডেটা পরিবর্তিত হবে!') + '</b></p><p>' + lb('Found:', 'পাওয়া গেছে:') + ' ' + st.entries.length + ' ' + lb('entries', 'টি এন্ট্রি') + ', ' + st.products.length + ' ' + lb('products', 'টি পণ্য') + ', ' + (st.cust ? st.cust.length : 0) + ' ' + lb('parties', 'টি পক্ষ') + '.</p>', () => {
-      snap();
-      S = st;
-      ensureCols();
-      primeLH();
-      save();
-      lg('Restore JSON backup', 'Entries: ' + st.entries.length);
-      alert(lb('Data restored successfully! The page will now reload.', 'ডেটা সফলভাবে রিস্টোর হয়েছে! পেজ রিলোড হচ্ছে।'));
-      setTimeout(() => location.reload(), 300);
-    }, lb('Proceed & Replace', 'প্রতিস্থাপন করুন'));
+    const count=(k)=>Array.isArray(st[k])?st[k].length:0,meta=raw&&raw.state?raw:null;
+    const metrics=['entries','products','bills','moves','cust','ltx','atts','tasks','brams'].map(k=>`<li>${lb(({entries:'Entries',products:'Products',bills:'Bills',moves:'Stock movements',cust:'Customers and suppliers',ltx:'Ledger transactions',atts:'Attachments',tasks:'Tasks',brams:'Birth registrations'})[k],({entries:'এন্ট্রি',products:'পণ্য',bills:'বিল',moves:'স্টক মুভমেন্ট',cust:'কাস্টমার ও সরবরাহকারী',ltx:'খাতা লেনদেন',atts:'সংযুক্তি',tasks:'কাজ',brams:'জন্ম নিবন্ধন'})[k])}: ${count(k)}</li>`).join('');
+    const curMetrics=['entries','products','bills','moves','cust','ltx','atts','tasks','brams'].map(k=>`${k}: ${Array.isArray(S[k])?S[k].length:0}`).join(' · ');
+    const importMetrics=['entries','products','bills','moves','cust','ltx','atts','tasks','brams'].map(k=>`${k}: ${count(k)}`).join(' · ');
+    const details=`<p><b>${lb('This replaces business records on this device.','এটি এই ডিভাইসের ব্যবসায়িক রেকর্ড প্রতিস্থাপন করবে।')}</b></p><p>${meta?lb('Backup version:','ব্যাকআপ সংস্করণ:')+' '+esc(meta.version||'Unknown')+' · '+esc(meta.exportedAt||'')+'<br>':''}${lb('Backup contents:','ব্যাকআপের তথ্য:')}</p><ul>${metrics}</ul><p><small>${lb('Current:','বর্তমান:')} ${esc(curMetrics)}<br>${lb('Incoming:','আসছে:')} ${esc(importMetrics)}</small></p><p>${lb('A verified recovery copy will be saved first. Current staff accounts, this device’s PIN session, sync sign-in and preferences will be kept.','আগে যাচাইকৃত পুনরুদ্ধার কপি সংরক্ষণ হবে। বর্তমান কর্মী অ্যাকাউন্ট, এই ডিভাইসের পিন সেশন, সিঙ্ক লগইন ও পছন্দগুলো রাখা হবে।')}</p>`;
+    ask(lb('Review and confirm restore','রিস্টোর পর্যালোচনা ও নিশ্চিতকরণ'),details,async()=>{
+      const previous=S,oldWindow=window.S,exported={app:'NCS Daily Accounts',version:APP_VERSION,exportedAt:new Date().toISOString(),id:'restore-'+Date.now(),state:stateOut()};
+      let recoveryOK=false;
+      try{recoveryOK=await NcsDB.set(RESTORE_RECOVERY_KEY,exported);if(recoveryOK)recoveryOK=!!(await NcsDB.get(RESTORE_RECOVERY_KEY))}
+      catch(e){recoveryOK=false}
+      if(!recoveryOK){try{localStorage.setItem(RESTORE_RECOVERY_KEY,JSON.stringify(exported));recoveryOK=JSON.parse(localStorage.getItem(RESTORE_RECOVERY_KEY)||'null')?.id===exported.id}catch(e){recoveryOK=false}}
+      if(!recoveryOK){alert(lb('Restore stopped: the recovery copy could not be saved. Free device storage and try again.','রিস্টোর বন্ধ: পুনরুদ্ধার কপি সংরক্ষণ করা যায়নি। ডিভাইসের স্টোরেজ খালি করে আবার চেষ্টা করুন।'));return false}
+      try{
+        const restored=JSON.parse(JSON.stringify(st)),local={};LOCAL.forEach(k=>{if(k in previous)local[k]=previous[k]});
+        S=Object.assign({},restored,local,{users:previous.users||null,rev:Math.max(+previous.rev||0,+previous.synced||0,+restored.rev||0)+1,epoch:Math.max(Date.now(),+previous.epoch||0,+restored.epoch||0)});
+        window.S=S;ensureCols();primeLH();lg('Restore JSON backup',`Entries: ${S.entries.length}; from ${meta&&meta.exportedAt||'backup file'}`);
+        if(!await save())throw new Error('save failed');
+      }catch(err){S=previous;window.S=oldWindow||previous;primeLH();alert(lb('Restore failed while saving. The original data remains active; download the recovery copy from Settings before retrying.','সংরক্ষণের সময় রিস্টোর ব্যর্থ হয়েছে। আগের ডেটাই সক্রিয় আছে; আবার চেষ্টার আগে সেটিংস থেকে পুনরুদ্ধার কপি ডাউনলোড করুন।'));return false}
+      reset();try{if(typeof redrawActiveView==='function')redrawActiveView();else render()}catch(e){console.error('Restore saved but view refresh failed',e)}
+      alert(lb('Restore completed. A pre-restore recovery copy is available in Settings.','রিস্টোর সম্পন্ন। রিস্টোর-পূর্ব কপি সেটিংসে পাওয়া যাবে।'));return true;
+    },lb('Save recovery copy and restore','পুনরুদ্ধার কপি রেখে রিস্টোর'),true);
   }
 
 $('csv').onclick=async()=>{const m=calc(),q=csvCell;
@@ -677,6 +699,7 @@ $('lang').onclick=()=>{S.lang=S.lang==='bn'?'en':'bn';save();applyLang()};
 
 async function dlFile(name,data){try{if(typeof claude!=='undefined'){const dl=await claude.use('downloads');if(dl)return dl.save({filename:name,data})}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}catch(e){try{window.open('data:text/plain;charset=utf-8,'+encodeURIComponent(data),'_blank')}catch(x){}}}
 const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings'];
+const RESTORE_RECOVERY_KEY='ncs_restore_recovery_v1';
 const syncUrl=()=>(window.NCS_CONFIG&&(window.NCS_CONFIG.API_URL||window.NCS_CONFIG.url))||localStorage.getItem('ncs_sync_url')||(S.sync&&S.sync.url)||'';
 const syncKey=()=>{try{return localStorage.getItem('ncs_google_session')||''}catch(e){return ''}};
 try{localStorage.removeItem('ncs_sync_key');if(S.sync)delete S.sync.key}catch(e){}

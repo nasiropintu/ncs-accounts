@@ -62,19 +62,21 @@ The priorities below are adjusted from the report where its evidence or impact d
 
 ### Phase 2 — Make consequential data actions reliable (P1)
 
+**Implementation status:** Phase 2A–2C are implemented in source candidate v11.30.20. Runtime acceptance on a disposable copy and GitHub Actions release verification remain pending.
+
 #### 2A. Restore persistence and recovery
 
 **Finding:** Restore announces success after calling `save()` without waiting for its result; the pre-restore recovery point is not clearly durable.
 
-**Implementation approach:** validate the backup, show its date/version and the important collections it replaces, preserve a recoverable pre-restore copy, await persistence, and reload only after confirmed success. On failure, retain the current state and give a recovery message.
+**Implementation approach:** validate the backup, show its date/version and the important collections it replaces, preserve a verified pre-restore copy, await persistence, and redraw only after confirmed success. On failure, retain the current state and give a recovery message. The recovery copy is downloadable from Settings.
 
-**Acceptance criteria:** malformed backups cannot replace live state; preview describes the replacement; failed save never produces a success message or reload; successful restore survives a fresh launch and the prior data can be recovered.
+**Acceptance criteria:** malformed backups cannot replace live state; preview describes the replacement; failed save never produces a success message; successful restore survives a fresh launch and the prior data can be recovered.
 
 #### 2B. Apply the approved stock-short policy
 
 **Finding:** The cart marks oversold tracked products, but checkout records the sale without a final availability check.
 
-**Implementation approach:** recheck stock at checkout to account for stale cart state. Implement the Phase 0 owner decision. If an override is allowed, restrict it to the approved role and record the reason; otherwise block checkout with product, available, and requested quantities.
+**Implementation approach:** recheck stock at checkout and immediately before writing the bill to account for stale cart state. Per the Phase 0 owner decision, Admin can proceed only after recording a required reason. Save shortage quantities and approval details with the bill and audit log.
 
 **Acceptance criteria:** no tracked sale bypasses the approved policy; warning and final decision show accurate quantities; repeated/stale checkout cannot evade the check; stock movement and invoice totals remain consistent.
 
@@ -137,10 +139,10 @@ Deliver as individually reviewable improvements after the risk fixes:
 
 ## 3. Release strategy
 
-Ship in separate changesets so a regression can be isolated:
+Keep future phases in separate changesets where practical. The current uncommitted v11.30.20 candidate carries forward the already prepared v11.30.19 Phase 1 changes together with Phase 2; validate both phases before releasing this cumulative candidate.
 
 1. **Security release:** Phase 1 only.
-2. **Data-action release:** Phase 2A, then stock policy change after explicit decision; Accounts scope can be included only if its calculations remain unchanged.
+2. **Data-action release:** Phase 2A–2C under the approved Admin-with-reason stock policy; keep Accounts calculations unchanged.
 3. **Responsive UI release:** Phase 3, including screenshot header issues.
 4. **Financial clarity release:** Phase 4 after owner decisions and reconciled examples.
 5. **UX/accessibility release:** Phase 5 in small screens of work.
@@ -151,7 +153,7 @@ For each release, update the app version/changelog, preserve backward compatibil
 
 Before a release containing a change, verify the relevant path in a disposable copy with representative data:
 
-- Role behavior across Admin, Manager, Cashier, and Accountant, including direct action attempts and session restoration.
+- Role behavior across Admin, Stock manager, Cashier, and Accountant, including direct action attempts and session restoration.
 - Restore with valid, malformed, and persistence-failure cases; confirm recovery and reload behavior.
 - Stock-short checkout for tracked and untracked products under the approved policy.
 - Accounts selected-day totals with no filter, one-day filter, and multi-day filter.

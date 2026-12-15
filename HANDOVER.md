@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.30.19 | ncs-v116 | 2026-12-14
+# NCS Accounts — Handover | v11.30.20 | ncs-v117 | 2026-12-15
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.19** (`versionCode 113019`) |
-| **Service worker cache** | `ncs-v116` |
-| **Last entry** | 2026-12-14 (UTC+6)
+| **Current version** | **v11.30.20** (`versionCode 113020`) |
+| **Service worker cache** | `ncs-v117` |
+| **Last entry** | 2026-12-15 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -369,6 +369,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.20 · 2026-12-15 · Codex
+**Restore recovery, Admin stock overrides and Accounts scope labels.**
+- Restore validates known collections, previews incoming/current counts, preserves this device’s staff accounts and local session/preferences, and writes a verified pre-restore snapshot before changing state. Restore awaits persistence and leaves the recovery copy downloadable from Settings.
+- POS rechecks tracked product stock before checkout and immediately before saving. Admin may approve a shortage with a required reason; approval details are stored on the bill and in the audit log.
+- Accounts labels the selected-day headline figures separately from the visible table date scope and row count; accounting calculations are unchanged.
+- Bumped app version to `11.30.20` (`versionCode 113020`) and PWA cache to `ncs-v117`.
+- `npm run build`, `npm run check:versions`, and `git diff --check` completed. No test suite or local native build run. Runtime acceptance and GitHub Actions release verification remain pending.
+
 ### v11.30.19 · 2026-12-14 · Codex
 **Require PIN for header account switching.**
 - Header role choices now require the PIN of an active account in the selected role; successful switches replace the active identity and record an audit entry.
@@ -785,6 +793,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+
+### v11.30.20 · 2026-12-15 · Codex
+- **Symptom:** restore could claim success before saving and had no durable pre-restore recovery point; checkout could record a tracked sale below available stock; Accounts filters could show rows from dates that differed from headline totals without identifying the scope.
+- **Cause:** restore did not await persistence; POS trusted the cart instead of rechecking inventory; Accounts summaries used the selected day while filtered rows could cover a wider period.
+- **Fix:** validate and preview restore, verify a pre-restore snapshot and await persistence; require Admin approval with a reason for shortages and recheck immediately before save; label the selected-day totals and table scope/count without changing calculations.
 
 ### v11.30.19 · 2026-12-14 · Codex
 - **Symptom:** a signed-in user could change roles from the header without proving the selected account’s identity; the Manager choice directly mapped to Admin.
