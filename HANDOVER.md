@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.34 | ncs-v131 | 2026-12-16
+# NCS Accounts — Handover | v11.30.36 | ncs-v133 | 2026-12-16
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.34** (`versionCode 113034`) |
-| **Service worker cache** | `ncs-v131` |
+| **Current version** | **v11.30.36** (`versionCode 113036`) |
+| **Service worker cache** | `ncs-v133` |
 | **Last entry** | 2026-12-16 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,20 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.36 · 2026-12-16 · Codex
+**Polish challan exports and keep numeric entry focused.**
+- Constrained A4 invoice columns to the page, refined preview scroll behavior, and established a Bengali-first print type hierarchy using bundled SolaimanLipi.
+- Added PDF export via print dialog, editable DOCX, and formula-enabled XLSX from both challan creation and receipt viewing.
+- Replaced the challan editor's full rerender-on-input with targeted line/total updates so quantity, unit price, discount, and cash-received entries retain focus while typing.
+- Bumped app version to `11.30.36` (`versionCode 113036`) and PWA cache to `ncs-v133`.
+
+### v11.30.35 · 2026-12-16 · Codex
+**Polish challan preview and add PDF/DOCX/Excel exports.**
+- Constrained A4 invoice columns to the page, improved preview scroll behavior, and set a stronger Bengali-first print type hierarchy using bundled SolaimanLipi.
+- Added PDF export via the print dialog, a structured editable DOCX, and an editable XLSX with formulas for line amounts and totals.
+- Added export actions during challan creation and in the saved receipt viewer.
+- Bumped app version to `11.30.35` (`versionCode 113035`) and PWA cache to `ncs-v132`.
+
 ### v11.30.34 · 2026-12-16 · Codex
 **Add device-local display settings and Windows font controls.**
 - Replaced the direct language toggle with a More-tab Display & Language panel for language, font size, and theme.

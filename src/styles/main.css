@@ -1964,18 +1964,21 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 
 /* ===== BRANDED INVOICE PREVIEW & PRINT STYLES ===== */
 .invoice-preview-wrap {
-  padding: 10px;
+  padding: clamp(6px, 1.5vw, 14px);
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: auto;
-  max-height: 60vh;
+  max-height: min(72vh, 760px);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 .invoice-paper {
   position: relative;
   isolation: isolate;
   width: 100%;
   max-width: 760px;
+  min-width: 0;
   margin: 0 auto;
   padding: 28px 32px;
   background: #fff;
@@ -2054,9 +2057,16 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 
 .invoice-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   margin-bottom: 16px;
 }
+.invoice-table th:nth-child(1),.invoice-table td:nth-child(1){width:5%}
+.invoice-table th:nth-child(2),.invoice-table td:nth-child(2){width:40%;overflow-wrap:anywhere}
+.invoice-table th:nth-child(3),.invoice-table td:nth-child(3){width:10%}
+.invoice-table th:nth-child(4),.invoice-table td:nth-child(4){width:10%;overflow-wrap:anywhere}
+.invoice-table th:nth-child(5),.invoice-table td:nth-child(5){width:16%}
+.invoice-table th:nth-child(6),.invoice-table td:nth-child(6){width:19%}
 .invoice-table th {
   background: #f1f5f9;
   color: #0f172a;
@@ -2189,11 +2199,17 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 /* Dialog Action Bar */
 .invoice-actionbar {
   display: grid;
-  grid-template-columns: 1.3fr 1.3fr 1fr 1fr;
+  grid-template-columns: repeat(auto-fit,minmax(125px,1fr));
   gap: 8px;
   margin: 12px 0 2px;
 }
 .invoice-actionbar button { min-height: 38px; padding: 0 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.invoice-paper[lang="bn"]{font-family:SolaimanLipi,Inter,"Noto Sans Bengali",sans-serif;line-height:1.55;letter-spacing:0}
+.invoice-paper[lang="bn"] .invoice-shop-name{font-size:24px;line-height:1.3;letter-spacing:0}
+.invoice-paper[lang="bn"] .invoice-table th{font-size:12px;line-height:1.5}
+.invoice-paper[lang="bn"] .invoice-table td{font-size:13.5px;line-height:1.55}
+.invoice-paper[lang="bn"] .invoice-grand-row{font-size:14px}
+.invoice-paper[lang="bn"] .invoice-grand-row b{font-size:18px}
 
 /* Print Media Rules */
 @media print {
@@ -2211,6 +2227,9 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
     box-shadow: none !important;
     page: a4invoice;
   }
+  body.invoice-print .invoice-table{table-layout:fixed;width:100%}
+  body.invoice-print .invoice-table tr{break-inside:avoid;page-break-inside:avoid}
+  body.invoice-print .invoice-header,body.invoice-print .invoice-title-bar,body.invoice-print .invoice-info-grid,body.invoice-print .invoice-bottom-grid{break-inside:avoid;page-break-inside:avoid}
   body.invoice-print .invoice-table th,
   body.invoice-print .invoice-grand-row,
   body.invoice-print .invoice-title-bar,

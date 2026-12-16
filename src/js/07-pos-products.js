@@ -406,6 +406,23 @@ function printThermalSlip(b){
   setTimeout(cleanup, 4000);
 }
 
+function exportXmlEscape(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+function exportZip(files){
+  var enc=new TextEncoder(),parts=[],central=[],offset=0,crcTable=[];
+  for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);crcTable[n]=c>>>0}
+  function crc(bytes){var x=0xffffffff;for(var i=0;i<bytes.length;i++)x=crcTable[(x^bytes[i])&255]^(x>>>8);return(x^0xffffffff)>>>0}
+  function u16(v){return[v&255,(v>>>8)&255]}function u32(v){return[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+  function join(arrays){var len=arrays.reduce(function(s,a){return s+a.length},0),out=new Uint8Array(len),p=0;arrays.forEach(function(a){out.set(a,p);p+=a.length});return out}
+  Object.keys(files).forEach(function(name){var nb=enc.encode(name),data=enc.encode(files[name]),sum=crc(data),local=join([new Uint8Array([80,75,3,4]),new Uint8Array(u16(20)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u32(sum)),new Uint8Array(u32(data.length)),new Uint8Array(u32(data.length)),new Uint8Array(u16(nb.length)),new Uint8Array(u16(0)),nb,data]);parts.push(local);central.push(join([new Uint8Array([80,75,1,2]),new Uint8Array(u16(20)),new Uint8Array(u16(20)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u32(sum)),new Uint8Array(u32(data.length)),new Uint8Array(u32(data.length)),new Uint8Array(u16(nb.length)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u32(0)),new Uint8Array(u32(offset)),nb]));offset+=local.length});
+  var cd=join(central),end=join([new Uint8Array([80,75,5,6]),new Uint8Array(u16(0)),new Uint8Array(u16(0)),new Uint8Array(u16(central.length)),new Uint8Array(u16(central.length)),new Uint8Array(u32(cd.length)),new Uint8Array(u32(offset)),new Uint8Array(u16(0))]);return new Blob([join(parts),cd,end],{type:'application/octet-stream'})
+}
+function downloadInvoiceBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+function invoiceExportData(b){var subtotal=+b.subtotal||0,disc=+b.disc||0,total=+b.total||Math.max(0,subtotal-disc),rows=Array.isArray(b.lines)?b.lines:[];return{no:String(b.no||''),date:invoiceDate(b.d),time:invoiceTime(b.t),party:b.party||lb('Walk-in customer','সাধারণ গ্রাহক'),phone:b.phone||'',address:b.addr||'',mode:b.mode==='purchase'?lb('Purchase voucher','ক্রয় ভাউচার'):lb('Sales invoice','বিক্রয় চালান'),payment:invoiceMethod(b),status:b.void?lb('VOID','বাতিল'):b.pay==='Due'?lb('DUE','বাকি'):lb('PAID','পরিশোধিত'),rows:rows,subtotal:subtotal,discount:disc,total:total,words:b.words||bnWords(total)}}
+function exportInvoiceDocx(b){var d=invoiceExportData(b),p=function(t,center){return'<w:p>'+(center?'<w:pPr><w:jc w:val="center"/></w:pPr>':'')+'<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="SolaimanLipi"/><w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">'+exportXmlEscape(t)+'</w:t></w:r></w:p>'},cell=function(t){return'<w:tc>'+p(t)+'</w:tc>'},tr=function(arr){return'<w:tr>'+arr.map(cell).join('')+'</w:tr>'};var table='<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="5"/><w:left w:val="single" w:sz="5"/><w:bottom w:val="single" w:sz="5"/><w:right w:val="single" w:sz="5"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>'+tr([lb('#','নং'),lb('Description','বিবরণ'),lb('Qty','পরিমাণ'),lb('Unit','একক'),lb('Rate','দর'),lb('Amount','মোট')])+d.rows.map(function(x,i){return tr([String(i+1),x.name||'',String(x.qty||0),x.unit||'',String(x.price||0),String(r2((+x.qty||0)*(+x.price||0)))])}).join('')+'</w:tbl>';var xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+p(S.lang==='bn'?SHOP_BN:SHOP_EN,true)+p((S.lang==='bn'?SHOP_ADDR_BN:SHOP_ADDR_EN)+' · '+SHOP_PHONES,true)+p(d.mode+' · #'+d.no,true)+p(lb('Customer: ','গ্রাহক: ')+d.party+'   '+lb('Date: ','তারিখ: ')+d.date)+p(lb('Mobile: ','মোবাইল: ')+d.phone+'   '+lb('Time: ','সময়: ')+d.time)+table+p(lb('Subtotal: ','উপমোট: ')+tk(d.subtotal))+p(lb('Discount: ','ছাড়: ')+tk(d.discount))+p(lb('Grand total: ','সর্বমোট: ')+tk(d.total))+p(lb('Payment: ','পেমেন্ট: ')+d.payment+' · '+d.status)+p(lb('In words: ','কথায়: ')+d.words)+p(lb('Customer signature','গ্রাহকের স্বাক্ষর')+'                                      '+lb('Authorized signatory','অনুমোদিত স্বাক্ষর'))+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850"/></w:sectPr></w:body></w:document>';
+ var files={'[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>','_rels/.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>','word/document.xml':xml};downloadInvoiceBlob(exportZip(files),'NCS_Challan_'+d.no+'.docx')}
+function exportInvoiceXlsx(b){var d=invoiceExportData(b),xmlEsc=exportXmlEscape,rows=[],row=function(cells,n){return'<row r="'+n+'">'+cells.map(function(c,i){var ref=String.fromCharCode(65+i)+n;if(c&&typeof c==='object'&&c.f)return'<c r="'+ref+'"><f>'+xmlEsc(c.f)+'</f><v>'+c.v+'</v></c>';return typeof c==='number'?'<c r="'+ref+'"><v>'+c+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t>'+xmlEsc(c)+'</t></is></c>'}).join('')+'</row>'};rows.push(row([S.lang==='bn'?SHOP_BN:SHOP_EN],1),row([d.mode+' #'+d.no],2),row([lb('Customer','গ্রাহক'),d.party,lb('Date','তারিখ'),d.date],3),row([lb('Mobile','মোবাইল'),d.phone,lb('Payment','পেমেন্ট'),d.payment+' · '+d.status],4),row([lb('No.','নং'),lb('Description','বিবরণ'),lb('Qty','পরিমাণ'),lb('Unit','একক'),lb('Rate (BDT)','দর (টাকা)'),lb('Amount (BDT)','মোট (টাকা)')],6));d.rows.forEach(function(x,i){var n=7+i;rows.push(row([i+1,x.name||'',+x.qty||0,x.unit||'',+x.price||0,{f:'C'+n+'*E'+n,v:r2((+x.qty||0)*(+x.price||0))}],n))});var end=7+d.rows.length,first=7,last=Math.max(6,end-1),subRow=end,discRow=end+1,totalRow=end+2;rows.push(row([lb('Subtotal','উপমোট'),'', '', '', '',{f:'SUM(F'+first+':F'+last+')',v:d.subtotal}],subRow),row([lb('Discount','ছাড়'),'', '', '', '',d.discount],discRow),row([lb('Grand total','সর্বমোট'),'', '', '', '',{f:'F'+subRow+'-F'+discRow,v:d.total}],totalRow),row([lb('Amount in words','কথায়'),d.words],end+3));var sheet='<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="8" customWidth="1"/><col min="2" max="2" width="40" customWidth="1"/><col min="3" max="4" width="14" customWidth="1"/><col min="5" max="6" width="20" customWidth="1"/></cols><sheetData>'+rows.join('')+'</sheetData></worksheet>';var files={'[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>','_rels/.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>','xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Challan" sheetId="1" r:id="rId1"/></sheets></workbook>','xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>','xl/worksheets/sheet1.xml':sheet};downloadInvoiceBlob(exportZip(files),'NCS_Challan_'+d.no+'.xlsx')}
+function exportInvoicePdf(b){toast(lb('Choose Save as PDF in the print dialog','প্রিন্ট ডায়ালগে Save as PDF নির্বাচন করুন'));printA4Invoice(b)}
+
 function receipt(b){
   var a4Html = invoiceMarkup(b);
   var thermalHtml = thermalSlipMarkup(b);
@@ -413,6 +430,9 @@ function receipt(b){
 
   var actions = '<div class="invoice-actionbar">' +
     '<button type="button" class="go" data-pt-a4="1">' + lb('Print A4 Invoice', 'চালান প্রিন্ট (A4)') + '</button>' +
+    '<button type="button" class="ghost" data-export-pdf="1">' + lb('Export PDF', 'PDF এক্সপোর্ট') + '</button>' +
+    '<button type="button" class="ghost" data-export-docx="1">' + lb('Editable DOCX', 'সম্পাদনাযোগ্য DOCX') + '</button>' +
+    '<button type="button" class="ghost" data-export-xlsx="1">' + lb('Excel Workbook', 'Excel ফাইল') + '</button>' +
     '<button type="button" class="go" data-pt-th="1" style="background:#0284c7">' + lb('Thermal Slip', 'রসিদ (স্লিপ)') + '</button>' +
     '<button type="button" class="ghost" data-esc="1">' + lb('⚡ ESC/POS', '⚡ থার্মাল প্রিন্টার') + '</button>' +
     '<button type="button" class="ghost" data-cp="1">' + lb('Copy Text', 'কপি') + '</button>' +
@@ -441,6 +461,9 @@ function receipt(b){
     var x = e.target.closest('button');
     if(!x) return;
     if(x.dataset.ptA4) printA4Invoice(b);
+    if(x.dataset.exportPdf) exportInvoicePdf(b);
+    if(x.dataset.exportDocx) exportInvoiceDocx(b);
+    if(x.dataset.exportXlsx) exportInvoiceXlsx(b);
     if(x.dataset.ptTh) printThermalSlip(b);
     if(x.dataset.cp){
       try {
@@ -619,17 +642,17 @@ function renderCustomInvoiceStudio(){
         (st.pay === 'Cash' ?
           '<div style="display:flex;gap:12px;align-items:center;margin-top:6px">' +
             '<div style="display:flex;align-items:center;gap:6px"><label style="font-size:11.5px;color:var(--mut)">' + lb('Cash Rec:', 'নগদ গ্রহণ:') + '</label><input type="number" id="ciCashRec" value="' + st.cashRec + '" style="width:90px;height:30px;padding:2px 6px;text-align:right"></div>' +
-            '<div style="font-size:12px;color:#0f766e"><b>' + lb('Change:', 'ফেরত:') + ' ' + tk(change) + '</b></div>' +
+            '<div style="font-size:12px;color:#0f766e"><b id="ciChangeLive">' + lb('Change:', 'ফেরত:') + ' ' + tk(change) + '</b></div>' +
           '</div>' : '') +
         (st.pay === 'Due' ?
           '<div style="font-size:12px;color:#b45309;margin-top:4px;padding:4px 8px;background:rgba(245,158,11,.1);border-radius:6px">' +
             '<b>' + lb('Due Amount:', 'বকেয়া পরিমাণ:') + ' ' + tk(dueAmt) + '</b> (' + lb('Will post to customer ledger', 'কাস্টমার খতিয়ানে জমা হবে') + ')' +
           '</div>' : '') +
-        (wordsBn ? '<div class="ci-words-badge"><b>' + lb('In words: ', 'কথায়: ') + '</b>' + esc(wordsBn) + '</div>' : '') +
+        '<div class="ci-words-badge" id="ciWordsLive"' + (wordsBn?'':' hidden') + '><b>' + lb('In words: ', 'কথায়: ') + '</b>' + esc(wordsBn) + '</div>' +
       '</div>' +
 
       '<div class="ci-totals-box">' +
-        '<div class="ci-calc-line"><span>' + lb('Subtotal:', 'উপমোট:') + '</span><b>' + tk(subtotal) + '</b></div>' +
+        '<div class="ci-calc-line"><span>' + lb('Subtotal:', 'উপমোট:') + '</span><b id="ciSubtotalLive">' + tk(subtotal) + '</b></div>' +
         '<div class="ci-calc-line">' +
           '<span>' + lb('Discount:', 'ছাড়:') + '</span>' +
           '<div style="display:flex;align-items:center;gap:4px">' +
@@ -637,14 +660,17 @@ function renderCustomInvoiceStudio(){
             '<button type="button" class="ghost" id="ciDiscType" style="height:26px;padding:0 6px;font-size:11px">' + (st.discType === 'percent' ? '%' : '৳') + '</button>' +
           '</div>' +
         '</div>' +
-        (discAmt > 0 ? '<div class="ci-calc-line" style="color:#15803d"><span>' + lb('Net Discount:', 'মোট ছাড়:') + '</span><b>− ' + tk(discAmt) + '</b></div>' : '') +
-        '<div class="ci-grand-line"><span>' + lb('GRAND TOTAL:', 'সর্বমোট দেয়:') + '</span><b>' + tk(grandTotal) + '</b></div>' +
+        '<div class="ci-calc-line" id="ciNetDiscountLine" style="color:#15803d"' + (discAmt>0?'':' hidden') + '><span>' + lb('Net Discount:', 'মোট ছাড়:') + '</span><b id="ciNetDiscountLive">− ' + tk(discAmt) + '</b></div>' +
+        '<div class="ci-grand-line"><span>' + lb('GRAND TOTAL:', 'সর্বমোট দেয়:') + '</span><b id="ciGrandLive">' + tk(grandTotal) + '</b></div>' +
       '</div>' +
     '</div>' +
 
     '<div class="ci-actions">' +
       '<button type="button" class="ghost" id="ciCancelBtn">' + lb('Cancel', 'বাতিল') + '</button>' +
       '<button type="button" class="ghost" id="ciSaveOnlyBtn">' + lb('Save Only', 'শুধু সেভ') + '</button>' +
+      '<button type="button" class="ghost" id="ciExportPdfBtn">' + lb('Save & PDF', 'সেভ ও PDF') + '</button>' +
+      '<button type="button" class="ghost" id="ciExportDocxBtn">' + lb('Save & DOCX', 'সেভ ও DOCX') + '</button>' +
+      '<button type="button" class="ghost" id="ciExportXlsxBtn">' + lb('Save & Excel', 'সেভ ও Excel') + '</button>' +
       '<button type="button" class="go" id="ciPrintThBtn" style="background:#0284c7">' + lb('Thermal Slip', 'রসিদ (স্লিপ)') + '</button>' +
       '<button type="button" class="go" id="ciPrintA4Btn">' + lb('Save & Print A4 Invoice', 'চালান প্রিন্ট (A4)') + '</button>' +
     '</div>';
@@ -770,6 +796,9 @@ function renderCustomInvoiceStudio(){
   // Studio Save & Print Actions
   $('ciCancelBtn').onclick = function(){ $('customInvoiceModal').hidden = true; };
   $('ciSaveOnlyBtn').onclick = function(){ commitCustomInvoice('save'); };
+  $('ciExportPdfBtn').onclick = function(){ commitCustomInvoice('export_pdf'); };
+  $('ciExportDocxBtn').onclick = function(){ commitCustomInvoice('export_docx'); };
+  $('ciExportXlsxBtn').onclick = function(){ commitCustomInvoice('export_xlsx'); };
   $('ciPrintThBtn').onclick = function(){ commitCustomInvoice('print_th'); };
   $('ciPrintA4Btn').onclick = function(){ commitCustomInvoice('print_a4'); };
 }
@@ -794,8 +823,14 @@ function updateStudioLiveTotals(){
     st.cashRec = grandTotal;
     if($('ciCashRec')) $('ciCashRec').value = grandTotal;
   }
-
-  renderCustomInvoiceStudio();
+  var discOut=$('ciDiscVal');
+  if(discOut&&document.activeElement!==discOut)discOut.value=st.disc||'';
+  var subOut=$('ciSubtotalLive');if(subOut)subOut.textContent=tk(subtotal);
+  var netOut=$('ciNetDiscountLive'),netRow=$('ciNetDiscountLine');if(netOut)netOut.textContent='− '+tk(discAmt);if(netRow)netRow.hidden=discAmt<=0;
+  var totalOut=$('ciGrandLive');if(totalOut)totalOut.textContent=tk(grandTotal);
+  var changeOut=$('ciChangeLive');if(changeOut)changeOut.textContent=lb('Change: ','ফেরত: ')+tk(Math.max(0,r2((+st.cashRec||0)-grandTotal)));
+  var wordsOut=$('ciWordsLive');if(wordsOut){wordsOut.hidden=grandTotal<=0;wordsOut.innerHTML='<b>'+lb('In words: ','কথায়: ')+'</b>'+esc(grandTotal>0?bnWords(grandTotal):'')}
+  var rows=$('ciBody').querySelectorAll('tr[data-row]');rows.forEach(function(tr,i){var it=st.items[i],cell=tr.querySelector('.ci-r-tot');if(it&&cell)cell.textContent=tk(r2((+it.qty||0)*(+it.price||0)))})
 }
 
 function commitCustomInvoice(action){
@@ -930,6 +965,12 @@ function commitCustomInvoice(action){
   } else if(action === 'print_th'){
     toast(lb('Invoice #' + no + ' saved', 'চালান #' + no + ' সংরক্ষিত হয়েছে'));
     printThermalSlip(b);
+  } else if(action==='export_pdf'){
+    exportInvoicePdf(b);
+  } else if(action==='export_docx'){
+    exportInvoiceDocx(b);
+  } else if(action==='export_xlsx'){
+    exportInvoiceXlsx(b);
   } else {
     toast(existingEntry
       ? lb('Invoice #' + no + ' created from transaction', 'লেনদেন থেকে চালান #' + no + ' তৈরি হয়েছে')
