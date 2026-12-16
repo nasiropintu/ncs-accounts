@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.36 | ncs-v133 | 2026-12-16
+# NCS Accounts — Handover | v11.30.37 | ncs-v134 | 2026-12-16
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.36** (`versionCode 113036`) |
-| **Service worker cache** | `ncs-v133` |
+| **Current version** | **v11.30.37** (`versionCode 113037`) |
+| **Service worker cache** | `ncs-v134` |
 | **Last entry** | 2026-12-16 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.37 · 2026-12-16 · Codex
+**Add a dedicated A4 preview before printing.**
+- Added an in-app print preview with the actual invoice page and Back / Print actions before opening the Windows printer dialog.
+- Routed PDF export through the same preview; the print dialog can then send to a printer or Save as PDF.
+- Bumped app version to `11.30.37` (`versionCode 113037`) and PWA cache to `ncs-v134`.
+
 ### v11.30.36 · 2026-12-16 · Codex
 **Polish challan exports and keep numeric entry focused.**
 - Constrained A4 invoice columns to the page, refined preview scroll behavior, and established a Bengali-first print type hierarchy using bundled SolaimanLipi.

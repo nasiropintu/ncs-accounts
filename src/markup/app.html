@@ -284,6 +284,13 @@
 <div class="wrap view" id="vTask"></div>
 <div class="wrap view" id="vBrams"></div>
 <div id="receiptPrint" aria-hidden="true"></div>
+<div class="modal-backdrop invoice-print-preview-backdrop" id="invoicePrintPreview" role="dialog" aria-modal="true" aria-labelledby="invoicePrintPreviewTitle" hidden>
+  <section class="invoice-print-preview-card">
+    <header class="invoice-print-preview-head"><div><h2 id="invoicePrintPreviewTitle">A4 Print Preview</h2><p>Review the page before opening printer settings.</p></div><button type="button" class="about-modal-close" id="invoicePreviewClose" aria-label="Close preview">✕</button></header>
+    <div class="invoice-print-preview-page" id="invoicePrintPreviewPage"></div>
+    <footer class="invoice-print-preview-actions"><button type="button" class="ghost" id="invoicePreviewBack">Back</button><button type="button" class="go" id="invoicePreviewPrint">Print A4</button></footer>
+  </section>
+</div>
 <div class="ov" id="customInvoiceModal" hidden>
   <div class="dlg w ci-modal">
     <div class="ci-head">

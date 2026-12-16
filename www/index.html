@@ -2218,6 +2218,14 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 .invoice-paper[lang="bn"] .invoice-table td{font-size:13.5px;line-height:1.55}
 .invoice-paper[lang="bn"] .invoice-grand-row{font-size:14px}
 .invoice-paper[lang="bn"] .invoice-grand-row b{font-size:18px}
+.invoice-print-preview-backdrop{z-index:1300}
+.invoice-print-preview-card{width:min(960px,96vw);height:min(94vh,1200px);display:flex;flex-direction:column;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.invoice-print-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.invoice-print-preview-head h2{margin:0;font-size:18px}.invoice-print-preview-head p{margin:3px 0 0;color:var(--mut);font-size:12.5px}
+.invoice-print-preview-page{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(8px,2vw,24px);background:#e9edf2}
+.invoice-print-preview-page .invoice-paper{max-width:760px;min-height:1050px;border-radius:2px;box-shadow:0 3px 18px rgba(15,23,42,.16)}
+.invoice-print-preview-actions{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--line);background:var(--card)}
+@media(max-width:600px){.invoice-print-preview-card{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.invoice-print-preview-page .invoice-paper{min-height:0}.invoice-print-preview-head{padding:12px}.invoice-print-preview-actions{padding:10px 12px}}
 
 /* Print Media Rules */
 @media print {
@@ -3003,6 +3011,13 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 <div class="wrap view" id="vTask"></div>
 <div class="wrap view" id="vBrams"></div>
 <div id="receiptPrint" aria-hidden="true"></div>
+<div class="modal-backdrop invoice-print-preview-backdrop" id="invoicePrintPreview" role="dialog" aria-modal="true" aria-labelledby="invoicePrintPreviewTitle" hidden>
+  <section class="invoice-print-preview-card">
+    <header class="invoice-print-preview-head"><div><h2 id="invoicePrintPreviewTitle">A4 Print Preview</h2><p>Review the page before opening printer settings.</p></div><button type="button" class="about-modal-close" id="invoicePreviewClose" aria-label="Close preview">✕</button></header>
+    <div class="invoice-print-preview-page" id="invoicePrintPreviewPage"></div>
+    <footer class="invoice-print-preview-actions"><button type="button" class="ghost" id="invoicePreviewBack">Back</button><button type="button" class="go" id="invoicePreviewPrint">Print A4</button></footer>
+  </section>
+</div>
 <div class="ov" id="customInvoiceModal" hidden>
   <div class="dlg w ci-modal">
     <div class="ci-head">
@@ -8418,7 +8433,7 @@ function rtext(b){
   return out.join('\n');
 }
 
-function printA4Invoice(b){
+function printA4InvoiceNow(b){
   var markup = typeof b === 'string' ? b : invoiceMarkup(b);
   $('receiptPrint').innerHTML = markup;
   document.body.classList.add('invoice-print');
@@ -8432,6 +8447,14 @@ function printA4Invoice(b){
   window.addEventListener('afterprint', cleanup);
   try { window.print(); } catch(err){ console.warn('Print error:', err); }
   setTimeout(cleanup, 4000);
+}
+function printA4Invoice(b){
+  var modal=$('invoicePrintPreview'),page=$('invoicePrintPreviewPage');if(!modal||!page){printA4InvoiceNow(b);return}
+  page.innerHTML=invoiceMarkup(b);$('invoicePrintPreviewTitle').textContent=lb('A4 Print Preview','A4 প্রিন্ট প্রিভিউ');modal.hidden=false;
+  $('invoicePreviewClose').onclick=$('invoicePreviewBack').onclick=function(){modal.hidden=true};
+  modal.onclick=function(e){if(e.target===modal)modal.hidden=true};
+  $('invoicePreviewPrint').onclick=function(){modal.hidden=true;printA4InvoiceNow(b)};
+  $('invoicePreviewPrint').textContent=lb('Print A4','A4 প্রিন্ট');$('invoicePreviewBack').textContent=lb('Back','ফিরে যান');$('invoicePreviewPrint').focus();
 }
 
 function printThermalSlip(b){
@@ -8465,7 +8488,7 @@ function invoiceExportData(b){var subtotal=+b.subtotal||0,disc=+b.disc||0,total=
 function exportInvoiceDocx(b){var d=invoiceExportData(b),p=function(t,center){return'<w:p>'+(center?'<w:pPr><w:jc w:val="center"/></w:pPr>':'')+'<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="SolaimanLipi"/><w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">'+exportXmlEscape(t)+'</w:t></w:r></w:p>'},cell=function(t){return'<w:tc>'+p(t)+'</w:tc>'},tr=function(arr){return'<w:tr>'+arr.map(cell).join('')+'</w:tr>'};var table='<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="5"/><w:left w:val="single" w:sz="5"/><w:bottom w:val="single" w:sz="5"/><w:right w:val="single" w:sz="5"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>'+tr([lb('#','নং'),lb('Description','বিবরণ'),lb('Qty','পরিমাণ'),lb('Unit','একক'),lb('Rate','দর'),lb('Amount','মোট')])+d.rows.map(function(x,i){return tr([String(i+1),x.name||'',String(x.qty||0),x.unit||'',String(x.price||0),String(r2((+x.qty||0)*(+x.price||0)))])}).join('')+'</w:tbl>';var xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+p(S.lang==='bn'?SHOP_BN:SHOP_EN,true)+p((S.lang==='bn'?SHOP_ADDR_BN:SHOP_ADDR_EN)+' · '+SHOP_PHONES,true)+p(d.mode+' · #'+d.no,true)+p(lb('Customer: ','গ্রাহক: ')+d.party+'   '+lb('Date: ','তারিখ: ')+d.date)+p(lb('Mobile: ','মোবাইল: ')+d.phone+'   '+lb('Time: ','সময়: ')+d.time)+table+p(lb('Subtotal: ','উপমোট: ')+tk(d.subtotal))+p(lb('Discount: ','ছাড়: ')+tk(d.discount))+p(lb('Grand total: ','সর্বমোট: ')+tk(d.total))+p(lb('Payment: ','পেমেন্ট: ')+d.payment+' · '+d.status)+p(lb('In words: ','কথায়: ')+d.words)+p(lb('Customer signature','গ্রাহকের স্বাক্ষর')+'                                      '+lb('Authorized signatory','অনুমোদিত স্বাক্ষর'))+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850"/></w:sectPr></w:body></w:document>';
  var files={'[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>','_rels/.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>','word/document.xml':xml};downloadInvoiceBlob(exportZip(files),'NCS_Challan_'+d.no+'.docx')}
 function exportInvoiceXlsx(b){var d=invoiceExportData(b),xmlEsc=exportXmlEscape,rows=[],row=function(cells,n){return'<row r="'+n+'">'+cells.map(function(c,i){var ref=String.fromCharCode(65+i)+n;if(c&&typeof c==='object'&&c.f)return'<c r="'+ref+'"><f>'+xmlEsc(c.f)+'</f><v>'+c.v+'</v></c>';return typeof c==='number'?'<c r="'+ref+'"><v>'+c+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t>'+xmlEsc(c)+'</t></is></c>'}).join('')+'</row>'};rows.push(row([S.lang==='bn'?SHOP_BN:SHOP_EN],1),row([d.mode+' #'+d.no],2),row([lb('Customer','গ্রাহক'),d.party,lb('Date','তারিখ'),d.date],3),row([lb('Mobile','মোবাইল'),d.phone,lb('Payment','পেমেন্ট'),d.payment+' · '+d.status],4),row([lb('No.','নং'),lb('Description','বিবরণ'),lb('Qty','পরিমাণ'),lb('Unit','একক'),lb('Rate (BDT)','দর (টাকা)'),lb('Amount (BDT)','মোট (টাকা)')],6));d.rows.forEach(function(x,i){var n=7+i;rows.push(row([i+1,x.name||'',+x.qty||0,x.unit||'',+x.price||0,{f:'C'+n+'*E'+n,v:r2((+x.qty||0)*(+x.price||0))}],n))});var end=7+d.rows.length,first=7,last=Math.max(6,end-1),subRow=end,discRow=end+1,totalRow=end+2;rows.push(row([lb('Subtotal','উপমোট'),'', '', '', '',{f:'SUM(F'+first+':F'+last+')',v:d.subtotal}],subRow),row([lb('Discount','ছাড়'),'', '', '', '',d.discount],discRow),row([lb('Grand total','সর্বমোট'),'', '', '', '',{f:'F'+subRow+'-F'+discRow,v:d.total}],totalRow),row([lb('Amount in words','কথায়'),d.words],end+3));var sheet='<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="8" customWidth="1"/><col min="2" max="2" width="40" customWidth="1"/><col min="3" max="4" width="14" customWidth="1"/><col min="5" max="6" width="20" customWidth="1"/></cols><sheetData>'+rows.join('')+'</sheetData></worksheet>';var files={'[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>','_rels/.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>','xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Challan" sheetId="1" r:id="rId1"/></sheets></workbook>','xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>','xl/worksheets/sheet1.xml':sheet};downloadInvoiceBlob(exportZip(files),'NCS_Challan_'+d.no+'.xlsx')}
-function exportInvoicePdf(b){toast(lb('Choose Save as PDF in the print dialog','প্রিন্ট ডায়ালগে Save as PDF নির্বাচন করুন'));printA4Invoice(b)}
+function exportInvoicePdf(b){printA4Invoice(b)}
 
 function receipt(b){
   var a4Html = invoiceMarkup(b);
@@ -10629,9 +10652,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.36';
-  UPC.unshift({v:'11.30.36',s:'Done',t:['Reworked the A4 challan preview and print layout to eliminate horizontal overflow and improve Bengali typography','Added PDF, editable Word DOCX, and formula-enabled Excel exports while creating a challan and from its receipt view','Stopped the challan editor from rebuilding numeric fields during typing, preserving focus in quantity, price, discount, and cash-received inputs']});
-  VERS.unshift({v:'11.30.36',d:'2026-12-16',t:'Challan Exports, Print Layout, and Stable Numeric Entry',by:'Codex',n:['Constrain A4 invoice table columns, improve preview scrolling, and refine Bengali font hierarchy using the bundled SolaimanLipi font','Export print-ready PDF through the print dialog, structured editable DOCX, and editable Excel workbook with calculated line and total formulas','Expose all export formats in the challan creation flow and receipt viewer','Update challan totals and line amounts in place so numeric input fields are not replaced while typing']});
+  APP_VERSION='11.30.37';
+  UPC.unshift({v:'11.30.37',s:'Done',t:['Added a dedicated in-app A4 print preview before opening printer settings or saving as PDF']});
+  VERS.unshift({v:'11.30.37',d:'2026-12-16',t:'In-App A4 Print Preview',by:'Codex',n:['Show the exact challan page in a dedicated preview with Back and Print actions before opening the Windows printer dialog','Route PDF export through the same preview step']});
   UPC.unshift({v:'11.30.34',s:'Done',t:['Added a device-local Display & Language panel with language, font size, and theme controls','Moved theme selection out of the header into the combined adjustment panel','Added Windows EXE-only installed system font selection and custom font upload']});
   VERS.unshift({v:'11.30.34',d:'2026-12-16',t:'Display, Language, and Windows Font Settings',by:'Codex',n:['Combine language, adjustable type size, and theme selection in the More tab adjustment panel','Keep display settings device-local and excluded from sync','Expose installed Windows fonts and custom font upload only in Electron EXE, with local persistence and 2 MB upload limit']});
   UPC.unshift({v:'11.30.33',s:'Done',t:['Updated the NasirPintu brand kit with platform-name-only social display guidance and primary AI tool preferences','Social links display platform names without handles; Codex is listed first and Antigravity second','Updated README and About panel attribution to reflect the same creator branding']});
@@ -11090,7 +11113,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.36"></script>
-<script src="sync.js?v=11.30.36"></script>
+<script src="diag.js?v=11.30.37"></script>
+<script src="sync.js?v=11.30.37"></script>
 </body>
 </html>
