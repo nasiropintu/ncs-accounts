@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.38 | ncs-v135 | 2026-12-16
+# NCS Accounts — Handover | v11.30.39 | ncs-v136 | 2026-12-16
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.38** (`versionCode 113038`) |
-| **Service worker cache** | `ncs-v135` |
+| **Current version** | **v11.30.39** (`versionCode 113039`) |
+| **Service worker cache** | `ncs-v136` |
 | **Last entry** | 2026-12-16 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.39 · 2026-12-16 · Codex
+**Repair challan preview, DOCX, and Excel layouts.**
+- Reset the preview to the top on every open and constrain the invoice table and cells to the page width.
+- Rebuilt DOCX with a fixed six-column A4 table, readable type sizes, a styled repeating heading, and clearer totals.
+- Rebuilt XLSX with useful column widths, branded headings, styled totals, frozen headings, print setup, and editable formulas.
+- Bumped app version to `11.30.39` (`versionCode 113039`) and PWA cache to `ncs-v136`.
+
 ### v11.30.38 · 2026-12-16 · Codex
 **Save Windows challan PDFs directly to Downloads.**
 - Added a guarded Electron PDF export that renders the A4 invoice and writes it directly to the user's Downloads folder.
@@ -935,6 +942,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+2026-12-16 10:00 (UTC+6) — 11.30.39 — Codex — A4 challan preview opened scrolled down and its table overflowed; DOCX columns collapsed and XLSX opened as a plain cramped grid — Preview scroll state was retained and table intrinsic/fixed cell widths exceeded the page; generated office XML omitted a fixed Word grid and workbook styles — Reset preview scroll, constrain preview table/cells, add a fixed-width styled Word table, and add Excel styles, widths, frozen headings, print setup, and formulas.
 
 ### v11.30.31 · 2026-12-15 · Codex
 - **Symptom:** The desktop background-video sound icon remained visible on Android.

@@ -184,6 +184,7 @@ function synNote(){return SY()?'':'<div class="card" style="grid-column:1/-1;pad
 
 var LRN;
 var BUGS=[
+ {d:'2026-12-16 10:00 (UTC+6)',v:'11.30.39',w:'Codex',a:'A4 challan preview opened scrolled down and its table overflowed; DOCX columns collapsed and XLSX opened as a plain cramped grid',b:'Preview scroll state was retained and table intrinsic/fixed cell widths exceeded the page; generated office XML omitted fixed Word grid and workbook styles',c:'Reset preview scroll, constrain preview table and cells to the page, add a fixed-width styled Word table, and add Excel styles, widths, freeze panes, print setup, and formulas'},
  {d:'2026-10-16 21:20',v:'9.5',w:'Other Claude profile',a:'Start fresh left stale opening cash after sync',b:'Merge branch did not copy remote S.start',c:'Copy remote S.start when R.epoch newer'},
  {d:'2026-10-16 21:11',v:'9.5',w:'Other Claude profile',a:'Initial v9.5 patch draft failed parsing',b:'Arrow matcher emitted as function declaration',c:'Restored arrow form, balanced braces'},
  {d:'2026-10-16 18:37',v:'9.1',w:'Other Claude profile',a:'Accounts tab stayed on previous date',b:'Startup used last entry date',c:'cur reset at startup and in go(\'acc\')'},
