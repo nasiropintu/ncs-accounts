@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.37 | ncs-v134 | 2026-12-16
+# NCS Accounts — Handover | v11.30.38 | ncs-v135 | 2026-12-16
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.37** (`versionCode 113037`) |
-| **Service worker cache** | `ncs-v134` |
+| **Current version** | **v11.30.38** (`versionCode 113038`) |
+| **Service worker cache** | `ncs-v135` |
 | **Last entry** | 2026-12-16 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.38 · 2026-12-16 · Codex
+**Save Windows challan PDFs directly to Downloads.**
+- Added a guarded Electron PDF export that renders the A4 invoice and writes it directly to the user's Downloads folder.
+- Existing files are preserved; duplicate names receive an incrementing suffix. The separate Print A4 action still opens printer settings.
+- Bumped app version to `11.30.38` (`versionCode 113038`) and PWA cache to `ncs-v135`.
+
 ### v11.30.37 · 2026-12-16 · Codex
 **Add a dedicated A4 preview before printing.**
 - Added an in-app print preview with the actual invoice page and Back / Print actions before opening the Windows printer dialog.

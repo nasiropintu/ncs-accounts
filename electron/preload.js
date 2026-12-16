@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('NCS_ELECTRON', {
   pickVideo: () => ipcRenderer.invoke('ncs:pick-video'),
+  saveInvoicePdf: (filename) => ipcRenderer.invoke('ncs:save-invoice-pdf', filename),
   listSystemFonts: () => ipcRenderer.invoke('ncs:list-system-fonts'),
   pickVideoFolder: () => ipcRenderer.invoke('ncs:pick-video-folder'),
   listVideoFolder: (dirPath) => ipcRenderer.invoke('ncs:list-video-folder', dirPath),
