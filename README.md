@@ -9,14 +9,14 @@ NCS Daily Accounts — Offline-first POS, Ledger, Inventory & Daily Accounting s
 **NasirPintu** (Mohammad Nasiruddin Pintu)  
 *Creator, Product Architect & Open-Source Builder*
 
-* **GitHub:** [@nasiropintu](https://github.com/nasiropintu)
-* **X (Twitter):** [@nasiropintu](https://x.com/nasiropintu)
-* **Instagram:** [@nasiropintu](https://www.instagram.com/nasiropintu/)
-* **Facebook:** [@nasiropintu](https://www.facebook.com/nasiropintu)
+* **GitHub:** [GitHub](https://github.com/nasiropintu)
+* **X:** [X](https://x.com/nasiropintu)
+* **Instagram:** [Instagram](https://www.instagram.com/nasiropintu/)
+* **Facebook:** [Facebook](https://www.facebook.com/nasiropintu)
 
 ---
 
 ## 🤖 Human + AI Collaboration Credits
 
-Created by **NasirPintu**. AI tools are credited when they materially contribute to a specific project or release.
+Created by **NasirPintu**. **Codex** is the primary AI assistant, with **Antigravity** also used frequently. Specific contributions are credited when relevant.
 

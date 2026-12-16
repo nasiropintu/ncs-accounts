@@ -1,0 +1,39 @@
+{
+  "displayName": "NasirPintu",
+  "fullName": "Mohammad Nasiruddin Pintu",
+  "preferredHandle": "@nasiropintu",
+  "socialDisplay": "platform_name_only",
+  "aiTools": {
+    "primary": "Codex",
+    "alsoFrequentlyUsed": "Antigravity",
+    "creditOrder": ["Codex", "Antigravity"]
+  },
+  "profiles": [
+    {
+      "platform": "GitHub",
+      "handle": "@nasiropintu",
+      "url": "https://github.com/nasiropintu",
+      "verification": "listed"
+    },
+    {
+      "platform": "X",
+      "handle": "@nasiropintu",
+      "url": "https://x.com/nasiropintu",
+      "verification": "listed"
+    },
+    {
+      "platform": "Instagram",
+      "handle": "@nasiropintu",
+      "url": "https://www.instagram.com/nasiropintu/",
+      "verification": "confirmed_by_account_owner",
+      "verifiedDate": "2026-12-16"
+    },
+    {
+      "platform": "Facebook",
+      "handle": "@nasiropintu",
+      "url": "https://www.facebook.com/nasiropintu",
+      "verification": "confirmed_by_account_owner",
+      "verifiedDate": "2026-12-16"
+    }
+  ]
+}

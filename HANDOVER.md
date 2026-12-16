@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.32 | ncs-v129 | 2026-12-16
+# NCS Accounts — Handover | v11.30.33 | ncs-v130 | 2026-12-16
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.32** (`versionCode 113032`) |
-| **Service worker cache** | `ncs-v129` |
+| **Current version** | **v11.30.33** (`versionCode 113033`) |
+| **Service worker cache** | `ncs-v130` |
 | **Last entry** | 2026-12-16 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.33 · 2026-12-16 · Codex
+**Record creator social-display and AI tool preferences.**
+- Updated the local brand kit: social handles remain reference metadata, while public social links show platform names only.
+- Set Codex as the primary AI assistant and Antigravity as a frequently used tool in the kit, app, and README.
+- Updated the About panel privacy description to reflect local storage and optional configured Google Sheets sync.
+- Bumped app version to `11.30.33` (`versionCode 113033`) and PWA cache to `ncs-v130`.
+
 ### v11.30.32 · 2026-12-16 · Codex
 **Align creator branding with the supplied NasirPintu brand kit.**
 - Updated the About panel bio, tagline, accessible portrait description, and confirmed Instagram/Facebook profile links.
