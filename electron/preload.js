@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('NCS_ELECTRON', {
   pickVideo: () => ipcRenderer.invoke('ncs:pick-video'),
+  listSystemFonts: () => ipcRenderer.invoke('ncs:list-system-fonts'),
   pickVideoFolder: () => ipcRenderer.invoke('ncs:pick-video-folder'),
   listVideoFolder: (dirPath) => ipcRenderer.invoke('ncs:list-video-folder', dirPath),
   getBackdropCaps: () => ipcRenderer.invoke('ncs:get-backdrop-caps'),

@@ -598,7 +598,7 @@ body.th-compact{--hdr-mark:calc(32px*.85);--hdr-ctl:calc(36px*.85);--hdr-clock:c
 @media (max-width:899px){.pc{grid-template-columns:1fr}}
 @font-face{font-family:'SolaimanLipi';src:url('SolaimanLipi.ttf') format('truetype');font-weight:100 900;font-display:swap}
 @font-face{font-family:'Lora';src:url('Lora.woff2') format('woff2');font-weight:400 700;font-display:swap}
-html[lang=bn] body{font-family:SolaimanLipi,Inter,system-ui,sans-serif}
+html[lang=bn] body{font-family:var(--user-font,SolaimanLipi),SolaimanLipi,Inter,system-ui,sans-serif}
 body.kp #mS{display:none}body.ro #pdNew,body.ro #pdL [data-ad],body.ro #pdL [data-ed]{display:none}
 @media (min-width:900px){.tabs::before{content:"Nur Computer & Stationery"!important;font-size:21px!important;line-height:1.25!important}html[lang=bn] .tabs::before{content:"নুর কম্পিউটার এন্ড স্টেশনারী"!important}}
 @media (max-width:899px){.tabs::before{content:none!important;display:none!important}}
@@ -2677,6 +2677,19 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 /* Header-owned role and prayer menus must paint above page cards in every theme. Dialogs and the lock screen retain higher layers. */
 .top{z-index:100}
 :root[data-video-active="1"] .top{z-index:100}
+body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * var(--ui-font-scale,1))}
+.display-panel-card{position:relative;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:26px;width:min(620px,100%);max-height:90vh;overflow:auto;box-shadow:var(--sh)}
+.display-panel-card h2{margin:0 45px 20px 0;font-size:21px}
+.display-setting{padding:15px 0;border-top:1px solid var(--line);display:grid;gap:9px}
+.display-setting h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.display-setting select,.display-setting input[type=file]{width:100%;max-width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.display-choice-row{display:flex;gap:9px}.display-choice-row button{flex:1}
+#displayThemeSlot #tppWrap{display:block!important;position:static!important}
+#displayThemeSlot #themeBtn{display:none!important}
+#displayThemeSlot #tppPanel{position:static!important;display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;box-shadow:none!important;border:0!important;padding:0!important;max-width:none!important}
+#displayThemeSlot #tppPanel[hidden]{display:block!important}
+#displayThemeSlot .tpp-head{display:none}
+#exeFontSettings small{color:var(--mut)}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F766E"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -2773,7 +2786,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
       <div class="hdr-prayer-popover" id="hdrPrayerPopover"></div>
     </div>
     <div class="top-actions">
-      <div class="tpp-wrap" id="tppWrap">
+      <div class="tpp-wrap" id="tppWrap" hidden>
         <button type="button" class="ic" id="themeBtn" aria-label="Theme" title="Choose theme" data-mode="auto" aria-expanded="false">
           <svg class="th-auto" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
           <svg class="th-light" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -2956,6 +2969,16 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
       </button>
     </div>
   </div>
+</div>
+<div class="modal-backdrop" id="displayPanel" role="dialog" aria-modal="true" aria-labelledby="displayPanelTitle" hidden>
+  <section class="display-panel-card">
+    <button type="button" class="about-modal-close" id="displayPanelClose" aria-label="Close">✕</button>
+    <h2 id="displayPanelTitle">Display &amp; Language</h2>
+    <div class="display-setting"><h3>Language</h3><div class="display-choice-row"><button type="button" class="ghost" data-display-lang="en">English</button><button type="button" class="ghost" data-display-lang="bn">বাংলা</button></div></div>
+    <div class="display-setting"><label for="displayFontSize"><h3>Font size <output id="displayFontSizeValue">100%</output></h3></label><input id="displayFontSize" type="range" min="85" max="130" step="5" value="100"><button type="button" class="ghost" id="displayFontReset">Reset size</button></div>
+    <div class="display-setting"><h3>Theme</h3><div id="displayThemeSlot"></div></div>
+    <div class="display-setting" id="exeFontSettings" hidden><h3>Font selection · Windows EXE</h3><label for="systemFontSelect">Installed system font</label><select id="systemFontSelect"><option value="system-ui">System default</option></select><label for="customFontFile">Upload a custom font</label><input id="customFontFile" type="file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf"><small>Font choice and uploaded font are saved on this device. Custom font files are limited to 2 MB.</small></div>
+  </section>
 </div>
 <div class="wrap view" id="vLed"></div>
 <div class="wrap view" id="vTask"></div>
@@ -4327,7 +4350,21 @@ function tx(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);l
   document.querySelectorAll('[placeholder]').forEach(e=>{if(e.id==='fd'||e.id==='sq')return;if(e.dataset.ph===undefined)e.dataset.ph=e.getAttribute('placeholder');const v=e.dataset.ph;e.setAttribute('placeholder',S.lang==='bn'&&BN[v]?BN[v]:v)})}
 new MutationObserver(()=>tx(document.body)).observe(document.body,{childList:true,subtree:true});
 function applyLang(){const b=S.lang==='bn';document.documentElement.lang=b?'bn':'en';$('lang').textContent=b?'English':'বাংলা';setRefreshLabel();$('fd').placeholder=b?'পণ্য বা খরচের নাম লিখুন':'Type product or cost name';$('sq').placeholder=b?'বিবরণ বা ক্যাটাগরি খুঁজুন':'Search description or category';tx(document.body);if(typeof clkTick==='function')clkTick();if(U)render();try{updateMoreTab()}catch(e){}}
-$('lang').onclick=()=>{S.lang=S.lang==='bn'?'en':'bn';save();applyLang()};
+ $('lang').onclick=()=>{var p=$('displayPanel');if(p)p.hidden=false};
+ (function(){
+  var panel=$('displayPanel'),wrap=$('tppWrap'),slot=$('displayThemeSlot'),fontRange=$('displayFontSize'),fontOut=$('displayFontSizeValue'),fontSel=$('systemFontSelect'),fontFile=$('customFontFile');
+  if(!panel)return;
+  if(slot&&wrap){slot.appendChild(wrap);wrap.hidden=false;}
+  var size=Number(localStorage.getItem('ncs_display_font_size'))||100;
+  function setSize(n){size=Math.max(85,Math.min(130,Number(n)||100));document.documentElement.style.setProperty('--ui-font-scale',String(size/100));document.documentElement.style.fontSize=size+'%';if(fontRange)fontRange.value=size;if(fontOut)fontOut.value=size+'%';try{localStorage.setItem('ncs_display_font_size',String(size))}catch(e){}}
+  setSize(size);
+  $('displayPanelClose').onclick=function(){panel.hidden=true};
+  panel.addEventListener('click',function(e){if(e.target===panel)panel.hidden=true;var b=e.target.closest('[data-display-lang]');if(b){S.lang=b.dataset.displayLang;save();applyLang();}});
+  fontRange.oninput=function(){setSize(fontRange.value)};$('displayFontReset').onclick=function(){setSize(100)};
+  var isExe=!!_isElectron, fontSec=$('exeFontSettings');if(fontSec)fontSec.hidden=!isExe;
+  function applyFont(name,data){var safe=String(name||'system-ui').replace(/["\\]/g,'');document.documentElement.style.setProperty('--user-font','"'+safe+'", Inter, sans-serif');if(data){var style=$('uploadedFontStyle')||document.createElement('style');style.id='uploadedFontStyle';style.textContent='@font-face{font-family:"NCSUploadedFont";src:url("'+data.replace(/["\\]/g,'')+'")}';document.head.appendChild(style);document.documentElement.style.setProperty('--user-font','"NCSUploadedFont", Inter, sans-serif')}}
+  if(isExe&&fontSel){var savedFont=localStorage.getItem('ncs_display_font')||'system-ui';window.NCS_ELECTRON.listSystemFonts().then(function(names){names.forEach(function(name){var o=document.createElement('option');o.value=name;o.textContent=name;fontSel.appendChild(o)});if(Array.from(fontSel.options).some(function(o){return o.value===savedFont}))fontSel.value=savedFont;else fontSel.value='system-ui'}).catch(function(){});fontSel.value=savedFont;applyFont(savedFont,localStorage.getItem('ncs_display_font_data'));fontSel.onchange=function(){try{localStorage.setItem('ncs_display_font',fontSel.value);localStorage.removeItem('ncs_display_font_data')}catch(e){};applyFont(fontSel.value,null)};fontFile.onchange=function(){var f=fontFile.files&&fontFile.files[0];if(!f)return;if(!/\.(woff2?|ttf|otf)$/i.test(f.name)){toast('Choose a WOFF, WOFF2, TTF, or OTF font');fontFile.value='';return}if(f.size>2*1024*1024){toast('Font file must be 2 MB or smaller');fontFile.value='';return}var reader=new FileReader();reader.onload=function(){try{localStorage.setItem('ncs_display_font','NCSUploadedFont');localStorage.setItem('ncs_display_font_data',reader.result);applyFont('NCSUploadedFont',reader.result);toast('Custom font applied on this device')}catch(e){toast('Could not save this font on the device')}};reader.readAsDataURL(f)}}
+ })();
 
 async function dlFile(name,data){try{if(typeof claude!=='undefined'){const dl=await claude.use('downloads');if(dl)return dl.save({filename:name,data})}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}catch(e){try{window.open('data:text/plain;charset=utf-8,'+encodeURIComponent(data),'_blank')}catch(x){}}}
 const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings'];
@@ -4859,7 +4896,7 @@ function updateMoreTab(){
     makeMoreItem($('sync'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>', lb('Cloud Sync Status','ক্লাউড সিঙ্ক অবস্থা'), syncTxt);
   }
   makeMoreItem(bugBtn, '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="8" height="14" x="8" y="6" rx="4"/><path d="m19 7-3 2"/><path d="m5 7 3 2"/><path d="m19 19-3-2"/><path d="m5 19 3-2"/><path d="M20 13h-4"/><path d="M4 13h4"/><path d="m10 4 1 2"/><path d="m14 4-1 2"/></svg>', lb('Bug Report & Support','সহায়তা ও সমস্যা রিপোর্ট'), lb('WhatsApp support (+8801765420566)','হোয়াটসঅ্যাপ হেল্পলাইন'));
-  makeMoreItem($('lang'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20M2 12h20"/></svg>', lb('Language','ভাষা পরিবর্তন'), S.lang==='bn' ? 'বাংলা (Bangla)' : 'English');
+  makeMoreItem($('lang'), '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20M2 12h20"/></svg>', lb('Display & Language','ভাষা ও প্রদর্শন'), lb('Language, font size, theme','ভাষা, ফন্ট সাইজ ও থিম'));
     updateBtn.style.display=window.NCS_NATIVE==='android'?'':'none';
   apkUpdateBtn.style.display=window.NCS_NATIVE==='android'?'':'none';
   if(window.NCS_NATIVE==='android'){
@@ -10532,7 +10569,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.33';
+  APP_VERSION='11.30.34';
+  UPC.unshift({v:'11.30.34',s:'Done',t:['Added a device-local Display & Language panel with language, font size, and theme controls','Moved theme selection out of the header into the combined adjustment panel','Added Windows EXE-only installed system font selection and custom font upload']});
+  VERS.unshift({v:'11.30.34',d:'2026-12-16',t:'Display, Language, and Windows Font Settings',by:'Codex',n:['Combine language, adjustable type size, and theme selection in the More tab adjustment panel','Keep display settings device-local and excluded from sync','Expose installed Windows fonts and custom font upload only in Electron EXE, with local persistence and 2 MB upload limit']});
   UPC.unshift({v:'11.30.33',s:'Done',t:['Updated the NasirPintu brand kit with platform-name-only social display guidance and primary AI tool preferences','Social links display platform names without handles; Codex is listed first and Antigravity second','Updated README and About panel attribution to reflect the same creator branding']});
   VERS.unshift({v:'11.30.33',d:'2026-12-16',t:'Social Display and AI Credit Preferences',by:'Codex',n:['Keep @nasiropintu in brand reference metadata while showing only platform names in social links','Identify Codex as the primary AI assistant and Antigravity as frequently used','Align app and README attribution with the updated brand kit']});
   UPC.unshift({v:'11.30.32',s:'Done',t:['Aligned NasirPintu creator branding with the supplied brand kit across the About panel, profile links, README, and portrait asset','Updated creator bio and removed unsupported universal serverless and privacy claims','Kept the accounting product palette and shop identity distinct from creator branding']});
@@ -10989,7 +11028,7 @@ document.addEventListener('click', async function (event) {
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.33"></script>
-<script src="sync.js?v=11.30.33"></script>
+<script src="diag.js?v=11.30.34"></script>
+<script src="sync.js?v=11.30.34"></script>
 </body>
 </html>

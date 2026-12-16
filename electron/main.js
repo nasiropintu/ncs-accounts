@@ -7,6 +7,7 @@ const { Readable } = require('stream');
 const { pathToFileURL } = require('url');
 const http = require('http');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 
 // The app files live in "www". Packaged: resources/www. Dev: ../www
 const WWW = app.isPackaged ? path.join(process.resourcesPath, 'www') : path.join(__dirname, '..', 'www');
@@ -285,6 +286,14 @@ app.whenReady().then(() => {
     });
     if (res.canceled || !res.filePaths || !res.filePaths.length) return [];
     return res.filePaths.map(grantVideoFile).filter(Boolean);
+  });
+
+  ipcMain.handle('ncs:list-system-fonts', async () => {
+    try {
+      const raw = execFileSync('reg.exe', ['query', 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts'], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+      const names = raw.split(/\r?\n/).map(line => line.match(/^\s+(.+?)\s+REG_\w+\s+/)).filter(Boolean).map(match => match[1].replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+(TrueType|OpenType|Bold|Italic|Regular)$/i, '').trim());
+      return [...new Set(names)].filter(Boolean).sort((a, b) => a.localeCompare(b));
+    } catch (e) { return []; }
   });
 
   ipcMain.handle('ncs:pick-video-folder', async () => {

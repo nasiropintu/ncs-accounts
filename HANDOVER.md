@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.33 | ncs-v130 | 2026-12-16
+# NCS Accounts — Handover | v11.30.34 | ncs-v131 | 2026-12-16
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.33** (`versionCode 113033`) |
-| **Service worker cache** | `ncs-v130` |
+| **Current version** | **v11.30.34** (`versionCode 113034`) |
+| **Service worker cache** | `ncs-v131` |
 | **Last entry** | 2026-12-16 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.34 · 2026-12-16 · Codex
+**Add device-local display settings and Windows font controls.**
+- Replaced the direct language toggle with a More-tab Display & Language panel for language, font size, and theme.
+- Removed the theme picker from the header and placed it in the combined panel.
+- Windows EXE lists installed fonts from the Windows font registry and supports local custom font uploads up to 2 MB; this section is hidden outside Electron.
+- Display preferences are saved in device-local storage and excluded from cloud sync.
+- Bumped app version to `11.30.34` (`versionCode 113034`) and PWA cache to `ncs-v131`.
+
 ### v11.30.33 · 2026-12-16 · Codex
 **Record creator social-display and AI tool preferences.**
 - Updated the local brand kit: social handles remain reference metadata, while public social links show platform names only.
