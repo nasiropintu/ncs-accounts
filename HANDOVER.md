@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.30.31 | ncs-v128 | 2026-12-15
+# NCS Accounts — Handover | v11.30.32 | ncs-v129 | 2026-12-16
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.31** (`versionCode 113031`) |
-| **Service worker cache** | `ncs-v128` |
-| **Last entry** | 2026-12-15 (UTC+6)
+| **Current version** | **v11.30.32** (`versionCode 113032`) |
+| **Service worker cache** | `ncs-v129` |
+| **Last entry** | 2026-12-16 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -375,6 +375,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.32 · 2026-12-16 · Codex
+**Align creator branding with the supplied NasirPintu brand kit.**
+- Updated the About panel bio, tagline, accessible portrait description, and confirmed Instagram/Facebook profile links.
+- Updated README creator links and removed fixed AI credits and unsupported blanket privacy/serverless claims.
+- Preserved the accounting product's existing shop identity and emerald accounting palette.
+- Bumped app version to `11.30.32` (`versionCode 113032`) and PWA cache to `ncs-v129`.
+
 ### v11.30.31 · 2026-12-15 · Codex
 **Hide the desktop background sound control on Android.**
 - Made the hidden-state CSS rule global so mobile `.top .ic` display styling cannot override the button's hidden attribute.
