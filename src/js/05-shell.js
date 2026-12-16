@@ -237,7 +237,17 @@ prsSettingBtn.className = 'more-item';
 prsSettingBtn.id = 'prsSettingBtn';
 prsSettingBtn.onclick = function() { if (isA()) openPresetSettings(); };
 
-$('moreList').append($('sync'),$('lang'),sndBtn,secCardBtn,prsSettingBtn,updateBtn,apkUpdateBtn,bugBtn,$('set'),$('lockb'));
+var mediaPlayerBtn = document.createElement('button');
+mediaPlayerBtn.className = 'more-item';
+mediaPlayerBtn.id = 'mediaPlayerBtn';
+if (_isElectron) {
+  makeMoreItem(mediaPlayerBtn,'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',lb('Media Player','মিডিয়া প্লেয়ার'),lb('Play local video and audio files','ভিডিও ও অডিও চালান'));
+  mediaPlayerBtn.onclick = function(){var sec=$('mediaPlayerSection');if(sec){sec.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});if(typeof initNcsMediaPlayer==='function')initNcsMediaPlayer();}};
+}
+
+$('moreList').append($('sync'),$('lang'),sndBtn,secCardBtn,prsSettingBtn);
+if(_isElectron)$('moreList').append(mediaPlayerBtn);
+$('moreList').append(updateBtn,apkUpdateBtn,bugBtn,$('set'),$('lockb'));
 updateBtn.onclick=function(){
   if(updateBtn.disabled)return;
   updateBtn.disabled=true;

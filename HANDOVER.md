@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.39 | ncs-v136 | 2026-12-16
+# NCS Accounts — Handover | v11.30.40 | ncs-v137 | 2026-12-16
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.39** (`versionCode 113039`) |
-| **Service worker cache** | `ncs-v136` |
+| **Current version** | **v11.30.40** (`versionCode 113040`) |
+| **Service worker cache** | `ncs-v137` |
 | **Last entry** | 2026-12-16 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -135,7 +135,7 @@ git push origin main
 - **Counter presets (v10.3.0):** `DEFAULT_PRESETS` / `getPresets()` give 1-tap service chips in POS (`.svc-presets`) and Accounts (`#accPresets`). Admin customises them in More. Stored in `S.presets`.
 - **Accounts layout (v9.29):** the Transaction Details table, Search and Filter bar and check bars sit directly below the New Transaction section (`#fsec`).
 - **Section and card settings (v9.29):** admin-only More button for quick balance shortcuts and per-section visibility toggles for Home and Accounts (`S.cardSettings`, protected in `LOCAL`).
-- **More tab (v10.4.2 and later):** Wallets and MFS quick view, Staff and Roles, Reports Hub, Counter presets, Section and card settings, Sound toggle, Theme switcher, Bug reporters, Version History, Change Log, Self-Test and Force Logout.
+- **More tab (v10.4.2 and later):** Wallets and MFS quick view, Staff and Roles, Reports Hub, Counter presets, Section and card settings, Sound toggle, Theme switcher, Bug reporters, Version History, Change Log, Self-Test and Force Logout. The EXE-only More tab also includes a device-local Media Player with separate video and audio queues; its volume changes only that media element.
 - **Download safety (v9.22):** `dlFile` appends the `<a>` to the DOM before clicking and falls back to a `window.open` data URL.
 - **System audit (v9.27):** cryptographic `uid()`. `r2()` rounding in `calc()`, `prevFor()`, `lBal()`, `ledRows()`, `wltRun()`. `autocomplete="off"` on PIN fields. `touch-action: manipulation` on buttons. Dynamic theme-button `aria-label`.
 
@@ -375,6 +375,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.40 · 2026-12-16 · Codex
+**Add a Windows EXE local media player.**
+- Added a dedicated, unblurred Media Player card in More; it is rendered only in Electron on Windows.
+- Added separate video and audio queues with native playback/seek controls and queue persistence on this device.
+- Added picker-approved audio streaming alongside local video; the player volume slider changes only its video/audio element, never system volume or background-video audio.
+- Bumped app version to `11.30.40` (`versionCode 113040`) and PWA cache to `ncs-v137`.
+
 ### v11.30.39 · 2026-12-16 · Codex
 **Repair challan preview, DOCX, and Excel layouts.**
 - Reset the preview to the top on every open and constrain the invoice table and cells to the page width.
@@ -942,6 +949,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+2026-12-16 10:35 (UTC+6) — 11.30.40 — Codex — No dedicated, unblurred player existed for watching local background videos or playing audio files — Existing video support rendered only as an ambient page background with controls in the appearance picker/header — Added an EXE-only Media Player card in More with separate local video/audio queues, native controls, device-local queue storage and player-element-only volume; extended picker-approved local media streaming to audio formats.
 2026-12-16 10:00 (UTC+6) — 11.30.39 — Codex — A4 challan preview opened scrolled down and its table overflowed; DOCX columns collapsed and XLSX opened as a plain cramped grid — Preview scroll state was retained and table intrinsic/fixed cell widths exceeded the page; generated office XML omitted a fixed Word grid and workbook styles — Reset preview scroll, constrain preview table/cells, add a fixed-width styled Word table, and add Excel styles, widths, frozen headings, print setup, and formulas.
 
 ### v11.30.31 · 2026-12-15 · Codex

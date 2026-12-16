@@ -251,6 +251,29 @@
   <header><div><div class="shop">Settings &amp; Administration</div><h1>More</h1></div></header>
   <div class="more-container">
     <div id="moreAdminHub" class="more-section"></div>
+    <section class="more-section media-player-section" id="mediaPlayerSection" hidden aria-labelledby="mediaPlayerTitle">
+      <article class="media-player-card">
+        <header class="media-player-header"><div><span class="media-player-eyebrow">WINDOWS EXE · LOCAL MEDIA</span><h2 id="mediaPlayerTitle">Media Player</h2><p>Watch your videos or play your audio files.</p></div><span class="media-local-badge">On this device</span></header>
+        <div class="media-player-layout">
+          <section class="media-player-main" aria-label="Media playback">
+            <div class="media-player-stage" id="mediaPlayerStage">
+              <video id="mediaPlayerVideo" controls playsinline preload="metadata" hidden></video>
+              <audio id="mediaPlayerAudio" controls preload="metadata" hidden></audio>
+              <div class="media-audio-art" id="mediaAudioArt" hidden aria-hidden="true">♫</div>
+              <div class="media-player-empty" id="mediaPlayerEmpty"><span aria-hidden="true">▶</span><b>Choose a video or audio file</b><small>Your files stay on this device.</small></div>
+            </div>
+            <div class="media-track-info"><div><small id="mediaPlayerKind">READY TO PLAY</small><h3 id="mediaPlayerName">Nothing selected</h3></div><label class="media-volume"><span>Player volume</span><input id="mediaPlayerVolume" type="range" min="0" max="100" value="80" aria-label="Media player volume"><output id="mediaPlayerVolumeValue">80%</output></label></div>
+          </section>
+          <aside class="media-library" aria-label="Media library">
+            <div class="media-mode-switch" role="tablist" aria-label="Media type"><button type="button" id="mediaVideoTab" role="tab" aria-selected="true">Videos</button><button type="button" id="mediaAudioTab" role="tab" aria-selected="false">Audio</button></div>
+            <div class="media-library-heading"><div><h3 id="mediaLibraryTitle">Video queue</h3><small id="mediaQueueCount">0 files</small></div><button type="button" class="media-add-button" id="mediaAddFiles">＋ Add files</button></div>
+            <ol class="media-playlist" id="mediaPlaylist" aria-label="Playback queue"></ol>
+            <div class="media-queue-empty" id="mediaQueueEmpty">Add files to start your library.</div>
+            <div class="media-library-footer"><span>Playback controls stay inside the player.</span><button type="button" id="mediaClearQueue">Clear queue</button></div>
+          </aside>
+        </div>
+      </article>
+    </section>
     <div id="morePrefsHub" class="more-section">
       <div class="card more-card">
         <h3 class="more-sec-title">Preferences &amp; System</h3>

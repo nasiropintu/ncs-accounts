@@ -35,6 +35,8 @@ function resolveAppFile(urlPath) {
 }
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|mkv|avi|m4v)$/i;
+const AUDIO_EXT_RE = /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|wma)$/i;
+const MEDIA_EXT_RE = /\.(mp4|webm|mov|mkv|avi|m4v|mp3|wav|ogg|oga|m4a|aac|flac|opus|wma)$/i;
 const videoGrantFile = path.join(app.getPath('userData'), 'video-path-grants.json');
 const approvedVideoFiles = new Set();
 const approvedVideoFolders = new Set();
@@ -47,7 +49,7 @@ function saveVideoGrants() {
 function loadVideoGrants() {
   try {
     const saved = JSON.parse(fs.readFileSync(videoGrantFile, 'utf8'));
-    (saved.files || []).forEach((p) => { const real = realPathIfExists(p); if (real && VIDEO_EXT_RE.test(real) && fs.statSync(real).isFile()) approvedVideoFiles.add(real); });
+    (saved.files || []).forEach((p) => { const real = realPathIfExists(p); if (real && MEDIA_EXT_RE.test(real) && fs.statSync(real).isFile()) approvedVideoFiles.add(real); });
     (saved.folders || []).forEach((p) => { const real = realPathIfExists(p); if (real && fs.statSync(real).isDirectory()) approvedVideoFolders.add(real); });
     saveVideoGrants();
   } catch (e) {}
@@ -55,6 +57,14 @@ function loadVideoGrants() {
 function grantVideoFile(filePath) {
   const real = realPathIfExists(filePath);
   if (!real || !VIDEO_EXT_RE.test(real)) return null;
+  try { if (!fs.statSync(real).isFile()) return null; } catch (e) { return null; }
+  approvedVideoFiles.add(real);
+  saveVideoGrants();
+  return real;
+}
+function grantAudioFile(filePath) {
+  const real = realPathIfExists(filePath);
+  if (!real || !AUDIO_EXT_RE.test(real)) return null;
   try { if (!fs.statSync(real).isFile()) return null; } catch (e) { return null; }
   approvedVideoFiles.add(real);
   saveVideoGrants();
@@ -74,6 +84,14 @@ function isApprovedVideo(filePath) {
   try { if (!fs.statSync(real).isFile()) return null; } catch (e) { return null; }
   if (approvedVideoFiles.has(real)) return real;
   for (const folder of approvedVideoFolders) if (isWithinPath(folder, real)) return real;
+  return null;
+}
+function isApprovedMedia(filePath) {
+  const real = realPathIfExists(filePath);
+  if (!real || !MEDIA_EXT_RE.test(real)) return null;
+  try { if (!fs.statSync(real).isFile()) return null; } catch (e) { return null; }
+  if (approvedVideoFiles.has(real)) return real;
+  for (const folder of approvedVideoFolders) if (VIDEO_EXT_RE.test(real) && isWithinPath(folder, real)) return real;
   return null;
 }
 
@@ -188,12 +206,12 @@ app.whenReady().then(() => {
     let p = u.pathname;
     if (p === '/' || p === '') p = '/index.html';
 
-    // Admin-selected local video background — serve any video file by absolute path with HTTP Range support
+    // User-selected local video/audio media — serve approved files with HTTP Range support
     if (p === '/localvideo') {
       const vp = u.searchParams.get('path');
-      if (vp && VIDEO_EXT_RE.test(vp)) {
+      if (vp && MEDIA_EXT_RE.test(vp)) {
         try {
-          const abs = isApprovedVideo(vp);
+          const abs = isApprovedMedia(vp);
           if (abs) {
             const stat = fs.statSync(abs);
             const fileSize = stat.size;
@@ -204,7 +222,16 @@ app.whenReady().then(() => {
               '.webm': 'video/webm',
               '.mov': 'video/quicktime',
               '.mkv': 'video/x-matroska',
-              '.avi': 'video/x-msvideo'
+              '.avi': 'video/x-msvideo',
+              '.mp3': 'audio/mpeg',
+              '.wav': 'audio/wav',
+              '.ogg': 'audio/ogg',
+              '.oga': 'audio/ogg',
+              '.m4a': 'audio/mp4',
+              '.aac': 'audio/aac',
+              '.flac': 'audio/flac',
+              '.opus': 'audio/ogg',
+              '.wma': 'audio/x-ms-wma'
             };
             const mimeType = mimeTypes[ext] || 'video/mp4';
             const rangeHeader = request.headers.get('range');
@@ -286,6 +313,16 @@ app.whenReady().then(() => {
     });
     if (res.canceled || !res.filePaths || !res.filePaths.length) return [];
     return res.filePaths.map(grantVideoFile).filter(Boolean);
+  });
+
+  ipcMain.handle('ncs:pick-audio', async () => {
+    const res = await dialog.showOpenDialog(win || undefined, {
+      title: 'Select Audio File(s)',
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus', 'wma'] }]
+    });
+    if (res.canceled || !res.filePaths || !res.filePaths.length) return [];
+    return res.filePaths.map(grantAudioFile).filter(Boolean);
   });
 
   ipcMain.handle('ncs:save-invoice-pdf', async (event, nameHint) => {
