@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.30.40 | ncs-v137 | 2026-12-16
+# NCS Accounts — Handover | v11.30.41 | ncs-v138 | 2026-12-17
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.40** (`versionCode 113040`) |
-| **Service worker cache** | `ncs-v137` |
-| **Last entry** | 2026-12-16 (UTC+6)
+| **Current version** | **v11.30.41** (`versionCode 113041`) |
+| **Service worker cache** | `ncs-v138` |
+| **Last entry** | 2026-12-17 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -92,7 +92,7 @@ git push origin main
 | `SolaimanLipi-*.ttf` | Bengali font |
 | `icon-*.png`, `logo-*.png` | Icons and logos |
 | Google Apps Script | `Code.gs` Web App inside the owner's Google Sheet. Stores full state in the `State` sheet (40,000-character chunks), readable rows in `Entries`, and daily `Backup <date>` snapshots |
-| `src/` | Modular source: `template.html`, `styles/main.css`, `markup/app.html`, and 11 modules `js/01-core.js` to `js/11-bootstrap.js` |
+| `src/` | Modular source: `template.html`, `styles/main.css`, `markup/app.html`, and ordered modules in `js/` (including media player and invoice workspace modules) |
 | `scripts/build.js` | Zero-dependency compiler with built-in AST validator (`vm.Script`) and watch mode |
 | `package.json`, `package-lock.json`, `electron/`, `native/`, `scripts/`, `electron-builder.config.js`, `build/`, `.github/workflows/build.yml`, `SETUP.md` | Native Android and Windows apps (Section 9). Do not edit unless the task concerns the native apps |
 
@@ -135,7 +135,7 @@ git push origin main
 - **Counter presets (v10.3.0):** `DEFAULT_PRESETS` / `getPresets()` give 1-tap service chips in POS (`.svc-presets`) and Accounts (`#accPresets`). Admin customises them in More. Stored in `S.presets`.
 - **Accounts layout (v9.29):** the Transaction Details table, Search and Filter bar and check bars sit directly below the New Transaction section (`#fsec`).
 - **Section and card settings (v9.29):** admin-only More button for quick balance shortcuts and per-section visibility toggles for Home and Accounts (`S.cardSettings`, protected in `LOCAL`).
-- **More tab (v10.4.2 and later):** Wallets and MFS quick view, Staff and Roles, Reports Hub, Counter presets, Section and card settings, Sound toggle, Theme switcher, Bug reporters, Version History, Change Log, Self-Test and Force Logout. The EXE-only More tab also includes a device-local Media Player with separate video and audio queues; its volume changes only that media element.
+- **More tab (v10.4.2 and later):** Wallets and MFS quick view, Staff and Roles, Reports Hub, Counter presets, Section and card settings, Sound toggle, Theme switcher, Bug reporters, Version History, Change Log, Self-Test and Force Logout. The EXE-only More tab also includes a device-local Media Player with separate video and audio queues; its volume changes only that media element. The Overview Invoice shortcut opens a searchable invoice workspace with date/customer filters, historical editing, and multi-invoice ZIP export.
 - **Download safety (v9.22):** `dlFile` appends the `<a>` to the DOM before clicking and falls back to a `window.open` data URL.
 - **System audit (v9.27):** cryptographic `uid()`. `r2()` rounding in `calc()`, `prevFor()`, `lBal()`, `ledRows()`, `wltRun()`. `autocomplete="off"` on PIN fields. `touch-action: manipulation` on buttons. Dynamic theme-button `aria-label`.
 
@@ -375,6 +375,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.41 · 2026-12-17 · Codex
+**Create an invoice workspace for searching, editing and batch export.**
+- Renamed the quick action from “New invoice” to “Invoice”; it opens one workspace for creating invoices and finding saved invoices by date, customer, invoice number or phone.
+- Added saved invoice viewing and editing, linked party updates, inventory movement deltas for edited item quantities, and per-invoice edit history.
+- Earlier-date edits leave the linked cash/due entry unchanged by default. An explicit cash-flow adjustment option can update the linked entry; closed days must be reopened before applying it.
+- Added selection-based ZIP export of printable HTML invoice files, with date and customer filters and paged history.
+- Bumped app version to `11.30.41` (`versionCode 113041`) and PWA cache to `ncs-v138`.
+
 ### v11.30.40 · 2026-12-16 · Codex
 **Add a Windows EXE local media player.**
 - Added a dedicated, unblurred Media Player card in More; it is rendered only in Electron on Windows.

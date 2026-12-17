@@ -87,7 +87,7 @@ function pForm(p,code){pimg=p?p.img||'':'';const e=!!p,sm=stockMap();
   $('ob').onchange=ev=>{if(ev.target.type==='file'&&ev.target.files[0])shrink(ev.target.files[0],show)}}
 $('bNew').onclick=()=>pForm(null,'');
 $('bCustom').onclick=()=>dlg('Custom item',`<div class="f"><label>Item name</label><input id="ci1"></div><div class="f"><label>Price</label><input id="ci2" type="number" inputmode="decimal" min="0"></div>`,()=>{const nm=$('ci1').value.trim();if(!nm)return false;addLine({name:nm,price:+$('ci2').value||0})},'Add');
-if($('bCustomInvoice'))$('bCustomInvoice').onclick=()=>openCustomInvoice();
+if($('bCustomInvoice'))$('bCustomInvoice').onclick=()=>openInvoiceWorkspace();
 
 let stream=null,scanning=false;
 function stopScan(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('sc').hidden=true}
@@ -537,6 +537,8 @@ function openCustomInvoice(initData){
 
   _ciState = {
     sourceEntryId: (initData && initData.sourceEntryId) || null,
+    editBillId: (initData && initData.editBillId) || null,
+    adjustCashFlow: initData && initData.adjustCashFlow !== undefined ? !!initData.adjustCashFlow : false,
     mode: (initData && initData.mode) || 'sale',
     cuId: (initData && initData.cuId) || '',
     party: (initData && initData.party) || '',
@@ -551,6 +553,13 @@ function openCustomInvoice(initData){
     cashRecEdited: false,
     items: defItems
   };
+  if(initData && initData.editBill){
+    var eb=initData.editBill,er=eb.rec;
+    _ciState.items=(Array.isArray(eb.lines)&&eb.lines.length?JSON.parse(JSON.stringify(eb.lines)):defItems).map(function(x){return Object.assign({unit:''},x)});
+    _ciState.mode=eb.mode==='purchase'?'purchase':'sale';_ciState.cuId=eb.cu||'';_ciState.party=eb.party||'';_ciState.phone=eb.phone||'';_ciState.addr=eb.addr||'';
+    _ciState.date=eb.d||bizDate();_ciState.disc=+eb.disc||0;_ciState.discType='taka';_ciState.pay=eb.pay||'Cash';_ciState.w=eb.w||'bk';
+    _ciState.cashRec=er&&typeof er==='object'?sumD(er):+er||(+eb.total||0);_ciState.cashRecEdited=true;_ciState.adjustCashFlow=String(eb.d||'')>=bizDate();
+  }
 
   var modal = $('customInvoiceModal');
   if(!modal) return;
@@ -564,6 +573,7 @@ window.openCustomInvoice = openCustomInvoice;
 function renderCustomInvoiceStudio(){
   var st = _ciState;
   if(!st) return;
+  if($('ciModalTitle'))$('ciModalTitle').textContent=st.editBillId?lb('Edit invoice','চালান সম্পাদনা'):lb('Create invoice','নতুন চালান');
   var isBn = S.lang === 'bn';
 
   var subtotal = st.items.reduce(function(sum, it){
@@ -633,6 +643,7 @@ function renderCustomInvoiceStudio(){
         '<label>' + lb('Mobile (optional)', 'মোবাইল (ঐচ্ছিক)') + '</label>' +
         '<input type="tel" id="ciPartyPhone" placeholder="017xxxxxxxx" value="' + esc(st.phone) + '">' +
       '</div>' +
+      '<div class="ci-field"><label>' + lb('Invoice date','চালানের তারিখ') + '</label><input type="date" id="ciInvoiceDate" value="' + esc(st.date) + '"></div>' +
     '</div>' +
     '<div class="ci-field" style="margin-bottom:14px">' +
       '<label>' + lb('Customer Address / Memo Note (optional)', 'গ্রাহকের ঠিকানা / নোট (ঐচ্ছিক)') + '</label>' +
@@ -711,6 +722,7 @@ function renderCustomInvoiceStudio(){
       '</div>' +
     '</div>' +
 
+    (st.editBillId ? '<div class="invoice-cash-adjust"><label><input type="checkbox" id="ciAdjustCashFlow" ' + (st.adjustCashFlow ? 'checked' : '') + '> ' + lb('Adjust linked cash flow and due records for this change','এই পরিবর্তন অনুযায়ী সংযুক্ত নগদ প্রবাহ ও বকেয়া হিসাব সমন্বয়') + '</label><small>' + lb('Off by default for earlier dates. The invoice and party can still be corrected without rewriting the original cash entry.','আগের তারিখে ডিফল্টভাবে বন্ধ। মূল নগদ এন্ট্রি না বদলিয়েও চালান ও পক্ষের তথ্য ঠিক করা যাবে।') + '</small></div>' : '') +
     '<div class="ci-actions">' +
       '<button type="button" class="ghost" id="ciCancelBtn">' + lb('Cancel', 'বাতিল') + '</button>' +
       '<button type="button" class="ghost" id="ciSaveOnlyBtn">' + lb('Save Only', 'শুধু সেভ') + '</button>' +
@@ -742,9 +754,11 @@ function renderCustomInvoiceStudio(){
     }
   };
 
-  $('ciPartyName').oninput = function(e){ st.party = e.target.value; };
+  $('ciPartyName').oninput = function(e){ st.party = e.target.value;var opt=st.cuId&&st.cuId!=='__new'?(S.cust||[]).find(function(c){return String(c.id)===String(st.cuId)}):null;if(opt&&opt.name!==st.party){st.cuId='';$('ciSelectCust').value=''} };
   $('ciPartyPhone').oninput = function(e){ st.phone = e.target.value; };
   $('ciPartyAddr').oninput = function(e){ st.addr = e.target.value; };
+  if($('ciInvoiceDate')) $('ciInvoiceDate').onchange = function(e){ st.date=e.target.value; };
+  if($('ciAdjustCashFlow')) $('ciAdjustCashFlow').onchange = function(e){ st.adjustCashFlow=!!e.target.checked; };
 
   // Service Shortcut buttons
   $('ciBody').querySelectorAll('.ci-chip').forEach(function(btn){
@@ -879,7 +893,7 @@ function updateStudioLiveTotals(){
   var rows=$('ciBody').querySelectorAll('tr[data-row]');rows.forEach(function(tr,i){var it=st.items[i],cell=tr.querySelector('.ci-r-tot');if(it&&cell)cell.textContent=tk(r2((+it.qty||0)*(+it.price||0)))})
 }
 
-function commitCustomInvoice(action){
+async function commitCustomInvoice(action){
   var st = _ciState;
   if(!st) return;
 
@@ -916,6 +930,33 @@ function commitCustomInvoice(action){
   if(existingEntry && Array.isArray(S.bills) && S.bills.some(function(x){ return !x.removed && !x.void && (x.id === existingEntry.id || x.id === existingEntry.billId || x.entryId === existingEntry.id); })){
     toast(lb('This transaction already has an invoice', 'এই লেনদেনের জন্য ইতিমধ্যে চালান তৈরি হয়েছে'));
     return;
+  }
+
+  if(st.editBillId){
+    var oldBill=S.bills.find(function(x){return String(x.id)===String(st.editBillId)});
+    if(!oldBill||oldBill.void||oldBill.removed){toast(lb('This invoice cannot be edited','এই চালান সম্পাদনা করা যাবে না'));return}
+    var oldEntry=S.entries.find(function(x){return x.id===oldBill.id||x.id===oldBill.entryId||x.billId===oldBill.id});
+    var priorDate=oldBill.d||'',isEarlier=priorDate<bizDate(),adjust=!!st.adjustCashFlow;
+    if(adjust&&S.days[oldEntry&&oldEntry.d||priorDate]&&S.days[oldEntry&&oldEntry.d||priorDate].closed){
+      toast(lb('Reopen the original day before adjusting its cash flow.','নগদ প্রবাহ সমন্বয়ের আগে মূল দিনটি খুলুন।'));return;
+    }
+    if(isEarlier&&!adjust&&st.pay!==oldBill.pay){toast(lb('Turn on cash-flow adjustment to change the payment method on an earlier invoice.','আগের চালানের পেমেন্ট পদ্ধতি বদলাতে নগদ প্রবাহ সমন্বয় চালু করুন।'));return}
+    var snapshot=JSON.parse(JSON.stringify(oldBill)),entrySnapshot=oldEntry?JSON.parse(JSON.stringify(oldEntry)):null,movesSnapshot=JSON.parse(JSON.stringify(S.moves||[])),logSnapshot=JSON.parse(JSON.stringify(S.log||[])),custSnapshot=JSON.parse(JSON.stringify(S.cust||[])),partiesSnapshot=JSON.parse(JSON.stringify(S.parties||{})),ledgerSnapshot=JSON.parse(JSON.stringify(S.ltx||[])),revSnapshot=S.rev;delete snapshot.editHistory;
+    oldBill.editHistory=oldBill.editHistory||[];oldBill.editHistory.push({at:Date.now(),by:U.name,reason:'Invoice workspace edit',cashFlowAdjusted:adjust,before:snapshot});
+    oldBill.lines=validItems;oldBill.subtotal=subtotal;oldBill.disc=discAmt;oldBill.discPct=discPct;oldBill.total=grandTotal;
+    oldBill.party=st.party.trim();oldBill.phone=st.phone.trim();oldBill.addr=st.addr.trim();
+    if(st.cuId==='__new'&&oldBill.party){var editCust=custNew(oldBill.party,oldBill.phone,'invoice edit');oldBill.cu=editCust&&editCust.id||''}
+    else if(st.cuId)oldBill.cu=st.cuId;else if(oldBill.party!==snapshot.party)delete oldBill.cu;
+    oldBill.d=st.date||oldBill.d;oldBill.words=grandTotal>0?bnWords(grandTotal):'';oldBill.editedAt=Date.now();oldBill.editedBy=U.name;
+    if(adjust){oldBill.pay=st.pay;oldBill.w=st.pay==='Mobile Banking'?st.w||'bk':'';oldBill.rec=st.pay==='Cash'?st.cashRec||grandTotal:{};oldBill.chg=st.pay==='Cash'?Math.max(0,(st.cashRec||grandTotal)-grandTotal):{}}
+    if(oldEntry){oldEntry.party=oldBill.party;oldEntry.phone=oldBill.phone;if(oldBill.cu)oldEntry.cu=oldBill.cu;else delete oldEntry.cu;
+      if(adjust){oldEntry.d=oldBill.d;oldEntry.amt=grandTotal;oldEntry.pay=oldBill.pay;if(oldBill.w)oldEntry.w=oldBill.w;else delete oldEntry.w;}}
+    var oldQty={},newQty={};(snapshot.lines||[]).forEach(function(l){if(l.pid)oldQty[l.pid]=(oldQty[l.pid]||0)+(+l.qty||0)});validItems.forEach(function(l){if(l.pid)newQty[l.pid]=(newQty[l.pid]||0)+(+l.qty||0)});
+    Object.keys(Object.assign({},oldQty,newQty)).forEach(function(pid){var delta=(newQty[pid]||0)-(oldQty[pid]||0);if(delta)S.moves.push({id:oldBill.id+'-edit-'+Date.now()+'-'+pid,pid:pid,q:(oldBill.mode==='purchase'?1:-1)*delta,ref:oldBill.id,t:oldBill.mode==='purchase'?'in':'sale',d:oldBill.d,edit:1})});
+    if(oldBill.party){var partyType=oldBill.mode==='purchase'?'Purchase':'Sale';(S.parties[partyType]=S.parties[partyType]||{})[oldBill.party]=oldBill.phone}
+    lg('Invoice edited','#'+oldBill.no+' · party '+(oldBill.party||'Walk-in')+(adjust?' · cash flow adjusted':' · cash flow unchanged'));
+    if(!await save()){S.bills[S.bills.indexOf(oldBill)]=snapshot;if(oldEntry&&entrySnapshot)Object.assign(oldEntry,entrySnapshot);S.moves=movesSnapshot;S.log=logSnapshot;S.cust=custSnapshot;S.parties=partiesSnapshot;S.ltx=ledgerSnapshot;S.rev=revSnapshot;toast(lb('Could not save invoice changes','চালানের পরিবর্তন সংরক্ষণ হয়নি'));return}
+    $('customInvoiceModal').hidden=true;_ciState=null;toast(lb('Invoice updated successfully','চালান হালনাগাদ হয়েছে'));if(typeof render==='function')try{render()}catch(e){};if(action==='export_pdf')exportInvoicePdf(oldBill);else if(action==='export_docx')exportInvoiceDocx(oldBill);else if(action==='export_xlsx')exportInvoiceXlsx(oldBill);else if(action==='print_a4')printA4Invoice(oldBill);else if(action==='print_th')printThermalSlip(oldBill);return;
   }
 
   D.seq++;

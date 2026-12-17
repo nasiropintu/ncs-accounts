@@ -1756,6 +1756,25 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 }
 
 /* ===== CUSTOM INVOICE STUDIO & BRANDED INVOICE ENGINE ===== */
+.invoice-workspace-backdrop{z-index:10030;padding:16px}
+.invoice-workspace-card{width:min(1050px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.invoice-workspace-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.invoice-workspace-head h2{margin:0;font-size:20px}.invoice-workspace-head p{margin:3px 0 0;color:var(--mut);font-size:12px}
+.invoice-workspace-tools{display:flex;align-items:end;gap:9px;flex-wrap:wrap;padding:14px 18px 8px}
+.invoice-workspace-tools label{display:flex;flex-direction:column;gap:4px;color:var(--mut);font-size:11px;font-weight:650}
+.invoice-workspace-tools input,.invoice-workspace-tools select{height:36px;max-width:180px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.invoice-workspace-tools input[type=search]{min-width:170px;flex:1}
+.invoice-workspace-hint{padding:0 18px 9px;color:var(--mut);font-size:12px}
+.invoice-workspace-list{padding:0 18px 16px;overflow:auto;min-height:140px}
+.invoice-workspace-row{display:grid;grid-template-columns:30px minmax(150px,1fr) auto auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.invoice-select input{width:17px;height:17px;accent-color:var(--acc)}
+.invoice-workspace-meta{display:flex;min-width:0;flex-direction:column;gap:3px}.invoice-workspace-meta b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.invoice-workspace-meta small{color:var(--mut);font-size:11px}
+.invoice-workspace-actions{white-space:nowrap}.invoice-pager{display:flex;align-items:center;justify-content:space-between;padding:12px 0;color:var(--mut);font-size:12px}
+.invoice-cash-adjust{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin:0 0 12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);font-size:12px}
+.invoice-cash-adjust label{display:flex;align-items:center;gap:8px;font-weight:650}.invoice-cash-adjust input{width:17px;height:17px;accent-color:var(--acc)}.invoice-cash-adjust small{color:var(--mut);padding-left:25px}
+.ci-grid-top{grid-template-columns:1.2fr 1fr 1fr .8fr}
+@media(max-width:680px){.invoice-workspace-backdrop{padding:8px}.invoice-workspace-card{width:100%;max-height:96vh}.invoice-workspace-tools{align-items:stretch}.invoice-workspace-tools label{flex:1;min-width:42%}.invoice-workspace-tools input,.invoice-workspace-tools select{max-width:none;width:100%}.invoice-workspace-tools input[type=search]{flex-basis:100%}.invoice-workspace-row{grid-template-columns:24px minmax(0,1fr) auto;gap:6px}.invoice-workspace-actions{grid-column:2/4}.ci-grid-top{grid-template-columns:1fr 1fr}}
+.invoice-workspace-card[hidden]{display:none}
 .ci-modal {
   max-width: 880px !important;
   max-height: 92vh !important;
@@ -2966,7 +2985,7 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
   <section class="htoday" id="hToday"></section>
   <section class="card howe" id="hOwe"></section>
   <div id="wltWrapH" class="wlt-wrap"></div>
-  <div class="qa" id="hQa"><button type="button" data-q="invoice"><span class="qai" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span><span class="qal">New invoice</span></button><button type="button" data-q="sale"><span class="qai" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span><span class="qal">New sale</span></button><button type="button" data-q="purchase"><span class="qai" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span class="qal">New purchase</span></button><button type="button" data-q="acc"><span class="qai" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span><span class="qal">Accounts</span></button><button type="button" data-q="bills"><span class="qai" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span><span class="qal">Today's bills</span></button></div>
+  <div class="qa" id="hQa"><button type="button" data-q="invoice"><span class="qai" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span><span class="qal">Invoice</span></button><button type="button" data-q="sale"><span class="qai" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span><span class="qal">New sale</span></button><button type="button" data-q="purchase"><span class="qai" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span class="qal">New purchase</span></button><button type="button" data-q="acc"><span class="qai" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span><span class="qal">Accounts</span></button><button type="button" data-q="bills"><span class="qai" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span><span class="qal">Today's bills</span></button></div>
   <div class="dgrid"><section class="card dchc"><h3 class="dchh">Sell &amp; Buy · Last 7 days</h3><div class="dchart" id="hChart"></div></section><section class="card dchc"><h3 class="dchh">Sales by payment</h3><div class="dpc" id="hPay"></div><div id="hCatBar" class="dcat-wrap"></div></section></div>
   <section class="card salat-card" id="hSalat"></section>
 </div>
@@ -3107,6 +3126,21 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
     </div>
     <div class="ci-body" id="ciBody"></div>
   </div>
+</div>
+<div class="modal-backdrop invoice-workspace-backdrop" id="invoiceWorkspace" role="dialog" aria-modal="true" aria-labelledby="invoiceWorkspaceTitle" hidden>
+  <section class="invoice-workspace-card">
+    <header class="invoice-workspace-head"><div><h2 id="invoiceWorkspaceTitle">Invoice</h2><p>Create, find, edit, and export invoices</p></div><button type="button" class="about-modal-close" id="invoiceWorkspaceClose" aria-label="Close">✕</button></header>
+    <div class="invoice-workspace-tools">
+      <button type="button" class="go" id="invoiceCreate">＋ New invoice</button>
+      <label>From <input type="date" id="invoiceFrom"></label><label>To <input type="date" id="invoiceTo"></label>
+      <label>Customer <select id="invoiceCustomer"><option value="">All customers</option></select></label>
+      <label>ZIP folders <select id="invoiceGroup"><option value="date">Group by date</option><option value="customer">Group by customer</option></select></label>
+      <input type="search" id="invoiceSearch" placeholder="Invoice no. or customer" aria-label="Search invoices">
+      <button type="button" class="ghost" id="invoiceExportSelected">Export selected ZIP</button>
+    </div>
+    <div class="invoice-workspace-hint" id="invoiceExportHint">Filter by date or customer, select invoices, then export a ZIP archive of printable invoice files.</div>
+    <div class="invoice-workspace-list" id="invoiceWorkspaceList"></div>
+  </section>
 </div>
 <button type="button" class="tab-bug-fab" id="tabBugFab" aria-label="Bug Report" title="Report issue for this tab">
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="14" x="8" y="6" rx="4"/><path d="m19 7-3 2"/><path d="m5 7 3 2"/><path d="m19 19-3-2"/><path d="m5 19 3-2"/><path d="M20 13h-4"/><path d="M4 13h4"/><path d="m10 4 1 2"/><path d="m14 4-1 2"/></svg>
@@ -6442,7 +6476,7 @@ function homeUI(){
   $('hTitle').textContent = lb('Hello, ', 'হ্যালো, ') + (U ? U.name : '');
   $('hQa').querySelectorAll('[data-q]').forEach(function(b){
     var k = b.dataset.q;
-    var l = k === 'invoice' ? lb('New invoice', 'নতুন চালান') : k === 'sale' ? lb('New sale', 'নতুন বিক্রয়') : k === 'purchase' ? lb('New purchase', 'নতুন ক্রয়') : k === 'acc' ? lb('Accounts', 'হিসাব') : lb("Today's bills", 'আজকের বিল');
+    var l = k === 'invoice' ? lb('Invoice', 'চালান') : k === 'sale' ? lb('New sale', 'নতুন বিক্রয়') : k === 'purchase' ? lb('New purchase', 'নতুন ক্রয়') : k === 'acc' ? lb('Accounts', 'হিসাব') : lb("Today's bills", 'আজকের বিল');
     b.querySelector('.qal').textContent = l;
   });
 
@@ -6626,7 +6660,7 @@ $('hQa').addEventListener('click', e => {
   const b = e.target.closest('[data-q]');
   if(!b) return;
   const q = b.dataset.q;
-  if(q === 'invoice'){ if(typeof openCustomInvoice === 'function') openCustomInvoice(); }
+  if(q === 'invoice'){ if(typeof openInvoiceWorkspace === 'function') openInvoiceWorkspace(); }
   else if(q === 'sale' || q === 'purchase'){ POS.setMode(q); go('pos'); }
   else if(q === 'acc') go('acc');
   else{ go('pos'); POS.bills(); }
@@ -8234,7 +8268,7 @@ function pForm(p,code){pimg=p?p.img||'':'';const e=!!p,sm=stockMap();
   $('ob').onchange=ev=>{if(ev.target.type==='file'&&ev.target.files[0])shrink(ev.target.files[0],show)}}
 $('bNew').onclick=()=>pForm(null,'');
 $('bCustom').onclick=()=>dlg('Custom item',`<div class="f"><label>Item name</label><input id="ci1"></div><div class="f"><label>Price</label><input id="ci2" type="number" inputmode="decimal" min="0"></div>`,()=>{const nm=$('ci1').value.trim();if(!nm)return false;addLine({name:nm,price:+$('ci2').value||0})},'Add');
-if($('bCustomInvoice'))$('bCustomInvoice').onclick=()=>openCustomInvoice();
+if($('bCustomInvoice'))$('bCustomInvoice').onclick=()=>openInvoiceWorkspace();
 
 let stream=null,scanning=false;
 function stopScan(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('sc').hidden=true}
@@ -8684,6 +8718,8 @@ function openCustomInvoice(initData){
 
   _ciState = {
     sourceEntryId: (initData && initData.sourceEntryId) || null,
+    editBillId: (initData && initData.editBillId) || null,
+    adjustCashFlow: initData && initData.adjustCashFlow !== undefined ? !!initData.adjustCashFlow : false,
     mode: (initData && initData.mode) || 'sale',
     cuId: (initData && initData.cuId) || '',
     party: (initData && initData.party) || '',
@@ -8698,6 +8734,13 @@ function openCustomInvoice(initData){
     cashRecEdited: false,
     items: defItems
   };
+  if(initData && initData.editBill){
+    var eb=initData.editBill,er=eb.rec;
+    _ciState.items=(Array.isArray(eb.lines)&&eb.lines.length?JSON.parse(JSON.stringify(eb.lines)):defItems).map(function(x){return Object.assign({unit:''},x)});
+    _ciState.mode=eb.mode==='purchase'?'purchase':'sale';_ciState.cuId=eb.cu||'';_ciState.party=eb.party||'';_ciState.phone=eb.phone||'';_ciState.addr=eb.addr||'';
+    _ciState.date=eb.d||bizDate();_ciState.disc=+eb.disc||0;_ciState.discType='taka';_ciState.pay=eb.pay||'Cash';_ciState.w=eb.w||'bk';
+    _ciState.cashRec=er&&typeof er==='object'?sumD(er):+er||(+eb.total||0);_ciState.cashRecEdited=true;_ciState.adjustCashFlow=String(eb.d||'')>=bizDate();
+  }
 
   var modal = $('customInvoiceModal');
   if(!modal) return;
@@ -8711,6 +8754,7 @@ window.openCustomInvoice = openCustomInvoice;
 function renderCustomInvoiceStudio(){
   var st = _ciState;
   if(!st) return;
+  if($('ciModalTitle'))$('ciModalTitle').textContent=st.editBillId?lb('Edit invoice','চালান সম্পাদনা'):lb('Create invoice','নতুন চালান');
   var isBn = S.lang === 'bn';
 
   var subtotal = st.items.reduce(function(sum, it){
@@ -8780,6 +8824,7 @@ function renderCustomInvoiceStudio(){
         '<label>' + lb('Mobile (optional)', 'মোবাইল (ঐচ্ছিক)') + '</label>' +
         '<input type="tel" id="ciPartyPhone" placeholder="017xxxxxxxx" value="' + esc(st.phone) + '">' +
       '</div>' +
+      '<div class="ci-field"><label>' + lb('Invoice date','চালানের তারিখ') + '</label><input type="date" id="ciInvoiceDate" value="' + esc(st.date) + '"></div>' +
     '</div>' +
     '<div class="ci-field" style="margin-bottom:14px">' +
       '<label>' + lb('Customer Address / Memo Note (optional)', 'গ্রাহকের ঠিকানা / নোট (ঐচ্ছিক)') + '</label>' +
@@ -8858,6 +8903,7 @@ function renderCustomInvoiceStudio(){
       '</div>' +
     '</div>' +
 
+    (st.editBillId ? '<div class="invoice-cash-adjust"><label><input type="checkbox" id="ciAdjustCashFlow" ' + (st.adjustCashFlow ? 'checked' : '') + '> ' + lb('Adjust linked cash flow and due records for this change','এই পরিবর্তন অনুযায়ী সংযুক্ত নগদ প্রবাহ ও বকেয়া হিসাব সমন্বয়') + '</label><small>' + lb('Off by default for earlier dates. The invoice and party can still be corrected without rewriting the original cash entry.','আগের তারিখে ডিফল্টভাবে বন্ধ। মূল নগদ এন্ট্রি না বদলিয়েও চালান ও পক্ষের তথ্য ঠিক করা যাবে।') + '</small></div>' : '') +
     '<div class="ci-actions">' +
       '<button type="button" class="ghost" id="ciCancelBtn">' + lb('Cancel', 'বাতিল') + '</button>' +
       '<button type="button" class="ghost" id="ciSaveOnlyBtn">' + lb('Save Only', 'শুধু সেভ') + '</button>' +
@@ -8889,9 +8935,11 @@ function renderCustomInvoiceStudio(){
     }
   };
 
-  $('ciPartyName').oninput = function(e){ st.party = e.target.value; };
+  $('ciPartyName').oninput = function(e){ st.party = e.target.value;var opt=st.cuId&&st.cuId!=='__new'?(S.cust||[]).find(function(c){return String(c.id)===String(st.cuId)}):null;if(opt&&opt.name!==st.party){st.cuId='';$('ciSelectCust').value=''} };
   $('ciPartyPhone').oninput = function(e){ st.phone = e.target.value; };
   $('ciPartyAddr').oninput = function(e){ st.addr = e.target.value; };
+  if($('ciInvoiceDate')) $('ciInvoiceDate').onchange = function(e){ st.date=e.target.value; };
+  if($('ciAdjustCashFlow')) $('ciAdjustCashFlow').onchange = function(e){ st.adjustCashFlow=!!e.target.checked; };
 
   // Service Shortcut buttons
   $('ciBody').querySelectorAll('.ci-chip').forEach(function(btn){
@@ -9026,7 +9074,7 @@ function updateStudioLiveTotals(){
   var rows=$('ciBody').querySelectorAll('tr[data-row]');rows.forEach(function(tr,i){var it=st.items[i],cell=tr.querySelector('.ci-r-tot');if(it&&cell)cell.textContent=tk(r2((+it.qty||0)*(+it.price||0)))})
 }
 
-function commitCustomInvoice(action){
+async function commitCustomInvoice(action){
   var st = _ciState;
   if(!st) return;
 
@@ -9063,6 +9111,33 @@ function commitCustomInvoice(action){
   if(existingEntry && Array.isArray(S.bills) && S.bills.some(function(x){ return !x.removed && !x.void && (x.id === existingEntry.id || x.id === existingEntry.billId || x.entryId === existingEntry.id); })){
     toast(lb('This transaction already has an invoice', 'এই লেনদেনের জন্য ইতিমধ্যে চালান তৈরি হয়েছে'));
     return;
+  }
+
+  if(st.editBillId){
+    var oldBill=S.bills.find(function(x){return String(x.id)===String(st.editBillId)});
+    if(!oldBill||oldBill.void||oldBill.removed){toast(lb('This invoice cannot be edited','এই চালান সম্পাদনা করা যাবে না'));return}
+    var oldEntry=S.entries.find(function(x){return x.id===oldBill.id||x.id===oldBill.entryId||x.billId===oldBill.id});
+    var priorDate=oldBill.d||'',isEarlier=priorDate<bizDate(),adjust=!!st.adjustCashFlow;
+    if(adjust&&S.days[oldEntry&&oldEntry.d||priorDate]&&S.days[oldEntry&&oldEntry.d||priorDate].closed){
+      toast(lb('Reopen the original day before adjusting its cash flow.','নগদ প্রবাহ সমন্বয়ের আগে মূল দিনটি খুলুন।'));return;
+    }
+    if(isEarlier&&!adjust&&st.pay!==oldBill.pay){toast(lb('Turn on cash-flow adjustment to change the payment method on an earlier invoice.','আগের চালানের পেমেন্ট পদ্ধতি বদলাতে নগদ প্রবাহ সমন্বয় চালু করুন।'));return}
+    var snapshot=JSON.parse(JSON.stringify(oldBill)),entrySnapshot=oldEntry?JSON.parse(JSON.stringify(oldEntry)):null,movesSnapshot=JSON.parse(JSON.stringify(S.moves||[])),logSnapshot=JSON.parse(JSON.stringify(S.log||[])),custSnapshot=JSON.parse(JSON.stringify(S.cust||[])),partiesSnapshot=JSON.parse(JSON.stringify(S.parties||{})),ledgerSnapshot=JSON.parse(JSON.stringify(S.ltx||[])),revSnapshot=S.rev;delete snapshot.editHistory;
+    oldBill.editHistory=oldBill.editHistory||[];oldBill.editHistory.push({at:Date.now(),by:U.name,reason:'Invoice workspace edit',cashFlowAdjusted:adjust,before:snapshot});
+    oldBill.lines=validItems;oldBill.subtotal=subtotal;oldBill.disc=discAmt;oldBill.discPct=discPct;oldBill.total=grandTotal;
+    oldBill.party=st.party.trim();oldBill.phone=st.phone.trim();oldBill.addr=st.addr.trim();
+    if(st.cuId==='__new'&&oldBill.party){var editCust=custNew(oldBill.party,oldBill.phone,'invoice edit');oldBill.cu=editCust&&editCust.id||''}
+    else if(st.cuId)oldBill.cu=st.cuId;else if(oldBill.party!==snapshot.party)delete oldBill.cu;
+    oldBill.d=st.date||oldBill.d;oldBill.words=grandTotal>0?bnWords(grandTotal):'';oldBill.editedAt=Date.now();oldBill.editedBy=U.name;
+    if(adjust){oldBill.pay=st.pay;oldBill.w=st.pay==='Mobile Banking'?st.w||'bk':'';oldBill.rec=st.pay==='Cash'?st.cashRec||grandTotal:{};oldBill.chg=st.pay==='Cash'?Math.max(0,(st.cashRec||grandTotal)-grandTotal):{}}
+    if(oldEntry){oldEntry.party=oldBill.party;oldEntry.phone=oldBill.phone;if(oldBill.cu)oldEntry.cu=oldBill.cu;else delete oldEntry.cu;
+      if(adjust){oldEntry.d=oldBill.d;oldEntry.amt=grandTotal;oldEntry.pay=oldBill.pay;if(oldBill.w)oldEntry.w=oldBill.w;else delete oldEntry.w;}}
+    var oldQty={},newQty={};(snapshot.lines||[]).forEach(function(l){if(l.pid)oldQty[l.pid]=(oldQty[l.pid]||0)+(+l.qty||0)});validItems.forEach(function(l){if(l.pid)newQty[l.pid]=(newQty[l.pid]||0)+(+l.qty||0)});
+    Object.keys(Object.assign({},oldQty,newQty)).forEach(function(pid){var delta=(newQty[pid]||0)-(oldQty[pid]||0);if(delta)S.moves.push({id:oldBill.id+'-edit-'+Date.now()+'-'+pid,pid:pid,q:(oldBill.mode==='purchase'?1:-1)*delta,ref:oldBill.id,t:oldBill.mode==='purchase'?'in':'sale',d:oldBill.d,edit:1})});
+    if(oldBill.party){var partyType=oldBill.mode==='purchase'?'Purchase':'Sale';(S.parties[partyType]=S.parties[partyType]||{})[oldBill.party]=oldBill.phone}
+    lg('Invoice edited','#'+oldBill.no+' · party '+(oldBill.party||'Walk-in')+(adjust?' · cash flow adjusted':' · cash flow unchanged'));
+    if(!await save()){S.bills[S.bills.indexOf(oldBill)]=snapshot;if(oldEntry&&entrySnapshot)Object.assign(oldEntry,entrySnapshot);S.moves=movesSnapshot;S.log=logSnapshot;S.cust=custSnapshot;S.parties=partiesSnapshot;S.ltx=ledgerSnapshot;S.rev=revSnapshot;toast(lb('Could not save invoice changes','চালানের পরিবর্তন সংরক্ষণ হয়নি'));return}
+    $('customInvoiceModal').hidden=true;_ciState=null;toast(lb('Invoice updated successfully','চালান হালনাগাদ হয়েছে'));if(typeof render==='function')try{render()}catch(e){};if(action==='export_pdf')exportInvoicePdf(oldBill);else if(action==='export_docx')exportInvoiceDocx(oldBill);else if(action==='export_xlsx')exportInvoiceXlsx(oldBill);else if(action==='print_a4')printA4Invoice(oldBill);else if(action==='print_th')printThermalSlip(oldBill);return;
   }
 
   D.seq++;
@@ -10780,7 +10855,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.40';
+  APP_VERSION='11.30.41';
+  UPC.unshift({v:'11.30.41',s:'Done',t:['Renamed the New invoice shortcut to Invoice and opened an invoice workspace','Added searchable historical invoices with party/date filtering, invoice viewing and editing, plus selected multi-invoice ZIP export','Added edit history and an opt-in linked cash-flow adjustment that defaults off for earlier dates']});
+  VERS.unshift({v:'11.30.41',d:'2026-12-17',t:'Invoice Workspace and Historical Editing',by:'Codex',n:['Open a single Invoice workspace to create, search, view and edit saved invoices','Filter invoice history by date and customer, and export selected printable invoices in a ZIP archive','Record invoice edit history; keep linked cash flow unchanged by default for earlier dates, with an explicit adjustment option']});
   UPC.unshift({v:'11.30.40',s:'Done',t:['Added an EXE-only local Media Player card in More for playing video and audio files','Added separate local video and audio queues with native seeking and playback controls','Added a player-only volume slider that never changes Windows system volume or background-video audio']});
   VERS.unshift({v:'11.30.40',d:'2026-12-16',t:'Windows EXE Local Media Player',by:'Codex',n:['Add a dedicated, unblurred video and audio player card in More, visible only in the Electron Windows app','Play locally selected video and audio files with native seek controls and separate queues stored on this device','Keep volume adjustment on the selected media element; it does not control system volume or background-video audio']});
   UPC.unshift({v:'11.30.39',s:'Done',t:['Reset the A4 challan preview to the page top and constrain its invoice table to the preview width','Rebuilt DOCX with fixed A4 table columns, readable type hierarchy, and styled header','Rebuilt Excel with readable widths, header and total styles, frozen headings, and working formulas']});
@@ -11282,9 +11359,56 @@ function initNcsMediaPlayer(){
   render();var idx=data.current[data.mode],items=files();if(idx>=0&&idx<items.length)load(idx,false);
 }
 
+
+/* --- Module: 13-invoice-management.js --- */
+/* Invoice workspace: searchable bill history, edits and local ZIP archives. */
+(function(){
+  var page=0,pageSize=75,selected={};
+  function allowed(b){return !b.removed&&(isA()||role()==='accountant'||b.user===U.name)}
+  function dateValue(d){return String(d||'')}
+  function filtered(){
+    var from=$('invoiceFrom').value,to=$('invoiceTo').value,party=$('invoiceCustomer').value,q=$('invoiceSearch').value.trim().toLowerCase();
+    return (S.bills||[]).filter(function(b){if(!allowed(b))return false;if(from&&dateValue(b.d)<from)return false;if(to&&dateValue(b.d)>to)return false;if(party&&String(b.party||'')!==party)return false;if(q&&String(b.no||'').toLowerCase().indexOf(q)<0&&String(b.party||'').toLowerCase().indexOf(q)<0&&String(b.phone||'').toLowerCase().indexOf(q)<0)return false;return true}).sort(function(a,b){return String(b.d||'').localeCompare(String(a.d||''))||(b.ts||0)-(a.ts||0)});
+  }
+  function workspaceRender(){
+    var all=filtered(),start=page*pageSize,rows=all.slice(start,start+pageSize),list=$('invoiceWorkspaceList');
+    selected=selected||{};
+    list.innerHTML=rows.length?rows.map(function(b){var label=(b.mode==='purchase'?'Purchase':'Sale')+(b.void?' · VOID':'');return '<article class="invoice-workspace-row"><label class="invoice-select"><input type="checkbox" data-invoice-select="'+esc(String(b.id))+'" '+(selected[b.id]?'checked':'')+' aria-label="Select invoice '+esc(String(b.no||''))+'"></label><div class="invoice-workspace-meta"><b>#'+esc(String(b.no||'—'))+' · '+esc(b.party||lb('Walk-in customer','সাধারণ গ্রাহক'))+'</b><small>'+esc(b.d||'')+' · '+esc(label)+' · '+esc(b.pay||'')+(b.editedAt?' · Edited':'')+'</small></div><strong>'+tk(+b.total||0)+'</strong><div class="invoice-workspace-actions"><button type="button" class="ghost pbtn" data-invoice-view="'+esc(String(b.id))+'">View</button>'+(isA()||role()==='accountant'||b.user===U.name?'<button type="button" class="ghost pbtn" data-invoice-edit="'+esc(String(b.id))+'">Edit</button>':'')+'</div></article>'}).join(''):'<div class="empty">No invoices match these filters.</div>';
+    $('invoiceExportHint').textContent=all.length+' invoice'+(all.length===1?'':'s')+' match · '+(Object.keys(selected).filter(function(k){return selected[k]}).length)+' selected. ZIP contains printable HTML invoices.';
+    var pager=document.createElement('div');pager.className='invoice-pager';pager.innerHTML='<span>'+ (all.length?('Showing '+(start+1)+'–'+Math.min(start+pageSize,all.length)+' of '+all.length):'0 invoices')+'</span><div><button type="button" class="ghost" id="invoicePrev" '+(page===0?'disabled':'')+'>Previous</button> <button type="button" class="ghost" id="invoiceNext" '+(start+pageSize>=all.length?'disabled':'')+'>Next</button></div>';list.appendChild(pager);
+    $('invoicePrev').onclick=function(){page=Math.max(0,page-1);workspaceRender()};$('invoiceNext').onclick=function(){page++;workspaceRender()};
+    list.querySelectorAll('[data-invoice-select]').forEach(function(x){x.onchange=function(){selected[x.dataset.invoiceSelect]=x.checked}});
+    list.querySelectorAll('[data-invoice-view]').forEach(function(x){x.onclick=function(){var b=S.bills.find(function(y){return String(y.id)===x.dataset.invoiceView});if(b)receipt(b)}});
+    list.querySelectorAll('[data-invoice-edit]').forEach(function(x){x.onclick=function(){var b=S.bills.find(function(y){return String(y.id)===x.dataset.invoiceEdit});if(!b)return;$('invoiceWorkspace').hidden=true;openCustomInvoice({editBill:b,editBillId:b.id})}});
+  }
+  function openInvoiceWorkspace(){
+    var box=$('invoiceWorkspace');if(!box)return;
+    var cust=$('invoiceCustomer'),prior=cust.value,parties=Array.from(new Set((S.bills||[]).filter(allowed).map(function(b){return b.party||''}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b)});
+    cust.innerHTML='<option value="">All customers</option>'+parties.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+'</option>'}).join('');cust.value=parties.indexOf(prior)>=0?prior:'';
+    box.hidden=false;page=0;workspaceRender();$('invoiceSearch').focus();
+  }
+  window.openInvoiceWorkspace=openInvoiceWorkspace;
+  $('invoiceWorkspaceClose').onclick=function(){$('invoiceWorkspace').hidden=true};
+  $('invoiceCreate').onclick=function(){$('invoiceWorkspace').hidden=true;openCustomInvoice()};
+  ['invoiceFrom','invoiceTo','invoiceCustomer','invoiceSearch'].forEach(function(id){$(id).addEventListener(id==='invoiceSearch'?'input':'change',function(){page=0;workspaceRender()})});
+  $('invoiceExportSelected').onclick=function(){var chosen=(S.bills||[]).filter(function(b){return selected[b.id]&&allowed(b)});if(!chosen.length){toast(lb('Select at least one invoice','কমপক্ষে একটি চালান নির্বাচন করুন'));return}if(chosen.length>500){toast(lb('Export up to 500 invoices per ZIP','একটি ZIP-এ সর্বোচ্চ ৫০০টি চালান এক্সপোর্ট করুন'));return}exportInvoiceArchive(chosen,$('invoiceGroup').value)};
+
+  function crc32(bytes){var c=0xffffffff;for(var i=0;i<bytes.length;i++){c^=bytes[i];for(var j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
+  function put16(a,n){a.push(n&255,(n>>>8)&255)}function put32(a,n){a.push(n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255)}
+  function zipStore(files){var enc=new TextEncoder(),out=[],central=[],offset=0;files.forEach(function(f){var name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data),local=[];put32(local,0x04034b50);put16(local,20);put16(local,0x0800);put16(local,0);put16(local,0);put16(local,0);put32(local,crc);put32(local,data.length);put32(local,data.length);put16(local,name.length);put16(local,0);local.push.apply(local,name);out.push.apply(out,local);out.push.apply(out,data);var c=[];put32(c,0x02014b50);put16(c,20);put16(c,20);put16(c,0x0800);put16(c,0);put16(c,0);put16(c,0);put32(c,crc);put32(c,data.length);put32(c,data.length);put16(c,name.length);put16(c,0);put16(c,0);put16(c,0);put16(c,0);put32(c,0);put32(c,offset);c.push.apply(c,name);central.push.apply(central,c);offset=out.length});var cdOffset=out.length;out.push.apply(out,central);put32(out,0x06054b50);put16(out,0);put16(out,0);put16(out,files.length);put16(out,files.length);put32(out,central.length);put32(out,cdOffset);put16(out,0);return new Blob([new Uint8Array(out)],{type:'application/zip'})}
+  function safeName(s){return String(s||'invoice').normalize('NFKD').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'').slice(0,50)||'invoice'}
+  function exportInvoiceArchive(bills,group){
+    var styles='';try{Array.from(document.styleSheets).forEach(function(s){if(s.href)return;try{styles+=Array.from(s.cssRules).map(function(r){return r.cssText}).join('\n')}catch(e){}})}catch(e){}
+    var files=bills.map(function(b,i){var base=safeName('Invoice_'+(b.no||i+1)+'_'+(b.party||'Walk-in'));var markup=invoiceMarkup(b).replace(/src="icon-192\.png"/g,'src="../icon-192.png"');var html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(base)+'</title><style>'+styles+'\n@page{size:A4;margin:12mm}body{background:#fff!important;padding:0!important}.invoice-paper{margin:0 auto!important;box-shadow:none!important}</style></head><body>'+markup+'</body></html>';var folder=group==='customer'?safeName(b.party||'Walk-in'):safeName(b.d||'Undated');return{name:folder+'/'+base+'.html',data:html}});
+    files.unshift({name:'README.txt',data:'Invoice archive · '+new Date().toLocaleString()+'\n'+bills.length+' printable HTML invoices. Open each file in a browser to print or save as PDF.\n'});
+    toast(lb('Preparing invoice archive…','চালানের আর্কাইভ তৈরি হচ্ছে…'));
+    fetch('./icon-192.png').then(function(r){return r.ok?r.arrayBuffer():null}).catch(function(){return null}).then(function(icon){if(icon)files.push({name:'icon-192.png',data:new Uint8Array(icon)});var blob=zipStore(files),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='NCS_Invoices_'+new Date().toISOString().slice(0,10)+'.zip';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)});
+  }
+})();
+
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.40"></script>
-<script src="sync.js?v=11.30.40"></script>
+<script src="diag.js?v=11.30.41"></script>
+<script src="sync.js?v=11.30.41"></script>
 </body>
 </html>
