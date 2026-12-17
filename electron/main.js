@@ -197,7 +197,7 @@ ipcMain.handle('ncs:open-ncs-player',(event)=>{
   if(!url.startsWith('app://ncs/index.html')||BrowserWindow.fromWebContents(event.sender)!==win)throw new Error('NCS Player request rejected.');
   if(process.platform!=='win32')throw new Error('NCS Player is available in the Windows app.');
   if(nativePlayerProcess&&nativePlayerProcess.exitCode===null)return true;
-  const exe=app.isPackaged?path.join(process.resourcesPath,'ncs-player','NCSPlayer.exe'):path.join(__dirname,'native-player','publish','NCSPlayer.exe');
+  const exe=process.env.NCS_PLAYER_EXE|| (app.isPackaged?path.join(path.dirname(process.execPath),'NCS Player','NCSPlayer.exe'):path.join(__dirname,'..','..','NCS Player','publish','NCSPlayer.exe'));
   if(!fs.existsSync(exe))throw new Error('NCS Player has not been built or installed.');
   nativePlayerProcess=spawn(exe,[],{cwd:path.dirname(exe),detached:true,stdio:'ignore',windowsHide:false});
   nativePlayerProcess.once('exit',()=>{nativePlayerProcess=null});

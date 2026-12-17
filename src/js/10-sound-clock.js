@@ -63,7 +63,11 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.46';
+  APP_VERSION='11.30.48';
+  UPC.unshift({v:'11.30.48',s:'Done',t:['Separate NCS Player source and build from NCS Accounts; Accounts now launches a separately installed player']});
+  VERS.unshift({v:'11.30.48',d:'2026-12-17',t:'Separate NCS Player Project',by:'Codex',n:['Remove the player source build from the Accounts project and release workflow','Keep the Accounts player shortcut pointed at a separately installed NCSPlayer.exe']});
+  UPC.unshift({v:'11.30.47',s:'Done',t:['Prevent early volume-control initialization from crashing NCS Player startup and make shutdown cleanup resilient']});
+  VERS.unshift({v:'11.30.47',d:'2026-12-17',t:'Harden NCS Player Startup',by:'Codex',n:['Guard volume control events until the player controls are initialized','Keep an exception dialog from recursively invoking shutdown and guard graph cleanup on close']});
   UPC.unshift({v:'11.30.46',s:'Done',t:['Fix standalone NCS Player startup by moving button styles into the window resource scope']});
   VERS.unshift({v:'11.30.46',d:'2026-12-17',t:'Fix NCS Player Startup',by:'Codex',n:['Move player button styles to Window.Resources so WPF resolves them during window loading']});
   UPC.unshift({v:'11.30.45',s:'Done',t:['Replaced the two Accounts player buttons with one icon that opens a separate NCS Player application','Added native Windows DirectShow playback with file-based automatic video/audio presentation and mixed media playlists','Packaged NCS Player as a standalone executable with its own Start menu shortcut']});

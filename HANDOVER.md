@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.46 | ncs-v143 | 2026-12-17
+# NCS Accounts — Handover | v11.30.48 | ncs-v145 | 2026-12-17
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.46** (`versionCode 113046`) |
-| **Service worker cache** | `ncs-v143` |
+| **Current version** | **v11.30.48** (`versionCode 113048`) |
+| **Service worker cache** | `ncs-v145` |
 | **Last entry** | 2026-12-17 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,12 +375,19 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.48 · 2026-12-17 · Codex
+**Separate NCS Player source and build from NCS Accounts.**
+- Moved the standalone WPF player project to `C:\Users\User\Desktop\04 - SOFTWARE & INSTALLERS\NCS Player`.
+- Accounts no longer builds or packages the player. It looks for `NCSPlayer.exe` in a sibling `NCS Player` folder next to the installed Accounts executable; developers can override this with `NCS_PLAYER_EXE`.
+- The player project must publish its executable into the separate project's `publish` directory for local development. Its independent installer/distribution is the next phase.
+- Bumped Accounts to `11.30.48` (`versionCode 113048`) and PWA cache `ncs-v145`.
+
 ### v11.30.45 · 2026-12-17 · Codex
 **Move media playback into the standalone NCS Player app.**
 - Replaced the separate Accounts video/audio icons with one Video icon that launches a native Windows NCS Player process.
 - Added one file picker and drag/drop flow; DirectShow detects whether the selected file has a video stream and renders either video or audio playback without mode tabs.
 - The native player uses installed DirectShow filters such as compatible K-Lite/LAV filters and is included in the Windows installer with a Start menu shortcut.
-- Bumped app version to `11.30.45` (`versionCode 113045`) and PWA cache to `ncs-v143`.
+- Bumped app version to `11.30.45` (`versionCode 113045`) and PWA cache to `ncs-v145`.
 
 ### v11.30.44 · 2026-12-17 · Codex
 **Refine player glass styling, window handling and audio imports.**
