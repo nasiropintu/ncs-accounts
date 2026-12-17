@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.43 | ncs-v140 | 2026-12-17
+# NCS Accounts — Handover | v11.30.45 | ncs-v142 | 2026-12-17
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.43** (`versionCode 113043`) |
-| **Service worker cache** | `ncs-v140` |
+| **Current version** | **v11.30.45** (`versionCode 113045`) |
+| **Service worker cache** | `ncs-v142` |
 | **Last entry** | 2026-12-17 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -135,7 +135,7 @@ git push origin main
 - **Counter presets (v10.3.0):** `DEFAULT_PRESETS` / `getPresets()` give 1-tap service chips in POS (`.svc-presets`) and Accounts (`#accPresets`). Admin customises them in More. Stored in `S.presets`.
 - **Accounts layout (v9.29):** the Transaction Details table, Search and Filter bar and check bars sit directly below the New Transaction section (`#fsec`).
 - **Section and card settings (v9.29):** admin-only More button for quick balance shortcuts and per-section visibility toggles for Home and Accounts (`S.cardSettings`, protected in `LOCAL`).
-- **More tab (v10.4.2 and later):** Wallets and MFS quick view, Staff and Roles, Reports Hub, Counter presets, Section and card settings, Sound toggle, Theme switcher, Bug reporters, Version History, Change Log, Self-Test and Force Logout. Separate EXE Video Player and Audio Player Glass windows open from header icons; the Overview Invoice shortcut opens the searchable invoice workspace.
+- **More tab (v10.4.2 and later):** Wallets and MFS quick view, Staff and Roles, Reports Hub, Counter presets, Section and card settings, Sound toggle, Theme switcher, Bug reporters, Version History, Change Log, Self-Test and Force Logout. The single EXE Video icon launches the standalone NCS Player; file type determines video or audio presentation; the Overview Invoice shortcut opens the searchable invoice workspace.
 - **Download safety (v9.22):** `dlFile` appends the `<a>` to the DOM before clicking and falls back to a `window.open` data URL.
 - **System audit (v9.27):** cryptographic `uid()`. `r2()` rounding in `calc()`, `prevFor()`, `lBal()`, `ledRows()`, `wltRun()`. `autocomplete="off"` on PIN fields. `touch-action: manipulation` on buttons. Dynamic theme-button `aria-label`.
 
@@ -375,6 +375,20 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.45 · 2026-12-17 · Codex
+**Move media playback into the standalone NCS Player app.**
+- Replaced the separate Accounts video/audio icons with one Video icon that launches a native Windows NCS Player process.
+- Added one file picker and drag/drop flow; DirectShow detects whether the selected file has a video stream and renders either video or audio playback without mode tabs.
+- The native player uses installed DirectShow filters such as compatible K-Lite/LAV filters and is included in the Windows installer with a Start menu shortcut.
+- Bumped app version to `11.30.45` (`versionCode 113045`) and PWA cache to `ncs-v142`.
+
+### v11.30.44 · 2026-12-17 · Codex
+**Refine player glass styling, window handling and audio imports.**
+- Increased translucency and blur for player surfaces, enabled Windows Acrylic material, and made the frameless header draggable with explicit resize frame support.
+- Added standalone Matroska, AC-3, E-AC-3, DTS and TrueHD audio extensions to the Audio Player picker and approved media protocol.
+- Codec decoding remains dependent on Electron/Chromium or Windows codec support. K-Lite's DirectShow filters are not automatically used by Electron's built-in Chromium media element.
+- Bumped app version to `11.30.44` (`versionCode 113044`) and PWA cache to `ncs-v141`.
+
 ### v11.30.43 · 2026-12-17 · Codex
 **Separate video and audio playback windows.**
 - Added independent Video Player and Audio Player header icons and windows, each locked to its media type with its own controls and playlist.

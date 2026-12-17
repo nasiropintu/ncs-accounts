@@ -364,9 +364,7 @@ function applyTheme(){
   var btn=$('themeBtn'),panel=$('tppPanel'),wrap=$('tppWrap'),closeBtn=$('tppClose');
   var bgAudioBtn=$('bgAudioToggle');
   var mediaOpenBtn=$('mediaPlayerOpenBtn');
-  if(mediaOpenBtn){mediaOpenBtn.hidden=!_isElectron;mediaOpenBtn.onclick=function(){if(window.NCS_ELECTRON&&window.NCS_ELECTRON.openMediaPlayer)window.NCS_ELECTRON.openMediaPlayer('video').catch(function(){toast(lb('Could not open the video player.','ভিডিও প্লেয়ার খোলা যায়নি।'))})}}
-  var audioOpenBtn=$('audioPlayerOpenBtn');
-  if(audioOpenBtn){audioOpenBtn.hidden=!_isElectron;audioOpenBtn.onclick=function(){if(window.NCS_ELECTRON&&window.NCS_ELECTRON.openMediaPlayer)window.NCS_ELECTRON.openMediaPlayer('audio').catch(function(){toast(lb('Could not open the audio player.','অডিও প্লেয়ার খোলা যায়নি।'))})}}
+  if(mediaOpenBtn){mediaOpenBtn.hidden=!_isElectron;mediaOpenBtn.onclick=function(){if(window.NCS_ELECTRON&&window.NCS_ELECTRON.openNcsPlayer)window.NCS_ELECTRON.openNcsPlayer().catch(function(){toast(lb('Could not open NCS Player.','NCS Player খোলা যায়নি।'))})}}
   if(_isElectron&&window.NCS_ELECTRON&&window.NCS_ELECTRON.onOtherAudio)window.NCS_ELECTRON.onOtherAudio(function(active){_otherPcAudioPlaying=!!active;var bg=$('bgVideo');if(bg&&_bgVideoAudioEnabled)bg.muted=_otherPcAudioPlaying;updateBgAudioButton()});
   if(bgAudioBtn)bgAudioBtn.onclick=function(e){e.stopPropagation();setBgVideoAudio(!_bgVideoAudioEnabled);};
   if(bgAudioBtn)bgAudioBtn.addEventListener('wheel',function(e){

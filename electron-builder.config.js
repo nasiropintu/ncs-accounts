@@ -15,13 +15,17 @@ module.exports = {
     '!electron/audio-session-monitor/publish/**/*',
     '!electron/audio-session-monitor/bin/**/*',
     '!electron/audio-session-monitor/obj/**/*',
+    '!electron/native-player/publish/**/*',
+    '!electron/native-player/bin/**/*',
+    '!electron/native-player/obj/**/*',
     'package.json',
     '!node_modules/@capacitor/**',
     '!node_modules/@capgo/**'
   ],
   extraResources: [
     { from: 'www', to: 'www' },
-    { from: 'electron/audio-session-monitor/publish', to: 'audio-session-monitor' }
+    { from: 'electron/audio-session-monitor/publish', to: 'audio-session-monitor' },
+    { from: 'electron/native-player/publish', to: 'ncs-player', filter: ['NCSPlayer.exe'] }
   ],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],
@@ -41,6 +45,7 @@ module.exports = {
     createStartMenuShortcut: true,
     shortcutName: 'NCS Accounts',
     deleteAppDataOnUninstall: false,
+    include: 'build/installer.nsh',
     artifactName: 'NCS-Accounts-Setup-${version}.${ext}'
   },
   publish

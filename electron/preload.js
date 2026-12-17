@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('NCS_ELECTRON', {
   pickVideo: () => ipcRenderer.invoke('ncs:pick-video'),
   pickAudio: () => ipcRenderer.invoke('ncs:pick-audio'),
   openMediaPlayer: (mode) => ipcRenderer.invoke('ncs:open-media-player', mode),
+  openNcsPlayer: () => ipcRenderer.invoke('ncs:open-ncs-player'),
   closeMediaPlayer: () => ipcRenderer.invoke('ncs:close-media-player'),
   minimizeMediaPlayer: () => ipcRenderer.invoke('ncs:minimize-media-player'),
   toggleMaximizeMediaPlayer: () => ipcRenderer.invoke('ncs:maximize-media-player'),

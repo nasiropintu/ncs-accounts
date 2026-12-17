@@ -4,6 +4,9 @@ android/
 electron/audio-session-monitor/bin/
 electron/audio-session-monitor/obj/
 electron/audio-session-monitor/publish/
+electron/native-player/bin/
+electron/native-player/obj/
+electron/native-player/publish/
 _backup_*/
 .DS_Store
 Thumbs.db

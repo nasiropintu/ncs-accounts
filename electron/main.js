@@ -36,8 +36,8 @@ function resolveAppFile(urlPath) {
 }
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|mkv|avi|m4v)$/i;
-const AUDIO_EXT_RE = /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|wma)$/i;
-const MEDIA_EXT_RE = /\.(mp4|webm|mov|mkv|avi|m4v|mp3|wav|ogg|oga|m4a|aac|flac|opus|wma)$/i;
+const AUDIO_EXT_RE = /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|wma|mka|ac3|eac3|dts|thd|truehd)$/i;
+const MEDIA_EXT_RE = /\.(mp4|webm|mov|mkv|avi|m4v|mp3|wav|ogg|oga|m4a|aac|flac|opus|wma|mka|ac3|eac3|dts|thd|truehd)$/i;
 const videoGrantFile = path.join(app.getPath('userData'), 'video-path-grants.json');
 const approvedVideoFiles = new Set();
 const approvedVideoFolders = new Set();
@@ -106,6 +106,7 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 let win = null;
+let nativePlayerProcess = null;
 const mediaPlayerWins = { video: null, audio: null };
 let audioMonitor = null;
 let externalAudioActive = false;
@@ -132,7 +133,7 @@ function createMediaPlayerWindow(mode){
   mode=mode==='audio'?'audio':'video';
   let playerWin=mediaPlayerWins[mode];
   if(playerWin&&!playerWin.isDestroyed()){playerWin.show();playerWin.focus();return playerWin}
-  playerWin=new BrowserWindow({width:1280,height:800,minWidth:720,minHeight:480,frame:false,show:false,backgroundColor:'#091017',title:mode==='audio'?'NCS Audio Player':'NCS Video Player',icon:path.join(WWW,'icon.ico'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  playerWin=new BrowserWindow({width:1280,height:800,minWidth:720,minHeight:480,frame:false,resizable:true,movable:true,thickFrame:true,show:false,backgroundColor:'#091017',...(process.platform==='win32'?{backgroundMaterial:'acrylic'}:{}),title:mode==='audio'?'NCS Audio Player':'NCS Video Player',icon:path.join(WWW,'icon.ico'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
   mediaPlayerWins[mode]=playerWin;
   playerWin.loadURL('app://ncs/player.html?mode='+mode);
   playerWin.webContents.setWindowOpenHandler(()=>({action:'deny'}));
@@ -190,6 +191,18 @@ ipcMain.handle('ncs:open-media-player',(event,mode)=>{
   const url=String(event.senderFrame&&event.senderFrame.url||'');
   if(!url.startsWith('app://ncs/index.html')||BrowserWindow.fromWebContents(event.sender)!==win)throw new Error('Media player request rejected.');
   createMediaPlayerWindow(mode);return true;
+});
+ipcMain.handle('ncs:open-ncs-player',(event)=>{
+  const url=String(event.senderFrame&&event.senderFrame.url||'');
+  if(!url.startsWith('app://ncs/index.html')||BrowserWindow.fromWebContents(event.sender)!==win)throw new Error('NCS Player request rejected.');
+  if(process.platform!=='win32')throw new Error('NCS Player is available in the Windows app.');
+  if(nativePlayerProcess&&nativePlayerProcess.exitCode===null)return true;
+  const exe=app.isPackaged?path.join(process.resourcesPath,'ncs-player','NCSPlayer.exe'):path.join(__dirname,'native-player','publish','NCSPlayer.exe');
+  if(!fs.existsSync(exe))throw new Error('NCS Player has not been built or installed.');
+  nativePlayerProcess=spawn(exe,[],{cwd:path.dirname(exe),detached:true,stdio:'ignore',windowsHide:false});
+  nativePlayerProcess.once('exit',()=>{nativePlayerProcess=null});
+  nativePlayerProcess.unref();
+  return true;
 });
 ipcMain.handle('ncs:close-media-player',(event)=>{if(!trustedPlayer(event))return false;BrowserWindow.fromWebContents(event.sender).close();return true});
 ipcMain.handle('ncs:minimize-media-player',(event)=>{if(!trustedPlayer(event))return false;BrowserWindow.fromWebContents(event.sender).minimize();return true});
@@ -294,7 +307,13 @@ app.whenReady().then(() => {
               '.aac': 'audio/aac',
               '.flac': 'audio/flac',
               '.opus': 'audio/ogg',
-              '.wma': 'audio/x-ms-wma'
+              '.wma': 'audio/x-ms-wma',
+              '.mka': 'audio/x-matroska',
+              '.ac3': 'audio/ac3',
+              '.eac3': 'audio/eac3',
+              '.dts': 'audio/vnd.dts',
+              '.thd': 'audio/vnd.dolby.thd',
+              '.truehd': 'audio/vnd.dolby.thd'
             };
             const mimeType = mimeTypes[ext] || 'video/mp4';
             const rangeHeader = request.headers.get('range');
@@ -382,7 +401,7 @@ app.whenReady().then(() => {
     const res = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender) || win || undefined, {
       title: 'Select Audio File(s)',
       properties: ['openFile', 'multiSelections'],
-      filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus', 'wma'] }]
+      filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus', 'wma', 'mka', 'ac3', 'eac3', 'dts', 'thd', 'truehd'] }]
     });
     if (res.canceled || !res.filePaths || !res.filePaths.length) return [];
     return res.filePaths.map(grantAudioFile).filter(Boolean);
