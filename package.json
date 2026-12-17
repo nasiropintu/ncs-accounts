@@ -1,7 +1,7 @@
 {
   "name": "ncs-accounts",
   "productName": "NCS Accounts",
-  "version": "11.30.41",
+  "version": "11.30.42",
   "private": true,
   "description": "NCS Daily Accounts - Nur Computer & Stationery",
   "author": "NasirPintu <https://github.com/nasiropintu>",
@@ -14,11 +14,12 @@
   "main": "electron/main.js",
   "scripts": {
     "build": "node scripts/build.js",
+    "build:audio-monitor": "dotnet publish electron/audio-session-monitor/NcsAudioMonitor.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=true -p:TrimMode=partial -o electron/audio-session-monitor/publish",
     "check:versions": "node scripts/check-version-consistency.js",
     "watch": "node scripts/build.js --watch",
     "prepare-www": "node --test tests/*.test.js && node scripts/build.js && node scripts/prepare-www.js && node scripts/check-version-consistency.js",
-    "start": "npm run prepare-www && node node_modules/electron/cli.js .",
-    "dist:win": "npm run prepare-www && electron-builder --config electron-builder.config.js --win --x64 --publish never",
+    "start": "npm run prepare-www && npm run build:audio-monitor && node node_modules/electron/cli.js .",
+    "dist:win": "npm run prepare-www && npm run build:audio-monitor && electron-builder --config electron-builder.config.js --win --x64 --publish never",
     "android:setup": "node scripts/android-setup.js",
     "test": "node --test tests/*.test.js"
   },

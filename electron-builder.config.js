@@ -12,11 +12,17 @@ module.exports = {
   directories: { output: 'dist', buildResources: 'build' },
   files: [
     'electron/**/*',
+    '!electron/audio-session-monitor/publish/**/*',
+    '!electron/audio-session-monitor/bin/**/*',
+    '!electron/audio-session-monitor/obj/**/*',
     'package.json',
     '!node_modules/@capacitor/**',
     '!node_modules/@capgo/**'
   ],
-  extraResources: [{ from: 'www', to: 'www' }],
+  extraResources: [
+    { from: 'www', to: 'www' },
+    { from: 'electron/audio-session-monitor/publish', to: 'audio-session-monitor' }
+  ],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],
     icon: 'build/icon.ico',

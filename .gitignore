@@ -1,6 +1,9 @@
 node_modules/
 dist/
 android/
+electron/audio-session-monitor/bin/
+electron/audio-session-monitor/obj/
+electron/audio-session-monitor/publish/
 _backup_*/
 .DS_Store
 Thumbs.db

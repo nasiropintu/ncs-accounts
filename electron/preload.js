@@ -3,6 +3,18 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('NCS_ELECTRON', {
   pickVideo: () => ipcRenderer.invoke('ncs:pick-video'),
   pickAudio: () => ipcRenderer.invoke('ncs:pick-audio'),
+  openMediaPlayer: () => ipcRenderer.invoke('ncs:open-media-player'),
+  closeMediaPlayer: () => ipcRenderer.invoke('ncs:close-media-player'),
+  minimizeMediaPlayer: () => ipcRenderer.invoke('ncs:minimize-media-player'),
+  toggleMaximizeMediaPlayer: () => ipcRenderer.invoke('ncs:maximize-media-player'),
+  toggleMediaFullscreen: () => ipcRenderer.invoke('ncs:toggle-media-fullscreen'),
+  setMediaFullscreen: (value) => ipcRenderer.invoke('ncs:set-media-fullscreen', !!value),
+  setMediaPlaybackActive: (value) => ipcRenderer.send('ncs:media-player-audio-active', !!value),
+  grantDroppedMedia: (files) => ipcRenderer.invoke('ncs:grant-dropped-media', (files || []).map((file) => {
+    try { return webUtils.getPathForFile(file) || ''; } catch (e) { return ''; }
+  }).filter(Boolean)),
+  onMediaFullscreenChange: (callback) => ipcRenderer.on('ncs:media-fullscreen-change', (_event, value) => callback(!!value)),
+  onOtherAudio: (callback) => ipcRenderer.on('ncs:other-audio-active', (_event, value) => callback(!!value)),
   saveInvoicePdf: (filename) => ipcRenderer.invoke('ncs:save-invoice-pdf', filename),
   listSystemFonts: () => ipcRenderer.invoke('ncs:list-system-fonts'),
   pickVideoFolder: () => ipcRenderer.invoke('ncs:pick-video-folder'),

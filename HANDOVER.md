@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.41 | ncs-v138 | 2026-12-17
+# NCS Accounts — Handover | v11.30.42 | ncs-v139 | 2026-12-17
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.41** (`versionCode 113041`) |
-| **Service worker cache** | `ncs-v138` |
+| **Current version** | **v11.30.42** (`versionCode 113042`) |
+| **Service worker cache** | `ncs-v139` |
 | **Last entry** | 2026-12-17 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -135,7 +135,7 @@ git push origin main
 - **Counter presets (v10.3.0):** `DEFAULT_PRESETS` / `getPresets()` give 1-tap service chips in POS (`.svc-presets`) and Accounts (`#accPresets`). Admin customises them in More. Stored in `S.presets`.
 - **Accounts layout (v9.29):** the Transaction Details table, Search and Filter bar and check bars sit directly below the New Transaction section (`#fsec`).
 - **Section and card settings (v9.29):** admin-only More button for quick balance shortcuts and per-section visibility toggles for Home and Accounts (`S.cardSettings`, protected in `LOCAL`).
-- **More tab (v10.4.2 and later):** Wallets and MFS quick view, Staff and Roles, Reports Hub, Counter presets, Section and card settings, Sound toggle, Theme switcher, Bug reporters, Version History, Change Log, Self-Test and Force Logout. The EXE-only More tab also includes a device-local Media Player with separate video and audio queues; its volume changes only that media element. The Overview Invoice shortcut opens a searchable invoice workspace with date/customer filters, historical editing, and multi-invoice ZIP export.
+- **More tab (v10.4.2 and later):** Wallets and MFS quick view, Staff and Roles, Reports Hub, Counter presets, Section and card settings, Sound toggle, Theme switcher, Bug reporters, Version History, Change Log, Self-Test and Force Logout. The EXE media player opens in its own Glass Dark/Light window from the header; the Overview Invoice shortcut opens the searchable invoice workspace.
 - **Download safety (v9.22):** `dlFile` appends the `<a>` to the DOM before clicking and falls back to a `window.open` data URL.
 - **System audit (v9.27):** cryptographic `uid()`. `r2()` rounding in `calc()`, `prevFor()`, `lBal()`, `ledRows()`, `wltRun()`. `autocomplete="off"` on PIN fields. `touch-action: manipulation` on buttons. Dynamic theme-button `aria-label`.
 
@@ -375,6 +375,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.42 · 2026-12-17 · Codex
+**Move media playback into a Glass desktop player window.**
+- Replaced the More-tab media card with a header icon that opens a dedicated borderless Windows player window using the existing Electron media playback engine.
+- Added NCS Glass Dark/Light themes, a follow-app-theme mode, drag/drop file import, playlist reordering, seek/playback/volume/speed/repeat/shuffle controls, keyboard shortcuts, and explicit window controls.
+- Playback controls fade away after 3.2 seconds of inactivity while playing; pointer movement restores them. F/F11 toggles fullscreen and Escape exits it.
+- Added a bundled Windows Core Audio session monitor. The main app background video mutes while another process or the player window has active playback and restores the user's setting when playback ends.
+- Bumped app version to `11.30.42` (`versionCode 113042`) and PWA cache to `ncs-v139`.
+
 ### v11.30.41 · 2026-12-17 · Codex
 **Create an invoice workspace for searching, editing and batch export.**
 - Renamed the quick action from “New invoice” to “Invoice”; it opens one workspace for creating invoices and finding saved invoices by date, customer, invoice number or phone.

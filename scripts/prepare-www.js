@@ -34,6 +34,8 @@ const keep = /^(index\.html|config\.js|config\.example\.js|diag\.js|sync\.js|man
 for (const f of fs.readdirSync(root)) {
   if (keep.test(f) && fs.statSync(path.join(root, f)).isFile()) fs.copyFileSync(path.join(root, f), path.join(www, f));
 }
+fs.copyFileSync(path.join(root, 'src', 'player.html'), path.join(www, 'player.html'));
+fs.copyFileSync(path.join(root, 'src', 'player.js'), path.join(www, 'player.js'));
 if (!fs.existsSync(path.join(www, 'config.js'))) {
   fs.copyFileSync(path.join(root, 'config.example.js'), path.join(www, 'config.js'));
 }

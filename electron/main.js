@@ -8,6 +8,7 @@ const { pathToFileURL } = require('url');
 const http = require('http');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
+const { spawn } = require('child_process');
 
 // The app files live in "www". Packaged: resources/www. Dev: ../www
 const WWW = app.isPackaged ? path.join(process.resourcesPath, 'www') : path.join(__dirname, '..', 'www');
@@ -105,6 +106,46 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 let win = null;
+let mediaPlayerWin = null;
+let audioMonitor = null;
+let externalAudioActive = false;
+let mediaPlayerAudioActive = false;
+
+function reportOtherAudio(){
+  if(!win||win.isDestroyed())return;
+  win.webContents.send('ncs:other-audio-active',!!(externalAudioActive||mediaPlayerAudioActive));
+}
+function startAudioSessionMonitor(){
+  if(process.platform!=='win32'||audioMonitor)return;
+  const helper=app.isPackaged?path.join(process.resourcesPath,'audio-session-monitor','NcsAudioMonitor.exe'):path.join(__dirname,'audio-session-monitor','publish','NcsAudioMonitor.exe');
+  if(!fs.existsSync(helper))return;
+  const ignorePid=win&&win.webContents&&!win.webContents.isDestroyed()?String(win.webContents.getOSProcessId()):'0';
+  try{
+    audioMonitor=spawn(helper,['--ignore-pid',ignorePid],{windowsHide:true,stdio:['ignore','pipe','ignore']});
+    let pending='';audioMonitor.stdout.on('data',chunk=>{pending+=chunk.toString('utf8');let i;while((i=pending.indexOf('\n'))>=0){const line=pending.slice(0,i).trim();pending=pending.slice(i+1);const next=line==='1';if(next!==externalAudioActive){externalAudioActive=next;reportOtherAudio()}}});
+    audioMonitor.on('error',()=>{audioMonitor=null;externalAudioActive=false;reportOtherAudio()});
+    audioMonitor.on('close',()=>{audioMonitor=null;externalAudioActive=false;reportOtherAudio()});
+  }catch(e){audioMonitor=null}
+}
+
+function createMediaPlayerWindow(){
+  if(mediaPlayerWin&&!mediaPlayerWin.isDestroyed()){mediaPlayerWin.show();mediaPlayerWin.focus();return}
+  mediaPlayerWin=new BrowserWindow({width:1280,height:800,minWidth:720,minHeight:480,frame:false,show:false,backgroundColor:'#091017',title:'NCS Media Player',icon:path.join(WWW,'icon.ico'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  mediaPlayerWin.loadURL('app://ncs/player.html');
+  mediaPlayerWin.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  mediaPlayerWin.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('app://ncs/player.html'))e.preventDefault()});
+  mediaPlayerWin.webContents.on('before-input-event',(e,input)=>{if(input.type==='keyDown'&&input.key==='F11'){e.preventDefault();mediaPlayerWin.setFullScreen(!mediaPlayerWin.isFullScreen())}});
+  mediaPlayerWin.once('ready-to-show',()=>{if(mediaPlayerWin&&!mediaPlayerWin.isDestroyed())mediaPlayerWin.show()});
+  mediaPlayerWin.on('enter-full-screen',()=>mediaPlayerWin&&mediaPlayerWin.webContents.send('ncs:media-fullscreen-change',true));
+  mediaPlayerWin.on('leave-full-screen',()=>mediaPlayerWin&&mediaPlayerWin.webContents.send('ncs:media-fullscreen-change',false));
+  mediaPlayerWin.on('closed',()=>{mediaPlayerWin=null;mediaPlayerAudioActive=false;reportOtherAudio()});
+}
+
+function trustedPlayer(event){
+  const url=String(event.senderFrame&&event.senderFrame.url||'');
+  return !!(mediaPlayerWin&&!mediaPlayerWin.isDestroyed()&&BrowserWindow.fromWebContents(event.sender)===mediaPlayerWin&&url.startsWith('app://ncs/player.html'));
+}
+app.on('before-quit',()=>{if(audioMonitor&&!audioMonitor.killed)audioMonitor.kill()});
 
 function createWindow() {
   win = new BrowserWindow({
@@ -124,6 +165,7 @@ function createWindow() {
     }
   });
   win.loadURL('app://ncs/index.html');
+  win.webContents.once('did-finish-load',startAudioSessionMonitor);
 
   // Links to other sites (WhatsApp, Facebook...) open in the normal browser
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -138,6 +180,22 @@ function createWindow() {
   });
   win.on('closed', () => { win = null; });
 }
+
+ipcMain.handle('ncs:open-media-player',(event)=>{
+  const url=String(event.senderFrame&&event.senderFrame.url||'');
+  if(!url.startsWith('app://ncs/index.html')||BrowserWindow.fromWebContents(event.sender)!==win)throw new Error('Media player request rejected.');
+  createMediaPlayerWindow();return true;
+});
+ipcMain.handle('ncs:close-media-player',(event)=>{if(!trustedPlayer(event))return false;mediaPlayerWin.close();return true});
+ipcMain.handle('ncs:minimize-media-player',(event)=>{if(!trustedPlayer(event))return false;mediaPlayerWin.minimize();return true});
+ipcMain.handle('ncs:maximize-media-player',(event)=>{if(!trustedPlayer(event))return false;if(mediaPlayerWin.isMaximized())mediaPlayerWin.unmaximize();else mediaPlayerWin.maximize();return mediaPlayerWin.isMaximized()});
+ipcMain.handle('ncs:toggle-media-fullscreen',(event)=>{if(!trustedPlayer(event))return false;mediaPlayerWin.setFullScreen(!mediaPlayerWin.isFullScreen());return mediaPlayerWin.isFullScreen()});
+ipcMain.handle('ncs:set-media-fullscreen',(event,value)=>{if(!trustedPlayer(event))return false;mediaPlayerWin.setFullScreen(!!value);return mediaPlayerWin.isFullScreen()});
+ipcMain.on('ncs:media-player-audio-active',(event,value)=>{if(!trustedPlayer(event))return;mediaPlayerAudioActive=!!value;reportOtherAudio()});
+ipcMain.handle('ncs:grant-dropped-media',(event,paths)=>{
+  if(!trustedPlayer(event)||!Array.isArray(paths))return [];
+  return paths.slice(0,100).map(p=>{if(typeof p!=='string')return null;return VIDEO_EXT_RE.test(p)?grantVideoFile(p):AUDIO_EXT_RE.test(p)?grantAudioFile(p):null}).filter(Boolean);
+});
 
 function buildMenu() {
   const template = [
@@ -306,7 +364,7 @@ app.whenReady().then(() => {
   }
 
   ipcMain.handle('ncs:pick-video', async () => {
-    const res = await dialog.showOpenDialog(win || undefined, {
+    const res = await dialog.showOpenDialog(mediaPlayerWin || win || undefined, {
       title: 'Select Background Video(s)',
       properties: ['openFile', 'multiSelections'],
       filters: [{ name: 'Video Files', extensions: ['mp4', 'webm', 'mov', 'mkv', 'avi', 'm4v'] }]
@@ -316,7 +374,7 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('ncs:pick-audio', async () => {
-    const res = await dialog.showOpenDialog(win || undefined, {
+    const res = await dialog.showOpenDialog(mediaPlayerWin || win || undefined, {
       title: 'Select Audio File(s)',
       properties: ['openFile', 'multiSelections'],
       filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus', 'wma'] }]

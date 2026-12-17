@@ -58,6 +58,8 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run prepare-www
+      - name: Build Windows audio session monitor
+        run: npm run build:audio-monitor
       - run: npm pkg set version=${{ needs.version.outputs.version }}
       - run: npx electron-builder --config electron-builder.config.js --win --x64 --publish never
       - uses: actions/upload-artifact@v4
