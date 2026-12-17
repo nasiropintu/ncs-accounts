@@ -63,7 +63,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.45';
+  APP_VERSION='11.30.46';
+  UPC.unshift({v:'11.30.46',s:'Done',t:['Fix standalone NCS Player startup by moving button styles into the window resource scope']});
+  VERS.unshift({v:'11.30.46',d:'2026-12-17',t:'Fix NCS Player Startup',by:'Codex',n:['Move player button styles to Window.Resources so WPF resolves them during window loading']});
   UPC.unshift({v:'11.30.45',s:'Done',t:['Replaced the two Accounts player buttons with one icon that opens a separate NCS Player application','Added native Windows DirectShow playback with file-based automatic video/audio presentation and mixed media playlists','Packaged NCS Player as a standalone executable with its own Start menu shortcut']});
   VERS.unshift({v:'11.30.45',d:'2026-12-17',t:'Standalone NCS Player',by:'Codex',n:['Launch the independent native Windows NCS Player from one Video icon in Accounts','Open video and audio files through one chooser or drag/drop; choose the player presentation from the selected file without mode tabs','Use the Windows DirectShow graph so installed compatible K-Lite/LAV filters can decode supported media, including Web-DL audio streams','Bundle NCSPlayer.exe in the Windows installer and add a Start menu shortcut']});
   UPC.unshift({v:'11.30.44',s:'Done',t:['Restyled the player shell with more translucent NCS Glass surfaces and Windows Acrylic material','Added a draggable header and explicit Windows frameless resize support','Expanded audio file selection to include Matroska audio and common Dolby Digital Plus/DTS extensions']});

@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.45 | ncs-v142 | 2026-12-17
+# NCS Accounts — Handover | v11.30.46 | ncs-v143 | 2026-12-17
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.45** (`versionCode 113045`) |
-| **Service worker cache** | `ncs-v142` |
+| **Current version** | **v11.30.46** (`versionCode 113046`) |
+| **Service worker cache** | `ncs-v143` |
 | **Last entry** | 2026-12-17 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -380,7 +380,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 - Replaced the separate Accounts video/audio icons with one Video icon that launches a native Windows NCS Player process.
 - Added one file picker and drag/drop flow; DirectShow detects whether the selected file has a video stream and renders either video or audio playback without mode tabs.
 - The native player uses installed DirectShow filters such as compatible K-Lite/LAV filters and is included in the Windows installer with a Start menu shortcut.
-- Bumped app version to `11.30.45` (`versionCode 113045`) and PWA cache to `ncs-v142`.
+- Bumped app version to `11.30.45` (`versionCode 113045`) and PWA cache to `ncs-v143`.
 
 ### v11.30.44 · 2026-12-17 · Codex
 **Refine player glass styling, window handling and audio imports.**
