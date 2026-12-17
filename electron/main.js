@@ -106,14 +106,14 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 let win = null;
-let mediaPlayerWin = null;
+const mediaPlayerWins = { video: null, audio: null };
 let audioMonitor = null;
 let externalAudioActive = false;
-let mediaPlayerAudioActive = false;
+const mediaPlayerAudioActive = new Set();
 
 function reportOtherAudio(){
   if(!win||win.isDestroyed())return;
-  win.webContents.send('ncs:other-audio-active',!!(externalAudioActive||mediaPlayerAudioActive));
+  win.webContents.send('ncs:other-audio-active',!!(externalAudioActive||mediaPlayerAudioActive.size));
 }
 function startAudioSessionMonitor(){
   if(process.platform!=='win32'||audioMonitor)return;
@@ -128,22 +128,27 @@ function startAudioSessionMonitor(){
   }catch(e){audioMonitor=null}
 }
 
-function createMediaPlayerWindow(){
-  if(mediaPlayerWin&&!mediaPlayerWin.isDestroyed()){mediaPlayerWin.show();mediaPlayerWin.focus();return}
-  mediaPlayerWin=new BrowserWindow({width:1280,height:800,minWidth:720,minHeight:480,frame:false,show:false,backgroundColor:'#091017',title:'NCS Media Player',icon:path.join(WWW,'icon.ico'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
-  mediaPlayerWin.loadURL('app://ncs/player.html');
-  mediaPlayerWin.webContents.setWindowOpenHandler(()=>({action:'deny'}));
-  mediaPlayerWin.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('app://ncs/player.html'))e.preventDefault()});
-  mediaPlayerWin.webContents.on('before-input-event',(e,input)=>{if(input.type==='keyDown'&&input.key==='F11'){e.preventDefault();mediaPlayerWin.setFullScreen(!mediaPlayerWin.isFullScreen())}});
-  mediaPlayerWin.once('ready-to-show',()=>{if(mediaPlayerWin&&!mediaPlayerWin.isDestroyed())mediaPlayerWin.show()});
-  mediaPlayerWin.on('enter-full-screen',()=>mediaPlayerWin&&mediaPlayerWin.webContents.send('ncs:media-fullscreen-change',true));
-  mediaPlayerWin.on('leave-full-screen',()=>mediaPlayerWin&&mediaPlayerWin.webContents.send('ncs:media-fullscreen-change',false));
-  mediaPlayerWin.on('closed',()=>{mediaPlayerWin=null;mediaPlayerAudioActive=false;reportOtherAudio()});
+function createMediaPlayerWindow(mode){
+  mode=mode==='audio'?'audio':'video';
+  let playerWin=mediaPlayerWins[mode];
+  if(playerWin&&!playerWin.isDestroyed()){playerWin.show();playerWin.focus();return playerWin}
+  playerWin=new BrowserWindow({width:1280,height:800,minWidth:720,minHeight:480,frame:false,show:false,backgroundColor:'#091017',title:mode==='audio'?'NCS Audio Player':'NCS Video Player',icon:path.join(WWW,'icon.ico'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  mediaPlayerWins[mode]=playerWin;
+  playerWin.loadURL('app://ncs/player.html?mode='+mode);
+  playerWin.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  playerWin.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('app://ncs/player.html'))e.preventDefault()});
+  playerWin.webContents.on('before-input-event',(e,input)=>{if(input.type==='keyDown'&&input.key==='F11'){e.preventDefault();playerWin.setFullScreen(!playerWin.isFullScreen())}});
+  playerWin.once('ready-to-show',()=>{if(!playerWin.isDestroyed())playerWin.show()});
+  playerWin.on('enter-full-screen',()=>{if(!playerWin.isDestroyed())playerWin.webContents.send('ncs:media-fullscreen-change',true)});
+  playerWin.on('leave-full-screen',()=>{if(!playerWin.isDestroyed())playerWin.webContents.send('ncs:media-fullscreen-change',false)});
+  playerWin.on('closed',()=>{mediaPlayerWins[mode]=null;mediaPlayerAudioActive.delete(playerWin.id);reportOtherAudio()});
+  return playerWin;
 }
 
 function trustedPlayer(event){
   const url=String(event.senderFrame&&event.senderFrame.url||'');
-  return !!(mediaPlayerWin&&!mediaPlayerWin.isDestroyed()&&BrowserWindow.fromWebContents(event.sender)===mediaPlayerWin&&url.startsWith('app://ncs/player.html'));
+  const playerWin=BrowserWindow.fromWebContents(event.sender);
+  return !!(playerWin&&!playerWin.isDestroyed()&&Object.values(mediaPlayerWins).includes(playerWin)&&url.startsWith('app://ncs/player.html'));
 }
 app.on('before-quit',()=>{if(audioMonitor&&!audioMonitor.killed)audioMonitor.kill()});
 
@@ -181,17 +186,17 @@ function createWindow() {
   win.on('closed', () => { win = null; });
 }
 
-ipcMain.handle('ncs:open-media-player',(event)=>{
+ipcMain.handle('ncs:open-media-player',(event,mode)=>{
   const url=String(event.senderFrame&&event.senderFrame.url||'');
   if(!url.startsWith('app://ncs/index.html')||BrowserWindow.fromWebContents(event.sender)!==win)throw new Error('Media player request rejected.');
-  createMediaPlayerWindow();return true;
+  createMediaPlayerWindow(mode);return true;
 });
-ipcMain.handle('ncs:close-media-player',(event)=>{if(!trustedPlayer(event))return false;mediaPlayerWin.close();return true});
-ipcMain.handle('ncs:minimize-media-player',(event)=>{if(!trustedPlayer(event))return false;mediaPlayerWin.minimize();return true});
-ipcMain.handle('ncs:maximize-media-player',(event)=>{if(!trustedPlayer(event))return false;if(mediaPlayerWin.isMaximized())mediaPlayerWin.unmaximize();else mediaPlayerWin.maximize();return mediaPlayerWin.isMaximized()});
-ipcMain.handle('ncs:toggle-media-fullscreen',(event)=>{if(!trustedPlayer(event))return false;mediaPlayerWin.setFullScreen(!mediaPlayerWin.isFullScreen());return mediaPlayerWin.isFullScreen()});
-ipcMain.handle('ncs:set-media-fullscreen',(event,value)=>{if(!trustedPlayer(event))return false;mediaPlayerWin.setFullScreen(!!value);return mediaPlayerWin.isFullScreen()});
-ipcMain.on('ncs:media-player-audio-active',(event,value)=>{if(!trustedPlayer(event))return;mediaPlayerAudioActive=!!value;reportOtherAudio()});
+ipcMain.handle('ncs:close-media-player',(event)=>{if(!trustedPlayer(event))return false;BrowserWindow.fromWebContents(event.sender).close();return true});
+ipcMain.handle('ncs:minimize-media-player',(event)=>{if(!trustedPlayer(event))return false;BrowserWindow.fromWebContents(event.sender).minimize();return true});
+ipcMain.handle('ncs:maximize-media-player',(event)=>{if(!trustedPlayer(event))return false;const p=BrowserWindow.fromWebContents(event.sender);if(p.isMaximized())p.unmaximize();else p.maximize();return p.isMaximized()});
+ipcMain.handle('ncs:toggle-media-fullscreen',(event)=>{if(!trustedPlayer(event))return false;const p=BrowserWindow.fromWebContents(event.sender);p.setFullScreen(!p.isFullScreen());return p.isFullScreen()});
+ipcMain.handle('ncs:set-media-fullscreen',(event,value)=>{if(!trustedPlayer(event))return false;const p=BrowserWindow.fromWebContents(event.sender);p.setFullScreen(!!value);return p.isFullScreen()});
+ipcMain.on('ncs:media-player-audio-active',(event,value)=>{if(!trustedPlayer(event))return;const p=BrowserWindow.fromWebContents(event.sender);if(value)mediaPlayerAudioActive.add(p.id);else mediaPlayerAudioActive.delete(p.id);reportOtherAudio()});
 ipcMain.handle('ncs:grant-dropped-media',(event,paths)=>{
   if(!trustedPlayer(event)||!Array.isArray(paths))return [];
   return paths.slice(0,100).map(p=>{if(typeof p!=='string')return null;return VIDEO_EXT_RE.test(p)?grantVideoFile(p):AUDIO_EXT_RE.test(p)?grantAudioFile(p):null}).filter(Boolean);
@@ -363,8 +368,8 @@ app.whenReady().then(() => {
     }
   }
 
-  ipcMain.handle('ncs:pick-video', async () => {
-    const res = await dialog.showOpenDialog(mediaPlayerWin || win || undefined, {
+  ipcMain.handle('ncs:pick-video', async (event) => {
+    const res = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender) || win || undefined, {
       title: 'Select Background Video(s)',
       properties: ['openFile', 'multiSelections'],
       filters: [{ name: 'Video Files', extensions: ['mp4', 'webm', 'mov', 'mkv', 'avi', 'm4v'] }]
@@ -373,8 +378,8 @@ app.whenReady().then(() => {
     return res.filePaths.map(grantVideoFile).filter(Boolean);
   });
 
-  ipcMain.handle('ncs:pick-audio', async () => {
-    const res = await dialog.showOpenDialog(mediaPlayerWin || win || undefined, {
+  ipcMain.handle('ncs:pick-audio', async (event) => {
+    const res = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender) || win || undefined, {
       title: 'Select Audio File(s)',
       properties: ['openFile', 'multiSelections'],
       filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus', 'wma'] }]

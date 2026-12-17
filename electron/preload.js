@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('NCS_ELECTRON', {
   pickVideo: () => ipcRenderer.invoke('ncs:pick-video'),
   pickAudio: () => ipcRenderer.invoke('ncs:pick-audio'),
-  openMediaPlayer: () => ipcRenderer.invoke('ncs:open-media-player'),
+  openMediaPlayer: (mode) => ipcRenderer.invoke('ncs:open-media-player', mode),
   closeMediaPlayer: () => ipcRenderer.invoke('ncs:close-media-player'),
   minimizeMediaPlayer: () => ipcRenderer.invoke('ncs:minimize-media-player'),
   toggleMaximizeMediaPlayer: () => ipcRenderer.invoke('ncs:maximize-media-player'),

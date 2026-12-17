@@ -713,6 +713,7 @@ body:has(#vHome.on){background:linear-gradient(180deg,var(--dhg) 0,var(--bg) 340
 .top .ic{height:32px;width:36px;display:grid;place-items:center;padding:0}
 #bgAudioToggle[hidden]{display:none!important}
 #mediaPlayerOpenBtn[hidden]{display:none!important}
+#audioPlayerOpenBtn[hidden]{display:none!important}
 .view .scroll table:not(.rt){border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:12px}
 .view .scroll table:not(.rt) thead th{position:sticky;top:0;z-index:1;background:var(--soft);color:var(--ink);font-weight:600}
 .view .scroll table:not(.rt) tbody tr:nth-child(even){background:var(--table-alt)}
@@ -2927,6 +2928,7 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
         </div>
       </div>
         <button type="button" class="ic" id="mediaPlayerOpenBtn" aria-label="Open media player" title="Media player" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></button>
+        <button type="button" class="ic" id="audioPlayerOpenBtn" aria-label="Open audio player" title="Audio player" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M5 13H3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h3v-8H5zm14 0h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3v-8h1z"/></svg></button>
         <button type="button" class="ic bg-audio-toggle" id="bgAudioToggle" aria-label="Play background video audio" title="Play background video audio" aria-pressed="false" hidden>
           <svg class="bg-audio-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
           <svg class="bg-audio-low" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
@@ -4089,7 +4091,9 @@ function applyTheme(){
   var btn=$('themeBtn'),panel=$('tppPanel'),wrap=$('tppWrap'),closeBtn=$('tppClose');
   var bgAudioBtn=$('bgAudioToggle');
   var mediaOpenBtn=$('mediaPlayerOpenBtn');
-  if(mediaOpenBtn){mediaOpenBtn.hidden=!_isElectron;mediaOpenBtn.onclick=function(){if(window.NCS_ELECTRON&&window.NCS_ELECTRON.openMediaPlayer)window.NCS_ELECTRON.openMediaPlayer().catch(function(){toast(lb('Could not open the media player.','মিডিয়া প্লেয়ার খোলা যায়নি।'))})}}
+  if(mediaOpenBtn){mediaOpenBtn.hidden=!_isElectron;mediaOpenBtn.onclick=function(){if(window.NCS_ELECTRON&&window.NCS_ELECTRON.openMediaPlayer)window.NCS_ELECTRON.openMediaPlayer('video').catch(function(){toast(lb('Could not open the video player.','ভিডিও প্লেয়ার খোলা যায়নি।'))})}}
+  var audioOpenBtn=$('audioPlayerOpenBtn');
+  if(audioOpenBtn){audioOpenBtn.hidden=!_isElectron;audioOpenBtn.onclick=function(){if(window.NCS_ELECTRON&&window.NCS_ELECTRON.openMediaPlayer)window.NCS_ELECTRON.openMediaPlayer('audio').catch(function(){toast(lb('Could not open the audio player.','অডিও প্লেয়ার খোলা যায়নি।'))})}}
   if(_isElectron&&window.NCS_ELECTRON&&window.NCS_ELECTRON.onOtherAudio)window.NCS_ELECTRON.onOtherAudio(function(active){_otherPcAudioPlaying=!!active;var bg=$('bgVideo');if(bg&&_bgVideoAudioEnabled)bg.muted=_otherPcAudioPlaying;updateBgAudioButton()});
   if(bgAudioBtn)bgAudioBtn.onclick=function(e){e.stopPropagation();setBgVideoAudio(!_bgVideoAudioEnabled);};
   if(bgAudioBtn)bgAudioBtn.addEventListener('wheel',function(e){
@@ -10829,7 +10833,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.42';
+  APP_VERSION='11.30.43';
+  UPC.unshift({v:'11.30.43',s:'Done',t:['Split video and audio into independent header-launched player windows with their own mode-specific queues and controls','Kept system audio monitoring scoped to the home background video; it does not mute or change the volume of either player']});
+  VERS.unshift({v:'11.30.43',d:'2026-12-17',t:'Separate Video and Audio Players',by:'Codex',n:['Open independent NCS Video Player and NCS Audio Player windows from separate header icons','Keep each window locked to its media type with a dedicated playlist and window controls','Keep the external audio monitor limited to muting the home background video; never apply it to player playback']});
   UPC.unshift({v:'11.30.42',s:'Done',t:['Moved the Windows media player into its own header-launched window with Glass Dark and Glass Light themes','Added drag-and-drop playlists, keyboard shortcuts, custom desktop controls, auto-hiding playback chrome, and explicit close/minimize/maximize actions','Windows audio-session monitoring automatically mutes the app background video while another app or the media player is playing audio']});
   VERS.unshift({v:'11.30.42',d:'2026-12-17',t:'Glass Desktop Media Player Window',by:'Codex',n:['Launch a dedicated borderless Windows media-player window from a header icon instead of embedding the player in More','Use the existing playback engine with MPC-HC/PotPlayer-style controls, drag-and-drop/reorder queues, fullscreen shortcuts, and auto-hiding controls','Apply NCS Glass Dark or Glass Light styling, following the app theme by default','Monitor Windows Core Audio sessions and mute the app background video while another app or the media-player window plays audio']});
   UPC.unshift({v:'11.30.41',s:'Done',t:['Renamed the New invoice shortcut to Invoice and opened an invoice workspace','Added searchable historical invoices with party/date filtering, invoice viewing and editing, plus selected multi-invoice ZIP export','Added edit history and an opt-in linked cash-flow adjustment that defaults off for earlier dates']});
@@ -11384,7 +11390,7 @@ function initNcsMediaPlayer(){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.42"></script>
-<script src="sync.js?v=11.30.42"></script>
+<script src="diag.js?v=11.30.43"></script>
+<script src="sync.js?v=11.30.43"></script>
 </body>
 </html>
