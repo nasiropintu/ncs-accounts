@@ -63,7 +63,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.48';
+  APP_VERSION='11.30.49';
+  UPC.unshift({v:'11.30.49',s:'Done',t:['Add challan deletion requests with reasons and admin approval or rejection in the Review Queue']});
+  VERS.unshift({v:'11.30.49',d:'2026-12-18',t:'Challan Deletion Review',by:'Codex',n:['Request deletion from the invoice workspace','Require admin review before removing a challan and voiding its linked entry','Record approval and rejection reasons in the change log']});
   UPC.unshift({v:'11.30.48',s:'Done',t:['Separate NCS Player source and build from NCS Accounts; Accounts now launches a separately installed player']});
   VERS.unshift({v:'11.30.48',d:'2026-12-17',t:'Separate NCS Player Project',by:'Codex',n:['Remove the player source build from the Accounts project and release workflow','Keep the Accounts player shortcut pointed at a separately installed NCSPlayer.exe']});
   UPC.unshift({v:'11.30.47',s:'Done',t:['Prevent early volume-control initialization from crashing NCS Player startup and make shutdown cleanup resilient']});

@@ -9225,9 +9225,8 @@ function voidBill(b){
   if(S.days[b.d]&&S.days[b.d].closed)return dlg('Day closed','<p>That day is closed. Reopen it in Accounts before voiding the bill.</p>',()=>{},'OK');
   dlg('Void bill #'+b.no,'<div class="f"><label>Reason (required)</label><input id="vr"></div><p class="mut">The matching accounts entry is voided and stock is restored. If the reason is exactly "test", the bill goes to the Test section (admin only) and is excluded from all totals.</p>',()=>{const r=$('vr').value.trim();if(!r)return false;{const e0=S.entries.find(x=>x.id===b.id);if(e0&&wltVoidBlocked(e0))return false}b.void=1;b.vr=r;const e=S.entries.find(x=>x.id===b.id);if(e){e.void=1;e.vr='POS void: '+r}if(/^test$/i.test(r)){b.test=1;if(e)e.test=1}lg('POS void','#'+b.no+' — '+r);save();toast('Voided');renderGrid();setTimeout(billsUI,0)},'Void bill')}
 function removeBillPermanently(b){
-  if(!isA())return;
-  if(!b.void)return dlg('Not voided','<p>Void the bill first, then remove it permanently.</p>',()=>{},'OK');
-  dlg('Remove permanently · #'+b.no,'<p class="mut">This hides the bill and its accounts entry everywhere, including Test. It cannot be undone from the app. Existing totals already excluded it (it is voided).</p><div class="f"><label>Reason (required)</label><input id="rrr" maxlength="160"></div>',()=>{const r=$('rrr').value.trim();if(!r)return false;b.removed=1;b.removedReason=r;b.removedBy=U.name;b.removedAt=Date.now();const e=S.entries.find(x=>x.id===b.id);if(e){e.removed=1;e.removedReason=r;e.removedBy=U.name;e.removedAt=Date.now()}lg('POS remove','#'+b.no+' — '+r);save();toast('Removed');setTimeout(billsUI,0)},'Remove permanently')}
+  if(b)requestInvoiceDelete(b,function(){setTimeout(billsUI,0)});
+}
 function billsUI(){const L=S.bills.filter(b=>!b.removed&&(isA()||role()==='accountant'||b.user===U.name));
   const normal=L.filter(b=>!b.test), test=L.filter(b=>b.test);
   const A=normal.filter(b=>!b.void), sum=m=>A.filter(b=>b.mode===m).reduce((s,b)=>s+b.total,0);
@@ -9675,7 +9674,8 @@ function reviewQueueCount(){
   var f=S.ltx.filter(function(t){return !t.void&&t.flag&&t.flag.state==='pending'}).length;
   var e=S.ltx.filter(function(t){return !t.void&&t.prop&&t.prop.state==='pending'}).length;
   var v=S.ltx.filter(function(t){return !t.void&&t.voidReq&&t.voidReq.state==='pending'}).length;
-  return p+s+f+e+v;
+  var d=(S.bills||[]).filter(function(b){return !b.removed&&b.deleteReq&&b.deleteReq.state==='pending'}).length;
+  return p+s+f+e+v+d;
 }
 function reviewQueue(){
   if(!isA())return;
@@ -9686,7 +9686,8 @@ function reviewQueue(){
   var F=S.ltx.filter(function(t){return !t.void&&t.flag&&t.flag.state==='pending'});
   var E=S.ltx.filter(function(t){return !t.void&&t.prop&&t.prop.state==='pending'});
   var V=S.ltx.filter(function(t){return !t.void&&t.voidReq&&t.voidReq.state==='pending'});
-  var total=P.length+M.length+F.length+E.length+V.length;
+  var D=(S.bills||[]).filter(function(b){return !b.removed&&b.deleteReq&&b.deleteReq.state==='pending'});
+  var total=P.length+M.length+F.length+E.length+V.length+D.length;
   var sec=function(label,items){return items.length?'<h4 style="margin:12px 0 6px;font-size:13.5px;color:var(--mut);font-weight:600">'+label+' ('+items.length+')</h4>'+items:''};
   var html=
     sec(lb('Wallet collision / Deficits','ওয়ালেট ঘাটতি ও অসংগতি'), W.map(function(x){
@@ -9698,10 +9699,12 @@ function reviewQueue(){
     +sec('Cashier flags', F.map(function(t){return '<div class="prow"><span>'+esc(cN(t.c))+' · '+tk(t.amt)+' · '+dr(t)+'<small class="mut" style="display:block">'+esc(t.flag.reason||'')+' · '+esc(t.flag.by||'')+'</small></span><span><button class="ghost pbtn" data-rq-flag="'+t.id+'">Open</button> <button class="ghost pbtn" data-fc="'+t.id+'">Checked</button> <button class="ghost pbtn" data-fr="'+t.id+'">Reject</button></span></div>'}).join(''))
     +sec('Edit proposals', E.map(function(t){return '<div class="prow"><span>'+esc(cN(t.c))+' · '+tk(t.amt)+' · '+dr(t)+'<small class="mut" style="display:block">'+esc(t.prop.reason||'')+' · '+esc(t.prop.by||'')+'</small></span><span><button class="ghost pbtn" data-rq-prop="'+t.id+'">Review</button></span></div>'}).join(''))
     +sec('Void requests', V.map(function(t){return '<div class="prow"><span>'+esc(cN(t.c))+' · '+tk(t.amt)+' · '+dr(t)+'<small class="mut" style="display:block">'+esc(t.voidReq.reason||'')+' · '+esc(t.voidReq.by||'')+'</small></span><span><button class="ghost pbtn" data-rq-void="'+t.id+'">Review</button></span></div>'}).join(''))
+    +sec(lb('Challan delete requests','চালান মুছে ফেলার অনুরোধ'),D.map(function(b){return '<div class="prow"><span>#'+esc(String(b.no||''))+' · '+tk(+b.total||0)+'<small class="mut" style="display:block">'+esc(b.deleteReq.reason||'')+' · '+esc(b.deleteReq.by||'')+'</small></span><button class="ghost pbtn" data-rq-delete="'+esc(String(b.id))+'">'+lb('Review','পর্যালোচনা')+'</button></div>'}).join(''))
     +(total?'':'<div class="empty">No pending items</div>');
   ask('Admin review queue'+(total?' ('+total+')':''),html,function(){},'Close',1);
   $('ob').onclick=function(e){
     var b;
+    if(b=e.target.closest('[data-rq-delete]')){$('ov').hidden=true;reviewInvoiceDelete(b.dataset.rqDelete);return}
     if(b=e.target.closest('[data-pr]')){var q=P.find(function(x){return x.id==b.dataset.pr});if(q){q.state='checked';q.checkedBy=U.name;save();reviewQueue()}return}
     if(b=e.target.closest('[data-sm]')){var z=S.moves.find(function(x){return x.id==b.dataset.sm});if(z){var cs=POS.stock(z.pid),tg=Number.isFinite(Number(z.target))?Number(z.target):cs+(+z.q||0);z.target=tg;z.old=cs;z.q=tg-cs;z.adminChecked=1;z.checkedBy=U.name;z.checkedAt=Date.now();lg('Approve stock override',((S.products||[]).find(function(p){return p.id===z.pid})||{}).name+' · '+cs+' → '+tg);save();POS.prodUI();reviewQueue()}return}
     if(b=e.target.closest('[data-sr]')){var z=S.moves.find(function(x){return x.id==b.dataset.sr});if(z){z.adminRejected=1;z.adminRejectedBy=U.name;z.adminRejectedAt=Date.now();lg('Reject stock override',((S.products||[]).find(function(p){return p.id===z.pid})||{}).name+' · '+(z.reason||''));save();POS.prodUI();reviewQueue()}return}
@@ -10833,7 +10836,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.48';
+  APP_VERSION='11.30.49';
+  UPC.unshift({v:'11.30.49',s:'Done',t:['Add challan deletion requests with reasons and admin approval or rejection in the Review Queue']});
+  VERS.unshift({v:'11.30.49',d:'2026-12-18',t:'Challan Deletion Review',by:'Codex',n:['Request deletion from the invoice workspace','Require admin review before removing a challan and voiding its linked entry','Record approval and rejection reasons in the change log']});
   UPC.unshift({v:'11.30.48',s:'Done',t:['Separate NCS Player source and build from NCS Accounts; Accounts now launches a separately installed player']});
   VERS.unshift({v:'11.30.48',d:'2026-12-17',t:'Separate NCS Player Project',by:'Codex',n:['Remove the player source build from the Accounts project and release workflow','Keep the Accounts player shortcut pointed at a separately installed NCSPlayer.exe']});
   UPC.unshift({v:'11.30.47',s:'Done',t:['Prevent early volume-control initialization from crashing NCS Player startup and make shutdown cleanup resilient']});
@@ -11365,12 +11370,13 @@ function initNcsMediaPlayer(){
   function workspaceRender(){
     var all=filtered(),start=page*pageSize,rows=all.slice(start,start+pageSize),list=$('invoiceWorkspaceList');
     selected=selected||{};
-    list.innerHTML=rows.length?rows.map(function(b){var label=(b.mode==='purchase'?'Purchase':'Sale')+(b.void?' · VOID':'');return '<article class="invoice-workspace-row"><label class="invoice-select"><input type="checkbox" data-invoice-select="'+esc(String(b.id))+'" '+(selected[b.id]?'checked':'')+' aria-label="Select invoice '+esc(String(b.no||''))+'"></label><div class="invoice-workspace-meta"><b>#'+esc(String(b.no||'—'))+' · '+esc(b.party||lb('Walk-in customer','সাধারণ গ্রাহক'))+'</b><small>'+esc(b.d||'')+' · '+esc(label)+' · '+esc(b.pay||'')+(b.editedAt?' · Edited':'')+'</small></div><strong>'+tk(+b.total||0)+'</strong><div class="invoice-workspace-actions"><button type="button" class="ghost pbtn" data-invoice-view="'+esc(String(b.id))+'">View</button>'+(isA()||role()==='accountant'||b.user===U.name?'<button type="button" class="ghost pbtn" data-invoice-edit="'+esc(String(b.id))+'">Edit</button>':'')+'</div></article>'}).join(''):'<div class="empty">No invoices match these filters.</div>';
+    list.innerHTML=rows.length?rows.map(function(b){var label=(b.mode==='purchase'?'Purchase':'Sale')+(b.void?' · VOID':'');var pending=b.deleteReq&&b.deleteReq.state==='pending';return '<article class="invoice-workspace-row"><label class="invoice-select"><input type="checkbox" data-invoice-select="'+esc(String(b.id))+'" '+(selected[b.id]?'checked':'')+' aria-label="Select invoice '+esc(String(b.no||''))+'"></label><div class="invoice-workspace-meta"><b>#'+esc(String(b.no||'—'))+' · '+esc(b.party||lb('Walk-in customer','সাধারণ গ্রাহক'))+'</b><small>'+esc(b.d||'')+' · '+esc(label)+' · '+esc(b.pay||'')+(b.editedAt?' · Edited':'')+(pending?' · '+lb('Delete pending','মুছে ফেলার অনুমোদন বাকি'):'')+'</small></div><strong>'+tk(+b.total||0)+'</strong><div class="invoice-workspace-actions"><button type="button" class="ghost pbtn" data-invoice-view="'+esc(String(b.id))+'">View</button>'+(isA()||role()==='accountant'||b.user===U.name?'<button type="button" class="ghost pbtn" data-invoice-edit="'+esc(String(b.id))+'">Edit</button>':'')+(pending?'':'<button type="button" class="ghost pbtn" data-invoice-delete="'+esc(String(b.id))+'">'+lb('Delete','মুছুন')+'</button>')+'</div></article>'}).join(''):'<div class="empty">No invoices match these filters.</div>';
     $('invoiceExportHint').textContent=all.length+' invoice'+(all.length===1?'':'s')+' match · '+(Object.keys(selected).filter(function(k){return selected[k]}).length)+' selected. ZIP contains printable HTML invoices.';
     var pager=document.createElement('div');pager.className='invoice-pager';pager.innerHTML='<span>'+ (all.length?('Showing '+(start+1)+'–'+Math.min(start+pageSize,all.length)+' of '+all.length):'0 invoices')+'</span><div><button type="button" class="ghost" id="invoicePrev" '+(page===0?'disabled':'')+'>Previous</button> <button type="button" class="ghost" id="invoiceNext" '+(start+pageSize>=all.length?'disabled':'')+'>Next</button></div>';list.appendChild(pager);
     $('invoicePrev').onclick=function(){page=Math.max(0,page-1);workspaceRender()};$('invoiceNext').onclick=function(){page++;workspaceRender()};
     list.querySelectorAll('[data-invoice-select]').forEach(function(x){x.onchange=function(){selected[x.dataset.invoiceSelect]=x.checked}});
     list.querySelectorAll('[data-invoice-view]').forEach(function(x){x.onclick=function(){var b=S.bills.find(function(y){return String(y.id)===x.dataset.invoiceView});if(b)receipt(b)}});
+    list.querySelectorAll('[data-invoice-delete]').forEach(function(x){x.onclick=function(){var b=S.bills.find(function(y){return String(y.id)===x.dataset.invoiceDelete});if(b)requestInvoiceDelete(b,workspaceRender)}});
     list.querySelectorAll('[data-invoice-edit]').forEach(function(x){x.onclick=function(){var b=S.bills.find(function(y){return String(y.id)===x.dataset.invoiceEdit});if(!b)return;$('invoiceWorkspace').hidden=true;openCustomInvoice({editBill:b,editBillId:b.id})}});
   }
   function openInvoiceWorkspace(){
@@ -11387,20 +11393,98 @@ function initNcsMediaPlayer(){
 
   function crc32(bytes){var c=0xffffffff;for(var i=0;i<bytes.length;i++){c^=bytes[i];for(var j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
   function put16(a,n){a.push(n&255,(n>>>8)&255)}function put32(a,n){a.push(n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255)}
-  function zipStore(files){var enc=new TextEncoder(),out=[],central=[],offset=0;files.forEach(function(f){var name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data),local=[];put32(local,0x04034b50);put16(local,20);put16(local,0x0800);put16(local,0);put16(local,0);put16(local,0);put32(local,crc);put32(local,data.length);put32(local,data.length);put16(local,name.length);put16(local,0);local.push.apply(local,name);out.push.apply(out,local);out.push.apply(out,data);var c=[];put32(c,0x02014b50);put16(c,20);put16(c,20);put16(c,0x0800);put16(c,0);put16(c,0);put16(c,0);put32(c,crc);put32(c,data.length);put32(c,data.length);put16(c,name.length);put16(c,0);put16(c,0);put16(c,0);put16(c,0);put32(c,0);put32(c,offset);c.push.apply(c,name);central.push.apply(central,c);offset=out.length});var cdOffset=out.length;out.push.apply(out,central);put32(out,0x06054b50);put16(out,0);put16(out,0);put16(out,files.length);put16(out,files.length);put32(out,central.length);put32(out,cdOffset);put16(out,0);return new Blob([new Uint8Array(out)],{type:'application/zip'})}
+  function zipStore(files){
+    var enc=new TextEncoder(),parts=[],central=[],offset=0,centralSize=0;
+    files.forEach(function(f){
+      var name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data),local=[],c=[];
+      put32(local,0x04034b50);put16(local,20);put16(local,0x0800);put16(local,0);put16(local,0);put16(local,0);
+      put32(local,crc);put32(local,data.length);put32(local,data.length);put16(local,name.length);put16(local,0);
+      put32(c,0x02014b50);put16(c,20);put16(c,20);put16(c,0x0800);put16(c,0);put16(c,0);put16(c,0);
+      put32(c,crc);put32(c,data.length);put32(c,data.length);put16(c,name.length);put16(c,0);put16(c,0);
+      put16(c,0);put16(c,0);put32(c,0);put32(c,offset);
+      parts.push(new Uint8Array(local),name,data);central.push(new Uint8Array(c),name);
+      offset+=local.length+name.length+data.length;centralSize+=c.length+name.length;
+    });
+    var end=[];put32(end,0x06054b50);put16(end,0);put16(end,0);put16(end,files.length);put16(end,files.length);
+    put32(end,centralSize);put32(end,offset);put16(end,0);
+    return new Blob(parts.concat(central,[new Uint8Array(end)]),{type:'application/zip'});
+  }
   function safeName(s){return String(s||'invoice').normalize('NFKD').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'').slice(0,50)||'invoice'}
+  var archiveIcon=null;
+  if(typeof fetch==='function')fetch('./icon-192.png').then(function(r){return r.ok?r.arrayBuffer():null}).then(function(data){if(data)archiveIcon=new Uint8Array(data)}).catch(function(){});
   function exportInvoiceArchive(bills,group){
+    try{
     var styles='';try{Array.from(document.styleSheets).forEach(function(s){if(s.href)return;try{styles+=Array.from(s.cssRules).map(function(r){return r.cssText}).join('\n')}catch(e){}})}catch(e){}
-    var files=bills.map(function(b,i){var base=safeName('Invoice_'+(b.no||i+1)+'_'+(b.party||'Walk-in'));var markup=invoiceMarkup(b).replace(/src="icon-192\.png"/g,'src="../icon-192.png"');var html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(base)+'</title><style>'+styles+'\n@page{size:A4;margin:12mm}body{background:#fff!important;padding:0!important}.invoice-paper{margin:0 auto!important;box-shadow:none!important}</style></head><body>'+markup+'</body></html>';var folder=group==='customer'?safeName(b.party||'Walk-in'):safeName(b.d||'Undated');return{name:folder+'/'+base+'.html',data:html}});
+    var files=bills.map(function(b,i){var base=safeName('Invoice_'+(b.no||i+1)+'_'+(b.party||'Walk-in'))+'_'+(i+1);var markup=invoiceMarkup(b);markup=archiveIcon?markup.replace(/src="icon-192\.png"/g,'src="../icon-192.png"'):markup.replace(/<img\b[^>]*src="icon-192\.png"[^>]*>/g,'<span>NCS</span>');var html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(base)+'</title><style>'+styles+'\n@page{size:A4;margin:12mm}body{background:#fff!important;padding:0!important}.invoice-paper{margin:0 auto!important;box-shadow:none!important}</style></head><body>'+markup+'</body></html>';var folder=group==='customer'?safeName(b.party||'Walk-in'):safeName(b.d||'Undated');return{name:folder+'/'+base+'.html',data:html}});
     files.unshift({name:'README.txt',data:'Invoice archive · '+new Date().toLocaleString()+'\n'+bills.length+' printable HTML invoices. Open each file in a browser to print or save as PDF.\n'});
     toast(lb('Preparing invoice archive…','চালানের আর্কাইভ তৈরি হচ্ছে…'));
-    fetch('./icon-192.png').then(function(r){return r.ok?r.arrayBuffer():null}).catch(function(){return null}).then(function(icon){if(icon)files.push({name:'icon-192.png',data:new Uint8Array(icon)});var blob=zipStore(files),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='NCS_Invoices_'+new Date().toISOString().slice(0,10)+'.zip';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)});
+    if(archiveIcon)files.push({name:'icon-192.png',data:archiveIcon});
+    var blob=zipStore(files),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='NCS_Invoices_'+new Date().toISOString().slice(0,10)+'.zip';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+    }catch(err){console.warn('Invoice archive export failed',err);toast(lb('Could not export invoice ZIP. Please try again.','চালানের ZIP এক্সপোর্ট করা যায়নি। আবার চেষ্টা করুন।'))}
   }
 })();
 
+function requestInvoiceDelete(b,refresh){
+  if(!b||b.removed||!(isA()||role()==='accountant'||b.user===U.name))return;
+  if(b.deleteReq&&b.deleteReq.state==='pending'){toast(lb('Delete request already pending','মুছে ফেলার অনুরোধ অপেক্ষমাণ'));return}
+  ask(lb('Request challan deletion','চালান মুছে ফেলার অনুরোধ'),
+    '<p>#'+esc(String(b.no||''))+' · '+tk(+b.total||0)+'</p><p class="mut">'+lb('The challan remains active until an admin approves the request.','অ্যাডমিন অনুমোদন না করা পর্যন্ত চালান সক্রিয় থাকবে।')+'</p><div class="f"><label>'+lb('Reason (required)','কারণ (আবশ্যক)')+'</label><input id="invoiceDeleteReason" maxlength="160"></div>',
+    async function(){
+      var reason=$('invoiceDeleteReason').value.trim();if(!reason)return false;
+      if(b.removed||b.deleteReq&&b.deleteReq.state==='pending')return false;
+      var prior=b.deleteReq;b.deleteReq={state:'pending',reason:reason,by:U.name,at:Date.now()};
+      if(!await save()){if(prior)b.deleteReq=prior;else delete b.deleteReq;toast(lb('Could not save request','অনুরোধ সংরক্ষণ হয়নি'));return false}
+      toast(lb('Sent to admin review','অ্যাডমিন পর্যালোচনায় পাঠানো হয়েছে'));if(refresh)refresh();
+    },lb('Send request','অনুরোধ পাঠান'));
+}
+
+function reviewInvoiceDelete(id){
+  if(!isA())return;
+  var b=(S.bills||[]).find(function(x){return String(x.id)===String(id)});
+  if(!b||b.removed||!b.deleteReq||b.deleteReq.state!=='pending')return;
+  var q=b.deleteReq;
+  ask(lb('Review challan deletion','চালান মুছে ফেলা পর্যালোচনা'),
+    '<p><b>#'+esc(String(b.no||''))+' · '+tk(+b.total||0)+'</b></p><p>'+esc(q.by||'')+' · '+esc(q.reason||'')+'</p><p class="mut">'+lb('Approval removes the challan from view and voids its linked accounts entry. Stock movements linked to the bill are excluded.','অনুমোদনে চালানটি আড়াল হবে এবং সংযুক্ত হিসাব এন্ট্রি বাতিল হবে। চালানের স্টক মুভমেন্ট বাদ যাবে।')+'</p><button type="button" class="ghost" id="invoiceDeleteReject">'+lb('Reject request','অনুরোধ প্রত্যাখ্যান')+'</button>',
+    async function(){
+      if(!isA()||b.removed||b.deleteReq!==q||q.state!=='pending')return false;
+      var e=(S.entries||[]).find(function(x){return x.id===b.id||x.id===b.entryId||x.billId===b.id});
+      var day=e&&e.d||b.d;
+      if(S.days[day]&&S.days[day].closed){toast(lb('Reopen the original day before approving deletion','অনুমোদনের আগে মূল দিনটি খুলুন'));return false}
+      if(e&&!e.void&&wltVoidBlocked(e))return false;
+      var beforeBill=JSON.parse(JSON.stringify(b)),beforeEntry=e?JSON.parse(JSON.stringify(e)):null,beforeLog=JSON.parse(JSON.stringify(S.log||[]));
+      var at=Date.now(),reason=q.reason,meta={removed:1,removedReason:reason,removedBy:U.name,removedAt:at};
+      Object.assign(b,meta,{void:1,vr:reason});
+      if(e)Object.assign(e,meta,{void:1,vr:'Challan deletion: '+reason});
+      Object.assign(q,{state:'approved',reviewedBy:U.name,reviewedAt:at});
+      lg('Challan delete approved','#'+b.no+' · '+reason);
+      if(!await save()){
+        restoreChallanReviewRecord(b,beforeBill);restoreChallanReviewRecord(q,beforeBill.deleteReq);b.deleteReq=q;
+        if(e)restoreChallanReviewRecord(e,beforeEntry);S.log=beforeLog;
+        toast(lb('Could not save approval','অনুমোদন সংরক্ষণ হয়নি'));return false;
+      }
+      toast(lb('Challan deletion approved','চালান মুছে ফেলার অনুমোদন হয়েছে'));
+      if(typeof render==='function')render();setTimeout(reviewQueue,0);
+    },lb('Approve deletion','মুছে ফেলার অনুমোদন'));
+  $('invoiceDeleteReject').onclick=function(){
+    ask(lb('Reject deletion request','মুছে ফেলার অনুরোধ প্রত্যাখ্যান'),'<div class="f"><label>'+lb('Reason (required)','কারণ (আবশ্যক)')+'</label><input id="invoiceRejectReason" maxlength="160"></div>',
+      async function(){
+        var reason=$('invoiceRejectReason').value.trim();if(!reason||!isA()||q.state!=='pending')return false;
+        var before=JSON.parse(JSON.stringify(q)),log=JSON.parse(JSON.stringify(S.log||[]));
+        Object.assign(q,{state:'rejected',reviewedBy:U.name,reviewedAt:Date.now(),reviewReason:reason});
+        lg('Challan delete rejected','#'+b.no+' · '+reason);
+        if(!await save()){restoreChallanReviewRecord(q,before);S.log=log;toast(lb('Could not save rejection','প্রত্যাখ্যান সংরক্ষণ হয়নি'));return false}
+        setTimeout(reviewQueue,0);
+      },lb('Reject','প্রত্যাখ্যান'));
+  };
+}
+
+function restoreChallanReviewRecord(target,snapshot){
+  Object.keys(target).forEach(function(k){delete target[k]});Object.assign(target,snapshot);
+}
+
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.48"></script>
-<script src="sync.js?v=11.30.48"></script>
+<script src="diag.js?v=11.30.49"></script>
+<script src="sync.js?v=11.30.49"></script>
 </body>
 </html>

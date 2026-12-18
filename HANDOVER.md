@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.30.48 | ncs-v145 | 2026-12-17
+# NCS Accounts — Handover | v11.30.49 | ncs-v146 | 2026-12-18
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.48** (`versionCode 113048`) |
-| **Service worker cache** | `ncs-v145` |
-| **Last entry** | 2026-12-17 (UTC+6)
+| **Current version** | **v11.30.49** (`versionCode 113049`) |
+| **Service worker cache** | `ncs-v146` |
+| **Last entry** | 2026-12-18 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -375,6 +375,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.49 · 2026-12-18 · Codex
+**Challan deletion review.**
+- Added deletion requests with required reasons to the invoice workspace.
+- Admins approve or reject requests in the Review Queue. Approval removes the challan from view and voids the linked accounts entry.
+- Bumped version to `11.30.49` (`versionCode 113049`) and cache to `ncs-v146`.
+
 ### v11.30.48 · 2026-12-17 · Codex
 **Separate NCS Player source and build from NCS Accounts.**
 - Moved the standalone WPF player project to `C:\Users\User\Desktop\04 - SOFTWARE & INSTALLERS\NCS Player`.

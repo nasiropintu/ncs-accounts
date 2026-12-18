@@ -10,12 +10,13 @@
   function workspaceRender(){
     var all=filtered(),start=page*pageSize,rows=all.slice(start,start+pageSize),list=$('invoiceWorkspaceList');
     selected=selected||{};
-    list.innerHTML=rows.length?rows.map(function(b){var label=(b.mode==='purchase'?'Purchase':'Sale')+(b.void?' · VOID':'');return '<article class="invoice-workspace-row"><label class="invoice-select"><input type="checkbox" data-invoice-select="'+esc(String(b.id))+'" '+(selected[b.id]?'checked':'')+' aria-label="Select invoice '+esc(String(b.no||''))+'"></label><div class="invoice-workspace-meta"><b>#'+esc(String(b.no||'—'))+' · '+esc(b.party||lb('Walk-in customer','সাধারণ গ্রাহক'))+'</b><small>'+esc(b.d||'')+' · '+esc(label)+' · '+esc(b.pay||'')+(b.editedAt?' · Edited':'')+'</small></div><strong>'+tk(+b.total||0)+'</strong><div class="invoice-workspace-actions"><button type="button" class="ghost pbtn" data-invoice-view="'+esc(String(b.id))+'">View</button>'+(isA()||role()==='accountant'||b.user===U.name?'<button type="button" class="ghost pbtn" data-invoice-edit="'+esc(String(b.id))+'">Edit</button>':'')+'</div></article>'}).join(''):'<div class="empty">No invoices match these filters.</div>';
+    list.innerHTML=rows.length?rows.map(function(b){var label=(b.mode==='purchase'?'Purchase':'Sale')+(b.void?' · VOID':'');var pending=b.deleteReq&&b.deleteReq.state==='pending';return '<article class="invoice-workspace-row"><label class="invoice-select"><input type="checkbox" data-invoice-select="'+esc(String(b.id))+'" '+(selected[b.id]?'checked':'')+' aria-label="Select invoice '+esc(String(b.no||''))+'"></label><div class="invoice-workspace-meta"><b>#'+esc(String(b.no||'—'))+' · '+esc(b.party||lb('Walk-in customer','সাধারণ গ্রাহক'))+'</b><small>'+esc(b.d||'')+' · '+esc(label)+' · '+esc(b.pay||'')+(b.editedAt?' · Edited':'')+(pending?' · '+lb('Delete pending','মুছে ফেলার অনুমোদন বাকি'):'')+'</small></div><strong>'+tk(+b.total||0)+'</strong><div class="invoice-workspace-actions"><button type="button" class="ghost pbtn" data-invoice-view="'+esc(String(b.id))+'">View</button>'+(isA()||role()==='accountant'||b.user===U.name?'<button type="button" class="ghost pbtn" data-invoice-edit="'+esc(String(b.id))+'">Edit</button>':'')+(pending?'':'<button type="button" class="ghost pbtn" data-invoice-delete="'+esc(String(b.id))+'">'+lb('Delete','মুছুন')+'</button>')+'</div></article>'}).join(''):'<div class="empty">No invoices match these filters.</div>';
     $('invoiceExportHint').textContent=all.length+' invoice'+(all.length===1?'':'s')+' match · '+(Object.keys(selected).filter(function(k){return selected[k]}).length)+' selected. ZIP contains printable HTML invoices.';
     var pager=document.createElement('div');pager.className='invoice-pager';pager.innerHTML='<span>'+ (all.length?('Showing '+(start+1)+'–'+Math.min(start+pageSize,all.length)+' of '+all.length):'0 invoices')+'</span><div><button type="button" class="ghost" id="invoicePrev" '+(page===0?'disabled':'')+'>Previous</button> <button type="button" class="ghost" id="invoiceNext" '+(start+pageSize>=all.length?'disabled':'')+'>Next</button></div>';list.appendChild(pager);
     $('invoicePrev').onclick=function(){page=Math.max(0,page-1);workspaceRender()};$('invoiceNext').onclick=function(){page++;workspaceRender()};
     list.querySelectorAll('[data-invoice-select]').forEach(function(x){x.onchange=function(){selected[x.dataset.invoiceSelect]=x.checked}});
     list.querySelectorAll('[data-invoice-view]').forEach(function(x){x.onclick=function(){var b=S.bills.find(function(y){return String(y.id)===x.dataset.invoiceView});if(b)receipt(b)}});
+    list.querySelectorAll('[data-invoice-delete]').forEach(function(x){x.onclick=function(){var b=S.bills.find(function(y){return String(y.id)===x.dataset.invoiceDelete});if(b)requestInvoiceDelete(b,workspaceRender)}});
     list.querySelectorAll('[data-invoice-edit]').forEach(function(x){x.onclick=function(){var b=S.bills.find(function(y){return String(y.id)===x.dataset.invoiceEdit});if(!b)return;$('invoiceWorkspace').hidden=true;openCustomInvoice({editBill:b,editBillId:b.id})}});
   }
   function openInvoiceWorkspace(){
@@ -62,3 +63,61 @@
     }catch(err){console.warn('Invoice archive export failed',err);toast(lb('Could not export invoice ZIP. Please try again.','চালানের ZIP এক্সপোর্ট করা যায়নি। আবার চেষ্টা করুন।'))}
   }
 })();
+
+function requestInvoiceDelete(b,refresh){
+  if(!b||b.removed||!(isA()||role()==='accountant'||b.user===U.name))return;
+  if(b.deleteReq&&b.deleteReq.state==='pending'){toast(lb('Delete request already pending','মুছে ফেলার অনুরোধ অপেক্ষমাণ'));return}
+  ask(lb('Request challan deletion','চালান মুছে ফেলার অনুরোধ'),
+    '<p>#'+esc(String(b.no||''))+' · '+tk(+b.total||0)+'</p><p class="mut">'+lb('The challan remains active until an admin approves the request.','অ্যাডমিন অনুমোদন না করা পর্যন্ত চালান সক্রিয় থাকবে।')+'</p><div class="f"><label>'+lb('Reason (required)','কারণ (আবশ্যক)')+'</label><input id="invoiceDeleteReason" maxlength="160"></div>',
+    async function(){
+      var reason=$('invoiceDeleteReason').value.trim();if(!reason)return false;
+      if(b.removed||b.deleteReq&&b.deleteReq.state==='pending')return false;
+      var prior=b.deleteReq;b.deleteReq={state:'pending',reason:reason,by:U.name,at:Date.now()};
+      if(!await save()){if(prior)b.deleteReq=prior;else delete b.deleteReq;toast(lb('Could not save request','অনুরোধ সংরক্ষণ হয়নি'));return false}
+      toast(lb('Sent to admin review','অ্যাডমিন পর্যালোচনায় পাঠানো হয়েছে'));if(refresh)refresh();
+    },lb('Send request','অনুরোধ পাঠান'));
+}
+
+function reviewInvoiceDelete(id){
+  if(!isA())return;
+  var b=(S.bills||[]).find(function(x){return String(x.id)===String(id)});
+  if(!b||b.removed||!b.deleteReq||b.deleteReq.state!=='pending')return;
+  var q=b.deleteReq;
+  ask(lb('Review challan deletion','চালান মুছে ফেলা পর্যালোচনা'),
+    '<p><b>#'+esc(String(b.no||''))+' · '+tk(+b.total||0)+'</b></p><p>'+esc(q.by||'')+' · '+esc(q.reason||'')+'</p><p class="mut">'+lb('Approval removes the challan from view and voids its linked accounts entry. Stock movements linked to the bill are excluded.','অনুমোদনে চালানটি আড়াল হবে এবং সংযুক্ত হিসাব এন্ট্রি বাতিল হবে। চালানের স্টক মুভমেন্ট বাদ যাবে।')+'</p><button type="button" class="ghost" id="invoiceDeleteReject">'+lb('Reject request','অনুরোধ প্রত্যাখ্যান')+'</button>',
+    async function(){
+      if(!isA()||b.removed||b.deleteReq!==q||q.state!=='pending')return false;
+      var e=(S.entries||[]).find(function(x){return x.id===b.id||x.id===b.entryId||x.billId===b.id});
+      var day=e&&e.d||b.d;
+      if(S.days[day]&&S.days[day].closed){toast(lb('Reopen the original day before approving deletion','অনুমোদনের আগে মূল দিনটি খুলুন'));return false}
+      if(e&&!e.void&&wltVoidBlocked(e))return false;
+      var beforeBill=JSON.parse(JSON.stringify(b)),beforeEntry=e?JSON.parse(JSON.stringify(e)):null,beforeLog=JSON.parse(JSON.stringify(S.log||[]));
+      var at=Date.now(),reason=q.reason,meta={removed:1,removedReason:reason,removedBy:U.name,removedAt:at};
+      Object.assign(b,meta,{void:1,vr:reason});
+      if(e)Object.assign(e,meta,{void:1,vr:'Challan deletion: '+reason});
+      Object.assign(q,{state:'approved',reviewedBy:U.name,reviewedAt:at});
+      lg('Challan delete approved','#'+b.no+' · '+reason);
+      if(!await save()){
+        restoreChallanReviewRecord(b,beforeBill);restoreChallanReviewRecord(q,beforeBill.deleteReq);b.deleteReq=q;
+        if(e)restoreChallanReviewRecord(e,beforeEntry);S.log=beforeLog;
+        toast(lb('Could not save approval','অনুমোদন সংরক্ষণ হয়নি'));return false;
+      }
+      toast(lb('Challan deletion approved','চালান মুছে ফেলার অনুমোদন হয়েছে'));
+      if(typeof render==='function')render();setTimeout(reviewQueue,0);
+    },lb('Approve deletion','মুছে ফেলার অনুমোদন'));
+  $('invoiceDeleteReject').onclick=function(){
+    ask(lb('Reject deletion request','মুছে ফেলার অনুরোধ প্রত্যাখ্যান'),'<div class="f"><label>'+lb('Reason (required)','কারণ (আবশ্যক)')+'</label><input id="invoiceRejectReason" maxlength="160"></div>',
+      async function(){
+        var reason=$('invoiceRejectReason').value.trim();if(!reason||!isA()||q.state!=='pending')return false;
+        var before=JSON.parse(JSON.stringify(q)),log=JSON.parse(JSON.stringify(S.log||[]));
+        Object.assign(q,{state:'rejected',reviewedBy:U.name,reviewedAt:Date.now(),reviewReason:reason});
+        lg('Challan delete rejected','#'+b.no+' · '+reason);
+        if(!await save()){restoreChallanReviewRecord(q,before);S.log=log;toast(lb('Could not save rejection','প্রত্যাখ্যান সংরক্ষণ হয়নি'));return false}
+        setTimeout(reviewQueue,0);
+      },lb('Reject','প্রত্যাখ্যান'));
+  };
+}
+
+function restoreChallanReviewRecord(target,snapshot){
+  Object.keys(target).forEach(function(k){delete target[k]});Object.assign(target,snapshot);
+}

@@ -1069,9 +1069,8 @@ function voidBill(b){
   if(S.days[b.d]&&S.days[b.d].closed)return dlg('Day closed','<p>That day is closed. Reopen it in Accounts before voiding the bill.</p>',()=>{},'OK');
   dlg('Void bill #'+b.no,'<div class="f"><label>Reason (required)</label><input id="vr"></div><p class="mut">The matching accounts entry is voided and stock is restored. If the reason is exactly "test", the bill goes to the Test section (admin only) and is excluded from all totals.</p>',()=>{const r=$('vr').value.trim();if(!r)return false;{const e0=S.entries.find(x=>x.id===b.id);if(e0&&wltVoidBlocked(e0))return false}b.void=1;b.vr=r;const e=S.entries.find(x=>x.id===b.id);if(e){e.void=1;e.vr='POS void: '+r}if(/^test$/i.test(r)){b.test=1;if(e)e.test=1}lg('POS void','#'+b.no+' — '+r);save();toast('Voided');renderGrid();setTimeout(billsUI,0)},'Void bill')}
 function removeBillPermanently(b){
-  if(!isA())return;
-  if(!b.void)return dlg('Not voided','<p>Void the bill first, then remove it permanently.</p>',()=>{},'OK');
-  dlg('Remove permanently · #'+b.no,'<p class="mut">This hides the bill and its accounts entry everywhere, including Test. It cannot be undone from the app. Existing totals already excluded it (it is voided).</p><div class="f"><label>Reason (required)</label><input id="rrr" maxlength="160"></div>',()=>{const r=$('rrr').value.trim();if(!r)return false;b.removed=1;b.removedReason=r;b.removedBy=U.name;b.removedAt=Date.now();const e=S.entries.find(x=>x.id===b.id);if(e){e.removed=1;e.removedReason=r;e.removedBy=U.name;e.removedAt=Date.now()}lg('POS remove','#'+b.no+' — '+r);save();toast('Removed');setTimeout(billsUI,0)},'Remove permanently')}
+  if(b)requestInvoiceDelete(b,function(){setTimeout(billsUI,0)});
+}
 function billsUI(){const L=S.bills.filter(b=>!b.removed&&(isA()||role()==='accountant'||b.user===U.name));
   const normal=L.filter(b=>!b.test), test=L.filter(b=>b.test);
   const A=normal.filter(b=>!b.void), sum=m=>A.filter(b=>b.mode===m).reduce((s,b)=>s+b.total,0);

@@ -44,7 +44,8 @@ function reviewQueueCount(){
   var f=S.ltx.filter(function(t){return !t.void&&t.flag&&t.flag.state==='pending'}).length;
   var e=S.ltx.filter(function(t){return !t.void&&t.prop&&t.prop.state==='pending'}).length;
   var v=S.ltx.filter(function(t){return !t.void&&t.voidReq&&t.voidReq.state==='pending'}).length;
-  return p+s+f+e+v;
+  var d=(S.bills||[]).filter(function(b){return !b.removed&&b.deleteReq&&b.deleteReq.state==='pending'}).length;
+  return p+s+f+e+v+d;
 }
 function reviewQueue(){
   if(!isA())return;
@@ -55,7 +56,8 @@ function reviewQueue(){
   var F=S.ltx.filter(function(t){return !t.void&&t.flag&&t.flag.state==='pending'});
   var E=S.ltx.filter(function(t){return !t.void&&t.prop&&t.prop.state==='pending'});
   var V=S.ltx.filter(function(t){return !t.void&&t.voidReq&&t.voidReq.state==='pending'});
-  var total=P.length+M.length+F.length+E.length+V.length;
+  var D=(S.bills||[]).filter(function(b){return !b.removed&&b.deleteReq&&b.deleteReq.state==='pending'});
+  var total=P.length+M.length+F.length+E.length+V.length+D.length;
   var sec=function(label,items){return items.length?'<h4 style="margin:12px 0 6px;font-size:13.5px;color:var(--mut);font-weight:600">'+label+' ('+items.length+')</h4>'+items:''};
   var html=
     sec(lb('Wallet collision / Deficits','ওয়ালেট ঘাটতি ও অসংগতি'), W.map(function(x){
@@ -67,10 +69,12 @@ function reviewQueue(){
     +sec('Cashier flags', F.map(function(t){return '<div class="prow"><span>'+esc(cN(t.c))+' · '+tk(t.amt)+' · '+dr(t)+'<small class="mut" style="display:block">'+esc(t.flag.reason||'')+' · '+esc(t.flag.by||'')+'</small></span><span><button class="ghost pbtn" data-rq-flag="'+t.id+'">Open</button> <button class="ghost pbtn" data-fc="'+t.id+'">Checked</button> <button class="ghost pbtn" data-fr="'+t.id+'">Reject</button></span></div>'}).join(''))
     +sec('Edit proposals', E.map(function(t){return '<div class="prow"><span>'+esc(cN(t.c))+' · '+tk(t.amt)+' · '+dr(t)+'<small class="mut" style="display:block">'+esc(t.prop.reason||'')+' · '+esc(t.prop.by||'')+'</small></span><span><button class="ghost pbtn" data-rq-prop="'+t.id+'">Review</button></span></div>'}).join(''))
     +sec('Void requests', V.map(function(t){return '<div class="prow"><span>'+esc(cN(t.c))+' · '+tk(t.amt)+' · '+dr(t)+'<small class="mut" style="display:block">'+esc(t.voidReq.reason||'')+' · '+esc(t.voidReq.by||'')+'</small></span><span><button class="ghost pbtn" data-rq-void="'+t.id+'">Review</button></span></div>'}).join(''))
+    +sec(lb('Challan delete requests','চালান মুছে ফেলার অনুরোধ'),D.map(function(b){return '<div class="prow"><span>#'+esc(String(b.no||''))+' · '+tk(+b.total||0)+'<small class="mut" style="display:block">'+esc(b.deleteReq.reason||'')+' · '+esc(b.deleteReq.by||'')+'</small></span><button class="ghost pbtn" data-rq-delete="'+esc(String(b.id))+'">'+lb('Review','পর্যালোচনা')+'</button></div>'}).join(''))
     +(total?'':'<div class="empty">No pending items</div>');
   ask('Admin review queue'+(total?' ('+total+')':''),html,function(){},'Close',1);
   $('ob').onclick=function(e){
     var b;
+    if(b=e.target.closest('[data-rq-delete]')){$('ov').hidden=true;reviewInvoiceDelete(b.dataset.rqDelete);return}
     if(b=e.target.closest('[data-pr]')){var q=P.find(function(x){return x.id==b.dataset.pr});if(q){q.state='checked';q.checkedBy=U.name;save();reviewQueue()}return}
     if(b=e.target.closest('[data-sm]')){var z=S.moves.find(function(x){return x.id==b.dataset.sm});if(z){var cs=POS.stock(z.pid),tg=Number.isFinite(Number(z.target))?Number(z.target):cs+(+z.q||0);z.target=tg;z.old=cs;z.q=tg-cs;z.adminChecked=1;z.checkedBy=U.name;z.checkedAt=Date.now();lg('Approve stock override',((S.products||[]).find(function(p){return p.id===z.pid})||{}).name+' · '+cs+' → '+tg);save();POS.prodUI();reviewQueue()}return}
     if(b=e.target.closest('[data-sr]')){var z=S.moves.find(function(x){return x.id==b.dataset.sr});if(z){z.adminRejected=1;z.adminRejectedBy=U.name;z.adminRejectedAt=Date.now();lg('Reject stock override',((S.products||[]).find(function(p){return p.id===z.pid})||{}).name+' · '+(z.reason||''));save();POS.prodUI();reviewQueue()}return}
