@@ -16,7 +16,7 @@ function setup() {
     S: state, U: { name: 'staff' }, $: id => elements[id],
     isA: () => admin, role: () => 'cashier', lb: x => x, esc: String, tk: String,
     ask: (title, body, callback) => { confirm = callback; },
-    save: async () => true, toast() {}, lg() {}, wltVoidBlocked: () => false,
+    save: async () => true, ltoast() {}, lg() {}, wltVoidBlocked: () => false,
     setTimeout() {}, reviewQueue() {}
   };
   vm.runInNewContext(functions, context);

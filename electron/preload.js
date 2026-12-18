@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('NCS_ELECTRON', {
   onMediaFullscreenChange: (callback) => ipcRenderer.on('ncs:media-fullscreen-change', (_event, value) => callback(!!value)),
   onOtherAudio: (callback) => ipcRenderer.on('ncs:other-audio-active', (_event, value) => callback(!!value)),
   saveInvoicePdf: (filename) => ipcRenderer.invoke('ncs:save-invoice-pdf', filename),
+  saveChallanZip: (filename, bytes) => ipcRenderer.invoke('ncs:save-challan-zip', filename, bytes),
   listSystemFonts: () => ipcRenderer.invoke('ncs:list-system-fonts'),
   pickVideoFolder: () => ipcRenderer.invoke('ncs:pick-video-folder'),
   listVideoFolder: (dirPath) => ipcRenderer.invoke('ncs:list-video-folder', dirPath),

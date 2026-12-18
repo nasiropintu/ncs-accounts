@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(NativePrintPlugin.class);
+        registerPlugin(NativeDownloadsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 

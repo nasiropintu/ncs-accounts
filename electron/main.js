@@ -407,6 +407,20 @@ app.whenReady().then(() => {
     return res.filePaths.map(grantAudioFile).filter(Boolean);
   });
 
+  ipcMain.handle('ncs:save-challan-zip', async (event, nameHint, bytes) => {
+    if (!win || event.sender !== win.webContents || !event.senderFrame || !String(event.senderFrame.url || '').startsWith('app://ncs/')) throw new Error('ZIP export unavailable.');
+    if (!(bytes instanceof Uint8Array)) throw new Error('Invalid ZIP data.');
+    const stem = String(nameHint || 'NCS_Invoices').replace(/\.zip$/i, '').replace(/[^a-z0-9_-]/gi, '').slice(0, 80) || 'NCS_Invoices';
+    for (let i = 1; i < 1000; i++) {
+      const filename = stem + (i === 1 ? '' : '_' + i) + '.zip';
+      try {
+        await fs.promises.writeFile(path.join(app.getPath('downloads'), filename), Buffer.from(bytes), { flag: 'wx' });
+        return { ok: true, filename };
+      } catch (err) { if (err.code !== 'EEXIST') throw err; }
+    }
+    throw new Error('Could not create a unique ZIP filename in Downloads.');
+  });
+
   ipcMain.handle('ncs:save-invoice-pdf', async (event, nameHint) => {
     if (!event.senderFrame || !String(event.senderFrame.url || '').startsWith('app://')) throw new Error('PDF export request rejected.');
     const stem = String(nameHint || 'NCS_Challan').replace(/\.pdf$/i, '').replace(/[^a-z0-9_-]/gi, '').slice(0, 80) || 'NCS_Challan';

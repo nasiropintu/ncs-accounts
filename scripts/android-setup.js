@@ -29,6 +29,9 @@ if (!fs.existsSync(path.join(root, 'android'))) cap(['add', 'android']);
 cap(['sync', 'android']);
 
 const M = 'android/app/src/main/AndroidManifest.xml';
+patch(M, '<uses-permission android:name="android.permission.INTERNET" />',
+  '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />',
+  'android.permission.WRITE_EXTERNAL_STORAGE');
 patch(M,
   '<uses-permission android:name="android.permission.INTERNET" />',
   '<uses-permission android:name="android.permission.INTERNET" />\n' +
@@ -65,6 +68,7 @@ patch(G, '        release {\n            minifyEnabled false',
 const J = 'android/app/src/main/java/com/ncs/accounts/';
 fs.copyFileSync(path.join(root, 'native/android-java/MainActivity.java'), path.join(root, J + 'MainActivity.java'));
 fs.copyFileSync(path.join(root, 'native/android-java/NativePrintPlugin.java'), path.join(root, J + 'NativePrintPlugin.java'));
+fs.copyFileSync(path.join(root, 'native/android-java/NativeDownloadsPlugin.java'), path.join(root, J + 'NativeDownloadsPlugin.java'));
 
 copyDir(path.join(root, 'native/android-res'), path.join(root, 'android/app/src/main/res'));
 write('android/app/src/main/res/values/ic_launcher_background.xml',

@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.49 | ncs-v146 | 2026-12-18
+# NCS Accounts — Handover | v11.30.50 | ncs-v147 | 2026-12-18
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.49** (`versionCode 113049`) |
-| **Service worker cache** | `ncs-v146` |
+| **Current version** | **v11.30.50** (`versionCode 113050`) |
+| **Service worker cache** | `ncs-v147` |
 | **Last entry** | 2026-12-18 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.50 · 2026-12-18 · Codex
+**Repair challan view and ZIP downloads.**
+- Use the public POS receipt and invoice renderer, and return to the workspace after closing View.
+- Save ZIPs automatically to Downloads on Windows and Android. Android requires a new APK for the native download integration.
+- Export matching challans when none are selected.
+- Bumped to 11.30.50 (versionCode 113050), cache ncs-v147.
+
 ### v11.30.49 · 2026-12-18 · Codex
 **Challan deletion review.**
 - Added deletion requests with required reasons to the invoice workspace.
@@ -998,6 +1005,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+2026-12-18 22:35 (UTC+6) — 11.30.50 — Codex — Challan View and ZIP export did not respond — Workspace called private POS functions and toast helper, and covered the receipt dialog — Use the public POS renderer, restore the workspace after closing View, and save ZIPs through the platform Downloads integration.
 2026-12-16 10:35 (UTC+6) — 11.30.40 — Codex — No dedicated, unblurred player existed for watching local background videos or playing audio files — Existing video support rendered only as an ambient page background with controls in the appearance picker/header — Added an EXE-only Media Player card in More with separate local video/audio queues, native controls, device-local queue storage and player-element-only volume; extended picker-approved local media streaming to audio formats.
 2026-12-16 10:00 (UTC+6) — 11.30.39 — Codex — A4 challan preview opened scrolled down and its table overflowed; DOCX columns collapsed and XLSX opened as a plain cramped grid — Preview scroll state was retained and table intrinsic/fixed cell widths exceeded the page; generated office XML omitted a fixed Word grid and workbook styles — Reset preview scroll, constrain preview table/cells, add a fixed-width styled Word table, and add Excel styles, widths, frozen headings, print setup, and formulas.
 
