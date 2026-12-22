@@ -9265,7 +9265,7 @@ function forceStock(p){if(!(isA()||role()==='keeper')||!p)return;if(S.moves.some
 $('pdL').addEventListener('click',e=>{const a=e.target.closest('[data-ad]'),b=e.target.closest('[data-ed]'),f=e.target.closest('[data-fq]');if(a)addStock(byId(a.dataset.ad));if(b)pForm(byId(b.dataset.ed));if(f)forceStock(byId(f.dataset.fq))});
 $('pdNew').onclick=()=>pForm(null,'');$('pdq').addEventListener('input',()=>{PLN=60;prodUI()});$('pdL').addEventListener('click',e=>{if(e.target.closest('[data-pmore]')){PLN+=60;prodUI()}});
 $('pdF').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){PF=b.dataset.f;PLN=60;prodUI()}});
- return{refresh(){try{$('q').value=''}catch(e){}renderGrid();renderCart();if(CUR==='prod')prodUI()},setMode,bills:billsUI,receipt,invoiceMarkup,prodUI,stock:pid=>stockMap()[pid]||0,stockMap:stockMap}
+ return{refresh(){try{$('q').value=''}catch(e){}renderGrid();renderCart();if(CUR==='prod')prodUI()},setMode,bills:billsUI,receipt,invoiceMarkup,bnWords,prodUI,stock:pid=>stockMap()[pid]||0,stockMap:stockMap}
 })();
 $('q').addEventListener('focus',()=>{});
 /* ---------- customer ledger + version history (v8) ---------- */
@@ -10836,7 +10836,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.50';
+  APP_VERSION='11.30.51';
+  UPC.unshift({v:'11.30.51',s:'Done',t:['Export individual A4 challan PDFs in the downloaded ZIP']});
+  VERS.unshift({v:'11.30.51',d:'2026-12-22',t:'PDF Challan ZIP Export',by:'Codex',n:['Generate printable A4 PDFs for selected or matching challans','Paginate long bills and render Bengali text offline','Show progress while generating the ZIP']});
   UPC.unshift({v:'11.30.50',s:'Done',t:['Restore challan viewing and ZIP export, with automatic Downloads saving on Windows and Android']});
   VERS.unshift({v:'11.30.50',d:'2026-12-18',t:'Repair Challan View and ZIP Downloads',by:'Codex',n:['Use the shared POS receipt and invoice renderer in the workspace','Save ZIPs directly to Downloads in native apps and use browser downloads on the web','Export matching challans when none are selected']});
   UPC.unshift({v:'11.30.49',s:'Done',t:['Add challan deletion requests with reasons and admin approval or rejection in the Review Queue']});
@@ -11373,7 +11375,7 @@ function initNcsMediaPlayer(){
     var all=filtered(),start=page*pageSize,rows=all.slice(start,start+pageSize),list=$('invoiceWorkspaceList');
     selected=selected||{};
     list.innerHTML=rows.length?rows.map(function(b){var label=(b.mode==='purchase'?'Purchase':'Sale')+(b.void?' · VOID':'');var pending=b.deleteReq&&b.deleteReq.state==='pending';return '<article class="invoice-workspace-row"><label class="invoice-select"><input type="checkbox" data-invoice-select="'+esc(String(b.id))+'" '+(selected[b.id]?'checked':'')+' aria-label="Select invoice '+esc(String(b.no||''))+'"></label><div class="invoice-workspace-meta"><b>#'+esc(String(b.no||'—'))+' · '+esc(b.party||lb('Walk-in customer','সাধারণ গ্রাহক'))+'</b><small>'+esc(b.d||'')+' · '+esc(label)+' · '+esc(b.pay||'')+(b.editedAt?' · Edited':'')+(pending?' · '+lb('Delete pending','মুছে ফেলার অনুমোদন বাকি'):'')+'</small></div><strong>'+tk(+b.total||0)+'</strong><div class="invoice-workspace-actions"><button type="button" class="ghost pbtn" data-invoice-view="'+esc(String(b.id))+'">View</button>'+(isA()||role()==='accountant'||b.user===U.name?'<button type="button" class="ghost pbtn" data-invoice-edit="'+esc(String(b.id))+'">Edit</button>':'')+(pending?'':'<button type="button" class="ghost pbtn" data-invoice-delete="'+esc(String(b.id))+'">'+lb('Delete','মুছুন')+'</button>')+'</div></article>'}).join(''):'<div class="empty">No invoices match these filters.</div>';
-    $('invoiceExportHint').textContent=all.length+' invoice'+(all.length===1?'':'s')+' match. Export selected invoices, or all matching invoices when none are selected. ZIP contains printable HTML invoices.';
+    $('invoiceExportHint').textContent=all.length+' invoice'+(all.length===1?'':'s')+' match. Export selected invoices, or all matching invoices when none are selected. ZIP contains printable PDF invoices.';
     var pager=document.createElement('div');pager.className='invoice-pager';pager.innerHTML='<span>'+ (all.length?('Showing '+(start+1)+'–'+Math.min(start+pageSize,all.length)+' of '+all.length):'0 invoices')+'</span><div><button type="button" class="ghost" id="invoicePrev" '+(page===0?'disabled':'')+'>Previous</button> <button type="button" class="ghost" id="invoiceNext" '+(start+pageSize>=all.length?'disabled':'')+'>Next</button></div>';list.appendChild(pager);
     $('invoicePrev').onclick=function(){page=Math.max(0,page-1);workspaceRender()};$('invoiceNext').onclick=function(){page++;workspaceRender()};
     list.querySelectorAll('[data-invoice-select]').forEach(function(x){x.onchange=function(){selected[x.dataset.invoiceSelect]=x.checked}});
@@ -11398,7 +11400,10 @@ function initNcsMediaPlayer(){
   ['invoiceFrom','invoiceTo','invoiceCustomer','invoiceSearch'].forEach(function(id){$(id).addEventListener(id==='invoiceSearch'?'input':'change',function(){page=0;workspaceRender()})});
   $('invoiceExportSelected').onclick=function(){var chosen=(S.bills||[]).filter(function(b){return selected[b.id]&&allowed(b)});if(!chosen.length)chosen=filtered();if(!chosen.length){ltoast(lb('No matching challans to export','এক্সপোর্টের জন্য চালান নেই'));return}if(chosen.length>500){ltoast(lb('Export up to 500 invoices per ZIP','একটি ZIP-এ সর্বোচ্চ ৫০০টি চালান এক্সপোর্ট করুন'));return}exportInvoiceArchive(chosen,$('invoiceGroup').value)};
 
-  function crc32(bytes){var c=0xffffffff;for(var i=0;i<bytes.length;i++){c^=bytes[i];for(var j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
+  function crc32(bytes){
+    if(!crc32.table){crc32.table=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);crc32.table[n]=c>>>0}}
+    var sum=0xffffffff;for(var i=0;i<bytes.length;i++)sum=crc32.table[(sum^bytes[i])&255]^(sum>>>8);return(sum^0xffffffff)>>>0
+  }
   function put16(a,n){a.push(n&255,(n>>>8)&255)}function put32(a,n){a.push(n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255)}
   function zipStore(files){
     var enc=new TextEncoder(),parts=[],central=[],offset=0,centralSize=0;
@@ -11417,19 +11422,25 @@ function initNcsMediaPlayer(){
     return new Blob(parts.concat(central,[new Uint8Array(end)]),{type:'application/zip'});
   }
   function safeName(s){return String(s||'invoice').normalize('NFKD').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'').slice(0,50)||'invoice'}
-  var archiveIcon=null;
-  if(typeof fetch==='function')fetch('./icon-192.png').then(function(r){return r.ok?r.arrayBuffer():null}).then(function(data){if(data)archiveIcon=new Uint8Array(data)}).catch(function(){});
-  function exportInvoiceArchive(bills,group){
+  async function exportInvoiceArchive(bills,group){
+    var button=$('invoiceExportSelected'),original=button.textContent;
+    button.disabled=true;
     try{
-    var styles='';try{Array.from(document.styleSheets).forEach(function(s){if(s.href)return;try{styles+=Array.from(s.cssRules).map(function(r){return r.cssText}).join('\n')}catch(e){}})}catch(e){}
-    var files=bills.map(function(b,i){var base=safeName('Invoice_'+(b.no||i+1)+'_'+(b.party||'Walk-in'))+'_'+(i+1);var markup=POS.invoiceMarkup(b);markup=archiveIcon?markup.replace(/src="icon-192\.png"/g,'src="../icon-192.png"'):markup.replace(/<img\b[^>]*src="icon-192\.png"[^>]*>/g,'<span>NCS</span>');var html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(base)+'</title><link rel="stylesheet" href="../styles.css"></head><body>'+markup+'</body></html>';var folder=group==='customer'?safeName(b.party||'Walk-in'):safeName(b.d||'Undated');return{name:folder+'/'+base+'.html',data:html}});
-    files.push({name:'styles.css',data:styles+'\n@page{size:A4;margin:12mm}body{background:#fff!important;padding:0!important}.invoice-paper{margin:0 auto!important;box-shadow:none!important}'});
-    files.unshift({name:'README.txt',data:'Invoice archive · '+new Date().toLocaleString()+'\n'+bills.length+' printable HTML invoices. Open each file in a browser to print or save as PDF.\n'});
-    ltoast(lb('Preparing invoice archive…','চালানের আর্কাইভ তৈরি হচ্ছে…'));
-    if(archiveIcon)files.push({name:'icon-192.png',data:archiveIcon});
-    var blob=zipStore(files),name='NCS_Invoices_'+new Date().toISOString().slice(0,10)+'.zip';
-    saveChallanZip(blob,name).then(function(){ltoast(window.NCS_NATIVE?lb('ZIP saved to Downloads','ZIP Downloads-এ সংরক্ষিত'):lb('ZIP download started','ZIP ডাউনলোড শুরু হয়েছে'))}).catch(function(err){console.warn('ZIP download failed',err);ltoast(lb('Could not save ZIP: ','ZIP সংরক্ষণ করা যায়নি: ')+(err.message||err))});
-    }catch(err){console.warn('Invoice archive export failed',err);ltoast(lb('Could not export invoice ZIP. Please try again.','চালানের ZIP এক্সপোর্ট করা যায়নি। আবার চেষ্টা করুন।'))}
+      var files=[];
+      for(var i=0;i<bills.length;i++){
+        button.textContent=lb('Preparing PDFs ','PDF তৈরি হচ্ছে ')+(i+1)+' / '+bills.length;
+        var b=bills[i],base=safeName('Invoice_'+(b.no||i+1)+'_'+(b.party||'Walk-in'))+'_'+(i+1);
+        var folder=group==='customer'?safeName(b.party||'Walk-in'):safeName(b.d||'Undated');
+        files.push({name:folder+'/'+base+'.pdf',data:await makeChallanPdf(b)});
+      }
+      button.textContent=lb('Saving ZIP…','ZIP সংরক্ষণ হচ্ছে…');
+      var blob=zipStore(files),name='NCS_Invoices_'+new Date().toISOString().slice(0,10)+'.zip';
+      await saveChallanZip(blob,name);
+      ltoast(window.NCS_NATIVE?lb('ZIP saved to Downloads','ZIP Downloads-এ সংরক্ষিত'):lb('ZIP download started','ZIP ডাউনলোড শুরু হয়েছে'));
+    }catch(err){
+      console.warn('Invoice PDF archive export failed',err);
+      ltoast(lb('Could not export PDF ZIP: ','PDF ZIP এক্সপোর্ট করা যায়নি: ')+(err.message||err));
+    }finally{button.disabled=false;button.textContent=original}
   }
 })();
 
@@ -11511,9 +11522,147 @@ function restoreChallanReviewRecord(target,snapshot){
   Object.keys(target).forEach(function(k){delete target[k]});Object.assign(target,snapshot);
 }
 
+
+/* --- Module: 14-challan-pdf.js --- */
+/* Offline A4 challan PDFs. Canvas supplies the platform's Bengali text shaping. */
+function challanPdfFromJpegs(pages){
+  if(!pages.length)throw new Error('PDF has no pages');
+  var encoder=new TextEncoder(),parts=[],offsets=[0],size=0;
+  function add(bytes){if(typeof bytes==='string')bytes=encoder.encode(bytes);parts.push(bytes);size+=bytes.length}
+  function object(id,body){offsets[id]=size;add(id+' 0 obj\n');add(body);add('\nendobj\n')}
+  add('%PDF-1.4\n');add(new Uint8Array([37,226,227,207,211,10]));
+  object(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  object(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map(function(_,i){return (3+i*3)+' 0 R'}).join(' ')+'] >>');
+  pages.forEach(function(page,i){
+    var id=3+i*3,commands=encoder.encode('q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n');
+    object(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
+    offsets[id+1]=size;add((id+1)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+page.width+' /Height '+page.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+page.bytes.length+' >>\nstream\n');
+    add(page.bytes);add('\nendstream\nendobj\n');
+    offsets[id+2]=size;add((id+2)+' 0 obj\n<< /Length '+commands.length+' >>\nstream\n');add(commands);add('endstream\nendobj\n');
+  });
+  var xref=size,count=offsets.length;
+  add('xref\n0 '+count+'\n0000000000 65535 f \n');
+  for(var i=1;i<count;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+  add('trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  var out=new Uint8Array(size),pos=0;parts.forEach(function(p){out.set(p,pos);pos+=p.length});return out;
+}
+
+async function makeChallanPdf(b){
+  if(document.fonts){
+    try{await document.fonts.load('16px SolaimanLipi','চালান বাংলা ০১২৩')}catch(e){}
+    await document.fonts.ready;
+  }
+  var bn=S.lang==='bn',label=function(en,local){return bn?local:en};
+  var number=function(v){var s=(Number(v)||0).toLocaleString('en-US',{maximumFractionDigits:2});return bn?toBnNum(s):s};
+  var money=function(v){return '৳ '+number(v)};
+  var lines=Array.isArray(b.lines)?b.lines:[],subtotal=b.subtotal==null?lines.reduce(function(s,l){return s+(+l.qty||0)*(+l.price||0)},0):+b.subtotal;
+  var discount=+b.disc||0,total=b.total==null?subtotal-discount:+b.total;
+  var pages=[],canvas,ctx,y,pageNo=0;
+  var ink='#172334',mut='#475569',accent='#0f766e',border='#cbd5e1';
+  function font(size,bold){ctx.font=(bold?'bold ':'')+size+'px SolaimanLipi, Arial, sans-serif'}
+  function text(value,x,top,size,bold,color,align){
+    font(size,bold);ctx.fillStyle=color||ink;ctx.textAlign=align||'left';ctx.textBaseline='top';ctx.fillText(String(value==null?'':value),x,top);
+  }
+  function rule(top,color){ctx.strokeStyle=color||border;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(35,top);ctx.lineTo(560,top);ctx.stroke()}
+  function box(x,top,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,top,w,h)}
+  function wrap(value,width,size,bold){
+    font(size,bold);var result=[];
+    String(value==null?'':value).split(/\r?\n/).forEach(function(paragraph){
+      var words=paragraph.split(/\s+/).filter(Boolean),line='';
+      words.forEach(function(word){
+        var candidate=line?line+' '+word:word;
+        if(ctx.measureText(candidate).width<=width){line=candidate;return}
+        if(line){result.push(line);line=''}
+        if(ctx.measureText(word).width<=width){line=word;return}
+        var chars=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(bn?'bn':'en',{granularity:'grapheme'}).segment(word),function(x){return x.segment}):Array.from(word);
+        chars.forEach(function(ch){if(line&&ctx.measureText(line+ch).width>width){result.push(line);line=''}line+=ch});
+      });
+      result.push(line);
+    });return result.length?result:[''];
+  }
+  function block(value,x,top,width,size,bold,color){
+    var rows=wrap(value,width,size,bold);rows.forEach(function(s,i){text(s,x,top+i*(size+4),size,bold,color)});return rows.length*(size+4);
+  }
+  function start(first){
+    canvas=document.createElement('canvas');canvas.width=1240;canvas.height=1754;ctx=canvas.getContext('2d');
+    if(!ctx)throw new Error('Canvas unavailable');
+    ctx.scale(canvas.width/595.28,canvas.height/841.89);box(0,0,596,843,'#ffffff');pageNo++;
+    box(35,32,35,35,accent);text('NCS',52.5,41,13,true,'#ffffff','center');
+    text(bn?SHOP_BN:SHOP_EN,80,31,19,true);
+    text(label('Proprietor: ','স্বত্বাধিকারী: ')+(bn?SHOP_PROP_BN:SHOP_PROP_EN),80,56,10,false,mut);
+    text(SHOP_PHONES,560,34,10,false,mut,'right');text(SHOP_EMAIL,560,49,9,false,mut,'right');
+    text(bn?SHOP_ADDR_BN:SHOP_ADDR_EN,35,78,10,false,mut);rule(96,accent);
+    text(b.mode==='purchase'?label('PURCHASE VOUCHER','ক্রয় ভাউচার'):label('SALES INVOICE','বিক্রয় চালান'),35,106,16,true);
+    text(b.void?label('VOID','বাতিল'):b.pay==='Due'?label('PAYMENT DUE','বাকি আছে'):label('PAID','পরিশোধিত'),560,110,11,true,accent,'right');
+    text(label('Invoice','চালান')+' #'+String(b.no||''),35,132,11,true);
+    text(String(b.d||'')+'  '+String(b.t||''),560,132,10,false,mut,'right');
+    y=154;
+    if(first){
+      y+=block(label('Customer: ','গ্রাহক: ')+(b.party||label('Walk-in customer','সাধারণ গ্রাহক')),35,y,525,11,true);
+      if(b.phone)y+=block(label('Mobile: ','মোবাইল: ')+b.phone,35,y,525,10,false,mut);
+      if(b.addr)y+=block(label('Address: ','ঠিকানা: ')+b.addr,35,y,525,10,false,mut);
+      if(b.user)y+=block(label('Served by: ','বিল প্রস্তুতকারী: ')+b.user,35,y,525,10,false,mut);
+      y+=8;
+    }
+  }
+  function tableHead(){
+    box(35,y,525,24,accent);
+    text('#',42,y+6,10,true,'#ffffff');text(label('Item / service','পণ্য / কাজ'),64,y+6,10,true,'#ffffff');
+    text(label('Qty','পরিমাণ'),365,y+6,10,true,'#ffffff','right');text(label('Unit','একক'),375,y+6,10,true,'#ffffff');
+    text(label('Rate','দর'),470,y+6,10,true,'#ffffff','right');text(label('Amount','মোট'),552,y+6,10,true,'#ffffff','right');y+=24;
+  }
+  function footer(){rule(794);text(label('Computer-generated challan','কম্পিউটারে তৈরি চালান'),35,803,9,false,mut);text(String(pageNo),560,803,9,false,mut,'right')}
+  async function finish(){
+    footer();
+    var jpeg=await new Promise(function(resolve,reject){canvas.toBlob(function(blob){if(blob)resolve(blob);else reject(new Error('Could not render PDF page'))},'image/jpeg',0.94)});
+    pages.push({width:canvas.width,height:canvas.height,bytes:new Uint8Array(await jpeg.arrayBuffer())});
+    canvas.width=0;canvas.height=0;
+  }
+  start(true);tableHead();
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i]||{},qty=+line.qty||0,price=+line.price||0;
+    var names=wrap(line.name||'',270,11,true),units=wrap(line.unit||'',46,9,false),rowCount=Math.max(names.length,units.length),at=0;
+    while(at<rowCount){
+      if(y+20>782){await finish();start(false);tableHead()}
+      var take=Math.min(rowCount-at,Math.max(1,Math.floor((782-y-8)/15))),height=take*15+8;
+      if(i%2===0)box(35,y,525,height,'#f1f5f9');
+      if(at===0){
+        text(number(i+1),42,y+4,10,false);text(number(qty),365,y+4,10,false,ink,'right');
+        text(money(price),470,y+4,10,false,ink,'right');text(money(Math.round(qty*price*100)/100),552,y+4,10,true,ink,'right');
+      }
+      for(var j=0;j<take;j++){
+        if(names[at+j])text(names[at+j],64,y+4+j*15,11,true);
+        if(units[at+j])text(units[at+j],375,y+4+j*15,9,false,mut);
+      }
+      y+=height;rule(y);at+=take;
+      if(at<rowCount){await finish();start(false);tableHead()}
+    }
+  }
+  if(!lines.length){text(label('No line items','কোনো আইটেম নেই'),45,y+8,11,false,mut);y+=28}
+  if(y+115>782){await finish();start(false)}
+  y+=14;
+  function totalRow(name,value,bold){text(name,335,y,11,!!bold,bold?accent:mut);text(value,552,y,11,!!bold,bold?accent:ink,'right');y+=19}
+  totalRow(label('Subtotal','উপমোট'),money(subtotal),false);
+  if(discount)totalRow(label('Discount','ছাড়'),money(discount),false);
+  rule(y);y+=7;totalRow(label('Grand total','সর্বমোট'),money(total),true);
+  y+=4;
+  y+=block(label('Payment: ','পেমেন্ট: ')+String(b.pay||'Cash')+(b.w?' · '+wN(b.w):''),35,y,525,10,false,mut);
+  if(b.void&&b.vr)y+=block(label('Void reason: ','বাতিলের কারণ: ')+b.vr,35,y,525,10,false,mut);
+  var words=b.words||(total>0?POS.bnWords(total):'');
+  var wordLines=wrap(label('In words: ','টাকার পরিমাণ কথায়: ')+words,525,10,false);
+  for(var k=0;k<wordLines.length;k++){
+    if(y+15>782){await finish();start(false)}
+    text(wordLines[k],35,y,10,false,mut);y+=15;
+  }
+  if(y+52>782){await finish();start(false)}
+  y+=34;ctx.strokeStyle=border;ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(205,y);ctx.moveTo(390,y);ctx.lineTo(560,y);ctx.stroke();
+  text(label('Customer signature','গ্রাহকের স্বাক্ষর'),35,y+4,9,false,mut);text(label('Authorized signatory','অনুমোদিত স্বাক্ষর'),560,y+4,9,false,mut,'right');
+  await finish();return challanPdfFromJpegs(pages);
+}
+
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.50"></script>
-<script src="sync.js?v=11.30.50"></script>
+<script src="diag.js?v=11.30.51"></script>
+<script src="sync.js?v=11.30.51"></script>
 </body>
 </html>

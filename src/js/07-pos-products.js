@@ -1109,7 +1109,7 @@ function forceStock(p){if(!(isA()||role()==='keeper')||!p)return;if(S.moves.some
 $('pdL').addEventListener('click',e=>{const a=e.target.closest('[data-ad]'),b=e.target.closest('[data-ed]'),f=e.target.closest('[data-fq]');if(a)addStock(byId(a.dataset.ad));if(b)pForm(byId(b.dataset.ed));if(f)forceStock(byId(f.dataset.fq))});
 $('pdNew').onclick=()=>pForm(null,'');$('pdq').addEventListener('input',()=>{PLN=60;prodUI()});$('pdL').addEventListener('click',e=>{if(e.target.closest('[data-pmore]')){PLN+=60;prodUI()}});
 $('pdF').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){PF=b.dataset.f;PLN=60;prodUI()}});
- return{refresh(){try{$('q').value=''}catch(e){}renderGrid();renderCart();if(CUR==='prod')prodUI()},setMode,bills:billsUI,receipt,invoiceMarkup,prodUI,stock:pid=>stockMap()[pid]||0,stockMap:stockMap}
+ return{refresh(){try{$('q').value=''}catch(e){}renderGrid();renderCart();if(CUR==='prod')prodUI()},setMode,bills:billsUI,receipt,invoiceMarkup,bnWords,prodUI,stock:pid=>stockMap()[pid]||0,stockMap:stockMap}
 })();
 $('q').addEventListener('focus',()=>{});
 /* ---------- customer ledger + version history (v8) ---------- */

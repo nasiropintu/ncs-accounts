@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.30.50 | ncs-v147 | 2026-12-18
+# NCS Accounts — Handover | v11.30.51 | ncs-v148 | 2026-12-22
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.50** (`versionCode 113050`) |
-| **Service worker cache** | `ncs-v147` |
-| **Last entry** | 2026-12-18 (UTC+6)
+| **Current version** | **v11.30.51** (`versionCode 113051`) |
+| **Service worker cache** | `ncs-v148` |
+| **Last entry** | 2026-12-22 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -375,6 +375,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.51 · 2026-12-22 · Codex
+**PDF challan ZIP export.**
+- Export each selected challan as an A4 PDF instead of HTML. Long bills span multiple pages.
+- Render pages locally with Bengali font support. PDFs contain rendered pages and their text is not selectable.
+- Show generation progress and retain automatic ZIP downloads.
+- Bumped to 11.30.51 (versionCode 113051), cache ncs-v148.
+
 ### v11.30.50 · 2026-12-18 · Codex
 **Repair challan view and ZIP downloads.**
 - Use the public POS receipt and invoice renderer, and return to the workspace after closing View.

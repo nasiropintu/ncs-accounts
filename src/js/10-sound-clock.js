@@ -63,7 +63,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.50';
+  APP_VERSION='11.30.51';
+  UPC.unshift({v:'11.30.51',s:'Done',t:['Export individual A4 challan PDFs in the downloaded ZIP']});
+  VERS.unshift({v:'11.30.51',d:'2026-12-22',t:'PDF Challan ZIP Export',by:'Codex',n:['Generate printable A4 PDFs for selected or matching challans','Paginate long bills and render Bengali text offline','Show progress while generating the ZIP']});
   UPC.unshift({v:'11.30.50',s:'Done',t:['Restore challan viewing and ZIP export, with automatic Downloads saving on Windows and Android']});
   VERS.unshift({v:'11.30.50',d:'2026-12-18',t:'Repair Challan View and ZIP Downloads',by:'Codex',n:['Use the shared POS receipt and invoice renderer in the workspace','Save ZIPs directly to Downloads in native apps and use browser downloads on the web','Export matching challans when none are selected']});
   UPC.unshift({v:'11.30.49',s:'Done',t:['Add challan deletion requests with reasons and admin approval or rejection in the Review Queue']});

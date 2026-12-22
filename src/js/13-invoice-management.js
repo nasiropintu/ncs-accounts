@@ -11,7 +11,7 @@
     var all=filtered(),start=page*pageSize,rows=all.slice(start,start+pageSize),list=$('invoiceWorkspaceList');
     selected=selected||{};
     list.innerHTML=rows.length?rows.map(function(b){var label=(b.mode==='purchase'?'Purchase':'Sale')+(b.void?' · VOID':'');var pending=b.deleteReq&&b.deleteReq.state==='pending';return '<article class="invoice-workspace-row"><label class="invoice-select"><input type="checkbox" data-invoice-select="'+esc(String(b.id))+'" '+(selected[b.id]?'checked':'')+' aria-label="Select invoice '+esc(String(b.no||''))+'"></label><div class="invoice-workspace-meta"><b>#'+esc(String(b.no||'—'))+' · '+esc(b.party||lb('Walk-in customer','সাধারণ গ্রাহক'))+'</b><small>'+esc(b.d||'')+' · '+esc(label)+' · '+esc(b.pay||'')+(b.editedAt?' · Edited':'')+(pending?' · '+lb('Delete pending','মুছে ফেলার অনুমোদন বাকি'):'')+'</small></div><strong>'+tk(+b.total||0)+'</strong><div class="invoice-workspace-actions"><button type="button" class="ghost pbtn" data-invoice-view="'+esc(String(b.id))+'">View</button>'+(isA()||role()==='accountant'||b.user===U.name?'<button type="button" class="ghost pbtn" data-invoice-edit="'+esc(String(b.id))+'">Edit</button>':'')+(pending?'':'<button type="button" class="ghost pbtn" data-invoice-delete="'+esc(String(b.id))+'">'+lb('Delete','মুছুন')+'</button>')+'</div></article>'}).join(''):'<div class="empty">No invoices match these filters.</div>';
-    $('invoiceExportHint').textContent=all.length+' invoice'+(all.length===1?'':'s')+' match. Export selected invoices, or all matching invoices when none are selected. ZIP contains printable HTML invoices.';
+    $('invoiceExportHint').textContent=all.length+' invoice'+(all.length===1?'':'s')+' match. Export selected invoices, or all matching invoices when none are selected. ZIP contains printable PDF invoices.';
     var pager=document.createElement('div');pager.className='invoice-pager';pager.innerHTML='<span>'+ (all.length?('Showing '+(start+1)+'–'+Math.min(start+pageSize,all.length)+' of '+all.length):'0 invoices')+'</span><div><button type="button" class="ghost" id="invoicePrev" '+(page===0?'disabled':'')+'>Previous</button> <button type="button" class="ghost" id="invoiceNext" '+(start+pageSize>=all.length?'disabled':'')+'>Next</button></div>';list.appendChild(pager);
     $('invoicePrev').onclick=function(){page=Math.max(0,page-1);workspaceRender()};$('invoiceNext').onclick=function(){page++;workspaceRender()};
     list.querySelectorAll('[data-invoice-select]').forEach(function(x){x.onchange=function(){selected[x.dataset.invoiceSelect]=x.checked}});
@@ -36,7 +36,10 @@
   ['invoiceFrom','invoiceTo','invoiceCustomer','invoiceSearch'].forEach(function(id){$(id).addEventListener(id==='invoiceSearch'?'input':'change',function(){page=0;workspaceRender()})});
   $('invoiceExportSelected').onclick=function(){var chosen=(S.bills||[]).filter(function(b){return selected[b.id]&&allowed(b)});if(!chosen.length)chosen=filtered();if(!chosen.length){ltoast(lb('No matching challans to export','এক্সপোর্টের জন্য চালান নেই'));return}if(chosen.length>500){ltoast(lb('Export up to 500 invoices per ZIP','একটি ZIP-এ সর্বোচ্চ ৫০০টি চালান এক্সপোর্ট করুন'));return}exportInvoiceArchive(chosen,$('invoiceGroup').value)};
 
-  function crc32(bytes){var c=0xffffffff;for(var i=0;i<bytes.length;i++){c^=bytes[i];for(var j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
+  function crc32(bytes){
+    if(!crc32.table){crc32.table=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);crc32.table[n]=c>>>0}}
+    var sum=0xffffffff;for(var i=0;i<bytes.length;i++)sum=crc32.table[(sum^bytes[i])&255]^(sum>>>8);return(sum^0xffffffff)>>>0
+  }
   function put16(a,n){a.push(n&255,(n>>>8)&255)}function put32(a,n){a.push(n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255)}
   function zipStore(files){
     var enc=new TextEncoder(),parts=[],central=[],offset=0,centralSize=0;
@@ -55,19 +58,25 @@
     return new Blob(parts.concat(central,[new Uint8Array(end)]),{type:'application/zip'});
   }
   function safeName(s){return String(s||'invoice').normalize('NFKD').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'').slice(0,50)||'invoice'}
-  var archiveIcon=null;
-  if(typeof fetch==='function')fetch('./icon-192.png').then(function(r){return r.ok?r.arrayBuffer():null}).then(function(data){if(data)archiveIcon=new Uint8Array(data)}).catch(function(){});
-  function exportInvoiceArchive(bills,group){
+  async function exportInvoiceArchive(bills,group){
+    var button=$('invoiceExportSelected'),original=button.textContent;
+    button.disabled=true;
     try{
-    var styles='';try{Array.from(document.styleSheets).forEach(function(s){if(s.href)return;try{styles+=Array.from(s.cssRules).map(function(r){return r.cssText}).join('\n')}catch(e){}})}catch(e){}
-    var files=bills.map(function(b,i){var base=safeName('Invoice_'+(b.no||i+1)+'_'+(b.party||'Walk-in'))+'_'+(i+1);var markup=POS.invoiceMarkup(b);markup=archiveIcon?markup.replace(/src="icon-192\.png"/g,'src="../icon-192.png"'):markup.replace(/<img\b[^>]*src="icon-192\.png"[^>]*>/g,'<span>NCS</span>');var html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(base)+'</title><link rel="stylesheet" href="../styles.css"></head><body>'+markup+'</body></html>';var folder=group==='customer'?safeName(b.party||'Walk-in'):safeName(b.d||'Undated');return{name:folder+'/'+base+'.html',data:html}});
-    files.push({name:'styles.css',data:styles+'\n@page{size:A4;margin:12mm}body{background:#fff!important;padding:0!important}.invoice-paper{margin:0 auto!important;box-shadow:none!important}'});
-    files.unshift({name:'README.txt',data:'Invoice archive · '+new Date().toLocaleString()+'\n'+bills.length+' printable HTML invoices. Open each file in a browser to print or save as PDF.\n'});
-    ltoast(lb('Preparing invoice archive…','চালানের আর্কাইভ তৈরি হচ্ছে…'));
-    if(archiveIcon)files.push({name:'icon-192.png',data:archiveIcon});
-    var blob=zipStore(files),name='NCS_Invoices_'+new Date().toISOString().slice(0,10)+'.zip';
-    saveChallanZip(blob,name).then(function(){ltoast(window.NCS_NATIVE?lb('ZIP saved to Downloads','ZIP Downloads-এ সংরক্ষিত'):lb('ZIP download started','ZIP ডাউনলোড শুরু হয়েছে'))}).catch(function(err){console.warn('ZIP download failed',err);ltoast(lb('Could not save ZIP: ','ZIP সংরক্ষণ করা যায়নি: ')+(err.message||err))});
-    }catch(err){console.warn('Invoice archive export failed',err);ltoast(lb('Could not export invoice ZIP. Please try again.','চালানের ZIP এক্সপোর্ট করা যায়নি। আবার চেষ্টা করুন।'))}
+      var files=[];
+      for(var i=0;i<bills.length;i++){
+        button.textContent=lb('Preparing PDFs ','PDF তৈরি হচ্ছে ')+(i+1)+' / '+bills.length;
+        var b=bills[i],base=safeName('Invoice_'+(b.no||i+1)+'_'+(b.party||'Walk-in'))+'_'+(i+1);
+        var folder=group==='customer'?safeName(b.party||'Walk-in'):safeName(b.d||'Undated');
+        files.push({name:folder+'/'+base+'.pdf',data:await makeChallanPdf(b)});
+      }
+      button.textContent=lb('Saving ZIP…','ZIP সংরক্ষণ হচ্ছে…');
+      var blob=zipStore(files),name='NCS_Invoices_'+new Date().toISOString().slice(0,10)+'.zip';
+      await saveChallanZip(blob,name);
+      ltoast(window.NCS_NATIVE?lb('ZIP saved to Downloads','ZIP Downloads-এ সংরক্ষিত'):lb('ZIP download started','ZIP ডাউনলোড শুরু হয়েছে'));
+    }catch(err){
+      console.warn('Invoice PDF archive export failed',err);
+      ltoast(lb('Could not export PDF ZIP: ','PDF ZIP এক্সপোর্ট করা যায়নি: ')+(err.message||err));
+    }finally{button.disabled=false;button.textContent=original}
   }
 })();
 
