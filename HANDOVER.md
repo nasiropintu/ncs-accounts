@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.30.51 | ncs-v148 | 2026-12-22
+# NCS Accounts — Handover | v11.30.52 | ncs-v149 | 2026-12-25
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.51** (`versionCode 113051`) |
-| **Service worker cache** | `ncs-v148` |
-| **Last entry** | 2026-12-22 (UTC+6)
+| **Current version** | **v11.30.52** (`versionCode 113052`) |
+| **Service worker cache** | `ncs-v149` |
+| **Last entry** | 2026-12-25 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -375,6 +375,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.52 · 2026-12-25 · Codex
+**Restore embedded media playback.**
+- Restore the local video and audio section in More and remove the separate NCS Player header shortcut.
+- Accept MKV containers in the audio queue, including AC3 files, and serve audio-mode MKV files as Matroska audio.
+- Bump to 11.30.52 (versionCode 113052), cache ncs-v149.
+
 ### v11.30.51 · 2026-12-22 · Codex
 **PDF challan ZIP export.**
 - Export each selected challan as an A4 PDF instead of HTML. Long bills span multiple pages.
@@ -1012,6 +1018,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+2026-12-25 11:50 (UTC+6) — 11.30.52 — Codex — AC3 and Matroska audio files no longer played through the local media player, and the player shortcut occupied the header — Accounts had switched from the embedded Chromium media section to a separately installed NCS Player — Restore the embedded media section, route local audio through the app audio element, include MKV in the audio picker, and remove the header shortcut.
 2026-12-18 22:35 (UTC+6) — 11.30.50 — Codex — Challan View and ZIP export did not respond — Workspace called private POS functions and toast helper, and covered the receipt dialog — Use the public POS renderer, restore the workspace after closing View, and save ZIPs through the platform Downloads integration.
 2026-12-16 10:35 (UTC+6) — 11.30.40 — Codex — No dedicated, unblurred player existed for watching local background videos or playing audio files — Existing video support rendered only as an ambient page background with controls in the appearance picker/header — Added an EXE-only Media Player card in More with separate local video/audio queues, native controls, device-local queue storage and player-element-only volume; extended picker-approved local media streaming to audio formats.
 2026-12-16 10:00 (UTC+6) — 11.30.39 — Codex — A4 challan preview opened scrolled down and its table overflowed; DOCX columns collapsed and XLSX opened as a plain cramped grid — Preview scroll state was retained and table intrinsic/fixed cell widths exceeded the page; generated office XML omitted a fixed Word grid and workbook styles — Reset preview scroll, constrain preview table/cells, add a fixed-width styled Word table, and add Excel styles, widths, frozen headings, print setup, and formulas.

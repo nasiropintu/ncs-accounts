@@ -36,7 +36,7 @@ function resolveAppFile(urlPath) {
 }
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|mkv|avi|m4v)$/i;
-const AUDIO_EXT_RE = /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|wma|mka|ac3|eac3|dts|thd|truehd)$/i;
+const AUDIO_EXT_RE = /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|wma|mkv|mka|ac3|eac3|dts|thd|truehd)$/i;
 const MEDIA_EXT_RE = /\.(mp4|webm|mov|mkv|avi|m4v|mp3|wav|ogg|oga|m4a|aac|flac|opus|wma|mka|ac3|eac3|dts|thd|truehd)$/i;
 const videoGrantFile = path.join(app.getPath('userData'), 'video-path-grants.json');
 const approvedVideoFiles = new Set();
@@ -297,7 +297,7 @@ app.whenReady().then(() => {
               '.m4v': 'video/mp4',
               '.webm': 'video/webm',
               '.mov': 'video/quicktime',
-              '.mkv': 'video/x-matroska',
+              '.mkv': u.searchParams.get('mode') === 'audio' ? 'audio/x-matroska' : 'video/x-matroska',
               '.avi': 'video/x-msvideo',
               '.mp3': 'audio/mpeg',
               '.wav': 'audio/wav',
@@ -401,7 +401,7 @@ app.whenReady().then(() => {
     const res = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender) || win || undefined, {
       title: 'Select Audio File(s)',
       properties: ['openFile', 'multiSelections'],
-      filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus', 'wma', 'mka', 'ac3', 'eac3', 'dts', 'thd', 'truehd'] }]
+      filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus', 'wma', 'mkv', 'mka', 'ac3', 'eac3', 'dts', 'thd', 'truehd'] }]
     });
     if (res.canceled || !res.filePaths || !res.filePaths.length) return [];
     return res.filePaths.map(grantAudioFile).filter(Boolean);

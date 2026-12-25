@@ -10,7 +10,7 @@ function initNcsMediaPlayer(){
   try{var saved=JSON.parse(localStorage.getItem('ncs_media_player_v1')||'{}');if(saved&&typeof saved==='object'){data.videos=Array.isArray(saved.videos)?saved.videos.filter(function(x){return typeof x==='string'&&x;}):[];data.audio=Array.isArray(saved.audio)?saved.audio.filter(function(x){return typeof x==='string'&&x;}):[];data.current={video:Number.isInteger(saved.current&&saved.current.video)?saved.current.video:-1,audio:Number.isInteger(saved.current&&saved.current.audio)?saved.current.audio:-1};data.mode=saved.mode==='audio'?'audio':'video';data.volume=Math.max(0,Math.min(100,Number(saved.volume)||80));}}catch(e){}
   function files(){return data.mode==='audio'?data.audio:data.videos}
   function player(){return data.mode==='audio'?audio:video}
-  function source(path){return 'app://ncs/localvideo?path='+encodeURIComponent(path)}
+  function source(path){return 'app://ncs/localvideo?path='+encodeURIComponent(path)+(data.mode==='audio'?'&mode=audio':'')}
   function filename(path){return String(path||'').split(/[\\/]/).pop()||'Media file'}
   function persist(){try{localStorage.setItem('ncs_media_player_v1',JSON.stringify(data))}catch(e){if(typeof toast==='function')toast(lb('Could not save the media queue on this device.','মিডিয়া তালিকা এই ডিভাইসে সংরক্ষণ করা যায়নি।'))}}
   function render(){

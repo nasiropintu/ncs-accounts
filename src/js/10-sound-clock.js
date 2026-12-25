@@ -63,7 +63,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.51';
+  APP_VERSION='11.30.52';
+  UPC.unshift({v:'11.30.52',s:'Done',t:['Restore the embedded Media Player section for local video and audio playback','Remove the NCS Player header shortcut','Add MKV containers to the audio queue and serve them with an audio MIME type']});
+  VERS.unshift({v:'11.30.52',d:'2026-12-25',t:'Restore Embedded Media Playback',by:'Codex',n:['Restore the local video and audio player section in More, using the app media element playback path','Remove the NCS Player shortcut from the header','Accept AC3 and MKV audio files in the audio picker and serve MKV audio as Matroska audio']});
+  BUGS.unshift({d:'2026-12-25 11:50 (UTC+6)',v:'11.30.52',w:'Codex',a:'AC3 and Matroska audio files no longer played through the local media player, and the player shortcut occupied the header',b:'Accounts had switched from the embedded Chromium media section to a separately installed NCS Player',c:'Restore the embedded media section, route local audio through the app audio element, include MKV in the audio picker, and remove the header shortcut'});
   UPC.unshift({v:'11.30.51',s:'Done',t:['Export individual A4 challan PDFs in the downloaded ZIP']});
   VERS.unshift({v:'11.30.51',d:'2026-12-22',t:'PDF Challan ZIP Export',by:'Codex',n:['Generate printable A4 PDFs for selected or matching challans','Paginate long bills and render Bengali text offline','Show progress while generating the ZIP']});
   UPC.unshift({v:'11.30.50',s:'Done',t:['Restore challan viewing and ZIP export, with automatic Downloads saving on Windows and Android']});
