@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.54 | ncs-v151 | 2026-12-25
+# NCS Accounts — Handover | v11.30.55 | ncs-v152 | 2026-12-25
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.54** (`versionCode 113054`) |
-| **Service worker cache** | `ncs-v151` |
+| **Current version** | **v11.30.55** (`versionCode 113055`) |
+| **Service worker cache** | `ncs-v152` |
 | **Last entry** | 2026-12-25 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.55 · 2026-12-25 · Codex
+**NCS visiting card maker.**
+- Adapt the supplied editor to the app's JavaScript modules and prefill NCS shop identity, service list, address, phone numbers and email in English or Bengali.
+- Save changes with app data, offer logo upload and template/color/orientation customization, print standard card sheets on A4, and export vCard or JSON.
+- Bump to 11.30.55 (versionCode 113055), cache ncs-v152.
+
 ### v11.30.54 · 2026-12-25 · Codex
 **Right-aligned invoice header.**
 - Reserve a right-side contact column for proprietor, mobile and email details in the A4 invoice layout.
@@ -1032,6 +1038,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
+2026-12-25 22:31 (UTC+6) — 11.30.55 — Codex — The supplied visiting-card editor was a generic React mockup with sample branding, JSON-only export and no host-app persistence — The NCS app uses modular browser JavaScript and has no React/TypeScript build for this component — Port the editor to the app's native module pattern, prefill NCS shop data, store edits in app state, and add standard A4 card printing and vCard export.
 2026-12-25 12:30 (UTC+6) — 11.30.54 — Codex — The proprietor line in A4 PDF invoices was left aligned, and the invoice contact block had no fixed right column — The PDF canvas placed proprietor text at the shop-name x coordinate, while the HTML contact flex item sized to its content — Draw the proprietor line at the right edge and reserve a fixed right-aligned contact column in the invoice layout.
 2026-12-25 12:00 (UTC+6) — 11.30.53 — Codex — The background video played without its high definition audio, while an unrelated local media player card appeared in More — The background audio relied on Chromium codec support, and the previous change restored the local player card instead of changing the background audio engine — Remove the More card and add a native DirectShow audio renderer for the selected background video, driven by the existing toggle and volume control.
 2026-12-18 22:35 (UTC+6) — 11.30.50 — Codex — Challan View and ZIP export did not respond — Workspace called private POS functions and toast helper, and covered the receipt dialog — Use the public POS renderer, restore the workspace after closing View, and save ZIPs through the platform Downloads integration.

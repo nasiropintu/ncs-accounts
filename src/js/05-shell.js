@@ -302,6 +302,7 @@ function updateMoreTab(){
       hub.style.display='none';
     }
   }
+  if(typeof initVisitingCardMaker==='function')initVisitingCardMaker();
 }
 
 function openPresetSettings() {
