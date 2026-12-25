@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var REPO = 'nasiropintu/ncs-accounts';
-  var NATIVE_VERSION = '11.30.52';
+  var NATIVE_VERSION = '11.30.53';
 
   var cap = window.Capacitor;
   var isAndroid = !!(cap && cap.isNativePlatform && cap.isNativePlatform());

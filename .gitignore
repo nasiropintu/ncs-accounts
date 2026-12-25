@@ -4,6 +4,9 @@ android/
 electron/audio-session-monitor/bin/
 electron/audio-session-monitor/obj/
 electron/audio-session-monitor/publish/
+electron/bg-audio-renderer/bin/
+electron/bg-audio-renderer/obj/
+electron/bg-audio-renderer/publish/
 electron/native-player/publish/
 _backup_*/
 .DS_Store

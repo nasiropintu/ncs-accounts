@@ -1,10 +1,13 @@
 using NAudio.CoreAudioApi;
 using NAudio.CoreAudioApi.Interfaces;
+using System.Diagnostics;
 
 var ignorePid = 0;
+var ignoreProcess = "";
 for (var i = 0; i < args.Length - 1; i++)
 {
     if (args[i] == "--ignore-pid") int.TryParse(args[i + 1], out ignorePid);
+    if (args[i] == "--ignore-process") ignoreProcess = args[i + 1];
 }
 
 using var enumerator = new MMDeviceEnumerator();
@@ -22,8 +25,19 @@ while (true)
             for (var i = 0; i < sessions.Count; i++)
             {
                 using var session = sessions[i];
+                var processId = session.GetProcessID;
+                var ignoredName = false;
+                if (processId != 0 && !string.IsNullOrWhiteSpace(ignoreProcess))
+                {
+                    try
+                    {
+                        using var process = Process.GetProcessById((int)processId);
+                        ignoredName = string.Equals(process.ProcessName, ignoreProcess, StringComparison.OrdinalIgnoreCase);
+                    }
+                    catch { }
+                }
                 if (session.State == AudioSessionState.AudioSessionStateActive &&
-                    session.GetProcessID != 0 && session.GetProcessID != (uint)ignorePid)
+                    processId != 0 && processId != (uint)ignorePid && !ignoredName)
                 {
                     active = true;
                     break;

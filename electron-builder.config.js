@@ -15,6 +15,9 @@ module.exports = {
     '!electron/audio-session-monitor/publish/**/*',
     '!electron/audio-session-monitor/bin/**/*',
     '!electron/audio-session-monitor/obj/**/*',
+    '!electron/bg-audio-renderer/publish/**/*',
+    '!electron/bg-audio-renderer/bin/**/*',
+    '!electron/bg-audio-renderer/obj/**/*',
     'package.json',
     '!node_modules/@capacitor/**',
     '!node_modules/@capgo/**'
@@ -22,6 +25,7 @@ module.exports = {
   extraResources: [
     { from: 'www', to: 'www' },
     { from: 'electron/audio-session-monitor/publish', to: 'audio-session-monitor' },
+    { from: 'electron/bg-audio-renderer/publish', to: 'bg-audio-renderer' },
   ],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],

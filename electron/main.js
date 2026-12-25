@@ -109,6 +109,8 @@ let win = null;
 let nativePlayerProcess = null;
 const mediaPlayerWins = { video: null, audio: null };
 let audioMonitor = null;
+let bgAudioRenderer = null;
+let bgAudioRendererPath = '';
 let externalAudioActive = false;
 const mediaPlayerAudioActive = new Set();
 
@@ -122,7 +124,7 @@ function startAudioSessionMonitor(){
   if(!fs.existsSync(helper))return;
   const ignorePid=win&&win.webContents&&!win.webContents.isDestroyed()?String(win.webContents.getOSProcessId()):'0';
   try{
-    audioMonitor=spawn(helper,['--ignore-pid',ignorePid],{windowsHide:true,stdio:['ignore','pipe','ignore']});
+    audioMonitor=spawn(helper,['--ignore-pid',ignorePid,'--ignore-process','NcsBgAudioRenderer'],{windowsHide:true,stdio:['ignore','pipe','ignore']});
     let pending='';audioMonitor.stdout.on('data',chunk=>{pending+=chunk.toString('utf8');let i;while((i=pending.indexOf('\n'))>=0){const line=pending.slice(0,i).trim();pending=pending.slice(i+1);const next=line==='1';if(next!==externalAudioActive){externalAudioActive=next;reportOtherAudio()}}});
     audioMonitor.on('error',()=>{audioMonitor=null;externalAudioActive=false;reportOtherAudio()});
     audioMonitor.on('close',()=>{audioMonitor=null;externalAudioActive=false;reportOtherAudio()});
@@ -151,7 +153,7 @@ function trustedPlayer(event){
   const playerWin=BrowserWindow.fromWebContents(event.sender);
   return !!(playerWin&&!playerWin.isDestroyed()&&Object.values(mediaPlayerWins).includes(playerWin)&&url.startsWith('app://ncs/player.html'));
 }
-app.on('before-quit',()=>{if(audioMonitor&&!audioMonitor.killed)audioMonitor.kill()});
+app.on('before-quit',()=>{if(audioMonitor&&!audioMonitor.killed)audioMonitor.kill();if(bgAudioRenderer&&!bgAudioRenderer.killed)bgAudioRenderer.kill()});
 
 function createWindow() {
   win = new BrowserWindow({
@@ -203,6 +205,45 @@ ipcMain.handle('ncs:open-ncs-player',(event)=>{
   nativePlayerProcess.once('exit',()=>{nativePlayerProcess=null});
   nativePlayerProcess.unref();
   return true;
+});
+function stopBackgroundAudioRenderer(forceKill){
+  const current=bgAudioRenderer;
+  bgAudioRenderer=null;
+  bgAudioRendererPath='';
+  if(!current||current.killed)return;
+  if(forceKill){current.kill();return}
+  try{if(current.stdin&&!current.stdin.destroyed)current.stdin.write('STOP\n')}catch(e){}
+  const timer=setTimeout(()=>{if(!current.killed)current.kill()},1200);
+  timer.unref();
+}
+ipcMain.handle('ncs:set-background-audio',async(event,filePath,active,volume,muted)=>{
+  const url=String(event.senderFrame&&event.senderFrame.url||'');
+  if(!url.startsWith('app://ncs/index.html')||BrowserWindow.fromWebContents(event.sender)!==win)throw new Error('Background audio request rejected.');
+  if(process.platform!=='win32')return {ok:false,reason:'windows-only'};
+  if(!active){stopBackgroundAudioRenderer();return {ok:true,active:false}}
+  const approved=isApprovedVideo(typeof filePath==='string'?filePath:'');
+  if(!approved)throw new Error('Background audio file is not approved.');
+  const helper=app.isPackaged?path.join(process.resourcesPath,'bg-audio-renderer','NcsBgAudioRenderer.exe'):path.join(__dirname,'bg-audio-renderer','publish','NcsBgAudioRenderer.exe');
+  if(!fs.existsSync(helper))throw new Error('The high definition background audio renderer has not been built.');
+  const level=muted?0:Math.max(0,Math.min(100,Number(volume)||0));
+  if(bgAudioRenderer&&bgAudioRenderer.exitCode===null&&bgAudioRendererPath===approved){
+    try{bgAudioRenderer.stdin.write(String(level)+'\n');return {ok:true,active:true}}catch(e){stopBackgroundAudioRenderer()}
+  }
+  stopBackgroundAudioRenderer(true);
+  const child=spawn(helper,[approved,String(level)],{cwd:path.dirname(helper),windowsHide:true,stdio:['pipe','pipe','pipe']});
+  bgAudioRenderer=child;bgAudioRendererPath=approved;
+  child.once('exit',()=>{if(bgAudioRenderer===child){bgAudioRenderer=null;bgAudioRendererPath=''}});
+  child.once('error',()=>{if(bgAudioRenderer===child){bgAudioRenderer=null;bgAudioRendererPath=''}});
+  await new Promise((resolve,reject)=>{
+    let ready=false,stderr='';
+    const timeout=setTimeout(()=>{if(!ready){if(bgAudioRenderer===child)stopBackgroundAudioRenderer();reject(new Error('The high definition audio renderer did not become ready.'))}},15000);
+    child.stderr.on('data',chunk=>{stderr=(stderr+chunk.toString('utf8')).slice(-2000)});
+    child.stdout.on('data',chunk=>{if(!ready&&chunk.toString('utf8').includes('READY')){ready=true;clearTimeout(timeout);resolve()}});
+    child.once('error',error=>{clearTimeout(timeout);reject(error)});
+    child.once('exit',code=>{if(!ready){clearTimeout(timeout);reject(new Error(stderr.trim()||'The high definition audio renderer exited with code '+code+'.'))}});
+  });
+  try{child.stdin.write(String(level)+'\n')}catch(e){stopBackgroundAudioRenderer();throw new Error('Could not configure the high definition background audio renderer.')}
+  return {ok:true,active:true};
 });
 ipcMain.handle('ncs:close-media-player',(event)=>{if(!trustedPlayer(event))return false;BrowserWindow.fromWebContents(event.sender).close();return true});
 ipcMain.handle('ncs:minimize-media-player',(event)=>{if(!trustedPlayer(event))return false;BrowserWindow.fromWebContents(event.sender).minimize();return true});

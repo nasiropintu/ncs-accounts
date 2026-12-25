@@ -2748,51 +2748,6 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 #displayThemeSlot .tpp-head{display:none}
 #exeFontSettings small{color:var(--mut)}
 
-/* EXE-only local media player: solid surfaces keep the video crisp above glass themes. */
-.media-player-section{grid-column:1/-1}
-.media-player-section[hidden]{display:none!important}
-.media-player-card{overflow:hidden;border:1px solid #303846;border-radius:20px;background:#11151d;color:#edf2f8;box-shadow:0 18px 50px rgba(0,0,0,.24);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.media-player-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;border-bottom:1px solid #2b3340;background:#151a23;backdrop-filter:none!important}
-.media-player-eyebrow{color:#6dd3bc;font-size:10px;font-weight:800;letter-spacing:1.2px}
-.media-player-header h2{margin:5px 0 2px;color:#fff;font-size:23px}
-.media-player-header p{margin:0;color:#aab5c4;font-size:13px}
-.media-local-badge{padding:7px 11px;border:1px solid #2c6359;border-radius:999px;color:#8be0cb;background:#12302b;font-size:11px;font-weight:700;white-space:nowrap}
-.media-player-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);min-width:0}
-.media-player-main{min-width:0;padding:20px;background:#0d1118;border-right:1px solid #2b3340}
-.media-player-stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;width:100%;min-height:240px;aspect-ratio:16/9;border:1px solid #2d3542;border-radius:12px;background:#05070a;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.media-player-stage video{display:block;width:100%;height:100%;max-height: min(62vh,640px);object-fit:contain;background:#000;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.media-player-stage video[hidden],.media-player-stage audio[hidden],.media-player-stage [hidden]{display:none!important}
-.media-player-stage audio{position:absolute;left:5%;right:5%;bottom:12px;width:90%;filter:none!important}
-.media-player-empty{display:flex;flex-direction:column;align-items:center;gap:9px;color:#aeb8c5;text-align:center}
-.media-player-empty>span{display:grid;place-items:center;width:54px;height:54px;border:1px solid #344050;border-radius:50%;color:#83ddc8;font-size:22px}
-.media-player-empty b{color:#e9eef5;font-size:15px}.media-player-empty small{color:#8c98a8}
-.media-audio-art{position:absolute;inset:0;place-items:center;color:#79d7c0;font-size:100px;background:radial-gradient(ellipse at 50% 30%,#203c3a,#0c1118 72%)}
-.media-audio-art:not([hidden]){display:grid}
-.media-track-info{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 2px 0}
-.media-track-info small{color:#83ddc8;font-size:10px;font-weight:800;letter-spacing:.8px}
-.media-track-info h3{max-width:48vw;margin:4px 0 0;color:#f4f7fb;font-size:15px;overflow-wrap:anywhere}
-.media-volume{display:grid;grid-template-columns:auto minmax(90px,160px) 38px;align-items:center;gap:9px;color:#aab5c4;font-size:11px;white-space:nowrap}
-.media-volume input{width:100%;accent-color:#20b99a}.media-volume output{color:#e9eef5;text-align:right;font-variant-numeric:tabular-nums}
-.media-library{display:flex;flex-direction:column;min-width:0;min-height:400px;padding:18px;background:#151a23;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.media-mode-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;border:1px solid #303846;border-radius:11px;background:#0d1118}
-.media-mode-switch button{min-height:36px;border:0;border-radius:8px;background:transparent;color:#9da9b8;font-weight:700;cursor:pointer}
-.media-mode-switch button[aria-selected="true"]{background:#263d3b;color:#a3f0dd;box-shadow:inset 0 0 0 1px #31675e}
-.media-library-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:19px 0 11px}
-.media-library-heading h3{margin:0;color:#f1f5f9;font-size:15px}.media-library-heading small{display:block;margin-top:4px;color:#8f9aaa;font-size:11px}
-.media-add-button{min-height:36px;padding:0 11px;border:1px solid #347467;border-radius:9px;background:#16332f;color:#a3f0dd;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.media-add-button:hover{background:#1d4941}
-.media-playlist{display:flex;flex-direction:column;gap:6px;min-height:140px;max-height:390px;margin:0;padding:0 3px 0 0;overflow:auto;list-style:none}
-.media-playlist button{display:flex;align-items:center;gap:10px;width:100%;min-height:43px;padding:8px 10px;border:1px solid transparent;border-radius:9px;background:#1c222d;color:#ccd5e0;text-align:left;cursor:pointer}
-.media-playlist button:hover{border-color:#394757;background:#222b37}.media-playlist button[aria-current="true"]{border-color:#347467;background:#18332f;color:#c2f5e8}
-.media-playlist .media-track-index{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:7px;background:#2a3340;color:#aab6c5;font-size:11px;font-weight:700}
-.media-playlist button[aria-current="true"] .media-track-index{background:#22675b;color:#d9fff5}
-.media-playlist .media-track-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-.media-queue-empty{padding:28px 8px;color:#8491a2;text-align:center;font-size:12px}
-.media-library-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid #2b3340;color:#8793a3;font-size:10.5px}
-.media-library-footer button{border:0;background:transparent;color:#9fb1c4;font-size:11px;cursor:pointer}.media-library-footer button:hover{color:#fff}
-@media(max-width:800px){.media-player-layout{grid-template-columns:minmax(0,1fr)}.media-player-main{border-right:0;border-bottom:1px solid #2b3340}.media-library{min-height:280px}.media-playlist{max-height:260px}}
-@media(max-width:520px){.media-player-header{padding:17px}.media-player-main{padding:12px}.media-player-stage{min-height:200px}.media-track-info{align-items:flex-start;flex-direction:column}.media-track-info h3{max-width:90vw}.media-volume{width:100%;grid-template-columns:auto 1fr 38px}.media-library{padding:13px}.media-local-badge{font-size:10px}}
-
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F766E"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <script src="native-bridge.js"></script><script src="social-login.js"></script><script src="config.js"></script>
@@ -3053,29 +3008,6 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
   <header><div><div class="shop">Settings &amp; Administration</div><h1>More</h1></div></header>
   <div class="more-container">
     <div id="moreAdminHub" class="more-section"></div>
-    <section class="more-section media-player-section" id="mediaPlayerSection" hidden aria-labelledby="mediaPlayerTitle">
-      <article class="media-player-card">
-        <header class="media-player-header"><div><span class="media-player-eyebrow">WINDOWS EXE · LOCAL MEDIA</span><h2 id="mediaPlayerTitle">Media Player</h2><p>Watch your videos or play your audio files.</p></div><span class="media-local-badge">On this device</span></header>
-        <div class="media-player-layout">
-          <section class="media-player-main" aria-label="Media playback">
-            <div class="media-player-stage" id="mediaPlayerStage">
-              <video id="mediaPlayerVideo" controls playsinline preload="metadata" hidden></video>
-              <audio id="mediaPlayerAudio" controls preload="metadata" hidden></audio>
-              <div class="media-audio-art" id="mediaAudioArt" hidden aria-hidden="true">♫</div>
-              <div class="media-player-empty" id="mediaPlayerEmpty"><span aria-hidden="true">▶</span><b>Choose a video or audio file</b><small>Your files stay on this device.</small></div>
-            </div>
-            <div class="media-track-info"><div><small id="mediaPlayerKind">READY TO PLAY</small><h3 id="mediaPlayerName">Nothing selected</h3></div><label class="media-volume"><span>Player volume</span><input id="mediaPlayerVolume" type="range" min="0" max="100" value="80" aria-label="Media player volume"><output id="mediaPlayerVolumeValue">80%</output></label></div>
-          </section>
-          <aside class="media-library" aria-label="Media library">
-            <div class="media-mode-switch" role="tablist" aria-label="Media type"><button type="button" id="mediaVideoTab" role="tab" aria-selected="true">Videos</button><button type="button" id="mediaAudioTab" role="tab" aria-selected="false">Audio</button></div>
-            <div class="media-library-heading"><div><h3 id="mediaLibraryTitle">Video queue</h3><small id="mediaQueueCount">0 files</small></div><button type="button" class="media-add-button" id="mediaAddFiles">＋ Add files</button></div>
-            <ol class="media-playlist" id="mediaPlaylist" aria-label="Playback queue"></ol>
-            <div class="media-queue-empty" id="mediaQueueEmpty">Add files to start your library.</div>
-            <div class="media-library-footer"><span>Playback controls stay inside the player.</span><button type="button" id="mediaClearQueue">Clear queue</button></div>
-          </aside>
-        </div>
-      </article>
-    </section>
     <div id="morePrefsHub" class="more-section">
       <div class="card more-card">
         <h3 class="more-sec-title">Preferences &amp; System</h3>
@@ -3897,22 +3829,31 @@ function updateBgAudioButton(){
   if(!btn)return;
   var active=!!(_isElectron&&vid&&vid.getAttribute('src')&&document.documentElement.dataset.videoActive==='1');
   btn.hidden=!active;
-  var audible=!!(active&&_bgVideoAudioEnabled&&!_otherPcAudioPlaying&&!vid.muted&&vid.volume>0);
-  btn.classList.toggle('is-on',audible&&vid.volume>0.5);
-  btn.classList.toggle('is-low',audible&&vid.volume<=0.5);
+  var audible=!!(active&&_bgVideoAudioEnabled&&!_otherPcAudioPlaying&&_bgVideoLastVolume>0);
+  btn.classList.toggle('is-on',audible&&_bgVideoLastVolume>0.5);
+  btn.classList.toggle('is-low',audible&&_bgVideoLastVolume<=0.5);
   btn.setAttribute('aria-pressed',String(audible));
-  var pct=active?Math.round(vid.volume*100):0;
+  var pct=active?Math.round(_bgVideoLastVolume*100):0;
   var label=_otherPcAudioPlaying&&_bgVideoAudioEnabled?lb('Background video muted while another app plays audio.','অন্য অ্যাপে অডিও চলায় ব্যাকগ্রাউন্ড ভিডিওর শব্দ বন্ধ আছে।'):audible?lb('Background video volume: '+pct+'%. Click to mute; scroll to adjust.','ব্যাকগ্রাউন্ড ভিডিওর শব্দ: '+pct+'%। বন্ধ করতে ক্লিক করুন, কম-বেশি করতে স্ক্রল করুন।'):lb('Background video muted. Click or scroll up to play audio.','ব্যাকগ্রাউন্ড ভিডিওর অডিও বন্ধ। চালাতে ক্লিক করুন বা ওপরের দিকে স্ক্রল করুন।');
   btn.setAttribute('aria-label',label);btn.title=label;
+}
+function syncNativeBgAudio(active){
+  if(!_isElectron||!window.NCS_ELECTRON||typeof window.NCS_ELECTRON.setBackgroundAudio!=='function')return;
+  var path=active&&_vidState.files[_vidState.idx]||'';
+  window.NCS_ELECTRON.setBackgroundAudio(path,!!(active&&_bgVideoAudioEnabled),Math.round(_bgVideoLastVolume*100),!!_otherPcAudioPlaying).then(function(result){
+    if(active&&_bgVideoAudioEnabled&&(!result||!result.ok)){_bgVideoAudioEnabled=false;updateBgAudioButton();if(typeof toast==='function')toast(lb('High definition background audio could not start. Check that a compatible Windows audio decoder is installed.','হাই ডেফিনিশন ব্যাকগ্রাউন্ড অডিও চালু হয়নি। Windows-এ সমর্থিত অডিও ডিকোডার ইনস্টল আছে কি না দেখুন।'))}
+  }).catch(function(){if(active&&_bgVideoAudioEnabled){_bgVideoAudioEnabled=false;updateBgAudioButton();if(typeof toast==='function')toast(lb('High definition background audio could not start. Check that a compatible Windows audio decoder is installed.','হাই ডেফিনিশন ব্যাকগ্রাউন্ড অডিও চালু হয়নি। Windows-এ সমর্থিত অডিও ডিকোডার ইনস্টল আছে কি না দেখুন।'))}});
 }
 function setBgVideoAudio(enabled){
   var vid=$('bgVideo');
   _bgVideoAudioEnabled=!!enabled;
   if(vid){
     if(_bgVideoAudioEnabled&&vid.volume<=0)vid.volume=_bgVideoLastVolume||0.8;
-    vid.muted=!_bgVideoAudioEnabled||_otherPcAudioPlaying;
+    if(_isElectron){vid.muted=true;vid.volume=_bgVideoLastVolume;}
+    else vid.muted=!_bgVideoAudioEnabled||_otherPcAudioPlaying;
   }
   updateBgAudioButton();
+  if(_isElectron)syncNativeBgAudio(!!(_bgVideoAudioEnabled&&vid&&vid.getAttribute('src')));
   if(_bgVideoAudioEnabled&&vid){
     var p=vid.play();
     if(p&&typeof p.catch==='function')p.catch(function(){
@@ -4009,10 +3950,11 @@ function playBgVideoIndex(idx){
       playBgVideoIndex(pickRandomVidIdx(_vidState.files.length,-1));
     }else{
       delete document.documentElement.dataset.videoActive;
+      _bgVideoAudioEnabled=false;syncNativeBgAudio(false);
     }
   };
   document.documentElement.dataset.videoActive='1';
-  vid.muted=!audioWasEnabled||_otherPcAudioPlaying;vid.volume=_bgVideoLastVolume;
+  vid.muted=true;vid.volume=_bgVideoLastVolume;
   if(vid.getAttribute('src')!==src){
     vid.setAttribute('src',src);
     vid.load();
@@ -4024,6 +3966,7 @@ function playBgVideoIndex(idx){
   }
   var p=vid.play();
   if(p&&typeof p.catch==='function')p.catch(function(){});
+  if(audioWasEnabled)syncNativeBgAudio(true);
   updateBgAudioButton();
   updateVidPickerUI(S.glassVideo);
 }
@@ -4081,6 +4024,7 @@ function syncBgVideo(){
     delete document.documentElement.dataset.videoActive;
     _vidState.idx=-1;
     _bgVideoAudioEnabled=false;
+    syncNativeBgAudio(false);
     if(vid&&vid.getAttribute('src')){vid.onended=null;vid.muted=true;vid.pause();vid.removeAttribute('src');vid.load();}
     updateBgAudioButton();
     updateVidPickerUI(gv);
@@ -4110,8 +4054,7 @@ function applyTheme(){
 (function(){
   var btn=$('themeBtn'),panel=$('tppPanel'),wrap=$('tppWrap'),closeBtn=$('tppClose');
   var bgAudioBtn=$('bgAudioToggle');
-  if(_isElectron&&typeof initNcsMediaPlayer==='function')initNcsMediaPlayer();
-  if(_isElectron&&window.NCS_ELECTRON&&window.NCS_ELECTRON.onOtherAudio)window.NCS_ELECTRON.onOtherAudio(function(active){_otherPcAudioPlaying=!!active;var bg=$('bgVideo');if(bg&&_bgVideoAudioEnabled)bg.muted=_otherPcAudioPlaying;updateBgAudioButton()});
+  if(_isElectron&&window.NCS_ELECTRON&&window.NCS_ELECTRON.onOtherAudio)window.NCS_ELECTRON.onOtherAudio(function(active){_otherPcAudioPlaying=!!active;var bg=$('bgVideo');if(bg&&_bgVideoAudioEnabled){bg.muted=true;syncNativeBgAudio(true)}updateBgAudioButton()});
   if(bgAudioBtn)bgAudioBtn.onclick=function(e){e.stopPropagation();setBgVideoAudio(!_bgVideoAudioEnabled);};
   if(bgAudioBtn)bgAudioBtn.addEventListener('wheel',function(e){
     var vid=$('bgVideo');
@@ -4119,13 +4062,15 @@ function applyTheme(){
     e.preventDefault();e.stopPropagation();
     if(!e.deltaY)return;
     if(e.deltaY<0&&!_bgVideoAudioEnabled)setBgVideoAudio(true);
-    if(!_bgVideoAudioEnabled||vid.muted)return;
+    if(!_bgVideoAudioEnabled)return;
     var delta=Math.abs(e.deltaY);
     if(e.deltaMode===1)delta*=16;else if(e.deltaMode===2)delta*=window.innerHeight;
     var steps=Math.min(5,Math.max(1,Math.round(delta/100)));
-    vid.volume=Math.max(0,Math.min(1,vid.volume+(e.deltaY<0?1:-1)*steps*0.05));
-    if(vid.volume>0){_bgVideoLastVolume=vid.volume;vid.muted=false;}
+    _bgVideoLastVolume=Math.max(0,Math.min(1,_bgVideoLastVolume+(e.deltaY<0?1:-1)*steps*0.05));
+    vid.volume=_bgVideoLastVolume;
+    if(_bgVideoLastVolume>0){if(!_isElectron)vid.muted=false;}
     else{vid.muted=true;_bgVideoAudioEnabled=false;}
+    if(_isElectron)syncNativeBgAudio(!!_bgVideoAudioEnabled);
     updateBgAudioButton();
   },{passive:false});
   if(!btn||!panel) return;
@@ -10856,10 +10801,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.52';
-  UPC.unshift({v:'11.30.52',s:'Done',t:['Restore the embedded Media Player section for local video and audio playback','Remove the NCS Player header shortcut','Add MKV containers to the audio queue and serve them with an audio MIME type']});
-  VERS.unshift({v:'11.30.52',d:'2026-12-25',t:'Restore Embedded Media Playback',by:'Codex',n:['Restore the local video and audio player section in More, using the app media element playback path','Remove the NCS Player shortcut from the header','Accept AC3 and MKV audio files in the audio picker and serve MKV audio as Matroska audio']});
-  BUGS.unshift({d:'2026-12-25 11:50 (UTC+6)',v:'11.30.52',w:'Codex',a:'AC3 and Matroska audio files no longer played through the local media player, and the player shortcut occupied the header',b:'Accounts had switched from the embedded Chromium media section to a separately installed NCS Player',c:'Restore the embedded media section, route local audio through the app audio element, include MKV in the audio picker, and remove the header shortcut'});
+  APP_VERSION='11.30.53';
+  UPC.unshift({v:'11.30.53',s:'Done',t:['Remove the unrelated Media Player card from More','Add a native DirectShow audio renderer for the selected background video','Keep background audio controls, volume adjustment, and other-app muting connected to the renderer']});
+  VERS.unshift({v:'11.30.53',d:'2026-12-25',t:'High Definition Background Audio',by:'Codex',n:['Keep background video rendered in the page and play its audio through a native Windows DirectShow renderer','Support selected files and video folders with loop and shuffle behavior','Route the existing background audio toggle and volume control to the renderer, and mute it while other apps play audio','Remove the unrelated local Media Player card from More']});
+  BUGS.unshift({d:'2026-12-25 12:00 (UTC+6)',v:'11.30.53',w:'Codex',a:'The background video played without its high definition audio, while an unrelated local media player card appeared in More',b:'The background audio relied on Chromium codec support, and the prior response restored the standalone local media player card instead of changing the background audio engine',c:'Remove the More card and add a separate native DirectShow audio renderer for the selected background video, driven by the existing toggle and volume control'});
   UPC.unshift({v:'11.30.51',s:'Done',t:['Export individual A4 challan PDFs in the downloaded ZIP']});
   VERS.unshift({v:'11.30.51',d:'2026-12-22',t:'PDF Challan ZIP Export',by:'Codex',n:['Generate printable A4 PDFs for selected or matching challans','Paginate long bills and render Bengali text offline','Show progress while generating the ZIP']});
   UPC.unshift({v:'11.30.50',s:'Done',t:['Restore challan viewing and ZIP export, with automatic Downloads saving on Windows and Android']});
@@ -11345,45 +11290,6 @@ document.addEventListener('click', async function (event) {
 });
 
 
-/* --- Module: 12-media-player.js --- */
-var _ncsMediaPlayerReady=false;
-function initNcsMediaPlayer(){
-  if(!_isElectron)return;
-  var videoTab=$('mediaVideoTab'),audioTab=$('mediaAudioTab'),add=$('mediaAddFiles'),clear=$('mediaClearQueue'),list=$('mediaPlaylist');
-  var video=$('mediaPlayerVideo'),audio=$('mediaPlayerAudio'),empty=$('mediaPlayerEmpty'),audioArt=$('mediaAudioArt');
-  var title=$('mediaPlayerName'),kind=$('mediaPlayerKind'),count=$('mediaQueueCount'),queueEmpty=$('mediaQueueEmpty'),volume=$('mediaPlayerVolume'),volumeValue=$('mediaPlayerVolumeValue');
-  if(!video||!audio||!list)return;
-  $('mediaPlayerSection').hidden=false;
-  var data={videos:[],audio:[],mode:'video',current:{video:-1,audio:-1},volume:80};
-  try{var saved=JSON.parse(localStorage.getItem('ncs_media_player_v1')||'{}');if(saved&&typeof saved==='object'){data.videos=Array.isArray(saved.videos)?saved.videos.filter(function(x){return typeof x==='string'&&x;}):[];data.audio=Array.isArray(saved.audio)?saved.audio.filter(function(x){return typeof x==='string'&&x;}):[];data.current={video:Number.isInteger(saved.current&&saved.current.video)?saved.current.video:-1,audio:Number.isInteger(saved.current&&saved.current.audio)?saved.current.audio:-1};data.mode=saved.mode==='audio'?'audio':'video';data.volume=Math.max(0,Math.min(100,Number(saved.volume)||80));}}catch(e){}
-  function files(){return data.mode==='audio'?data.audio:data.videos}
-  function player(){return data.mode==='audio'?audio:video}
-  function source(path){return 'app://ncs/localvideo?path='+encodeURIComponent(path)+(data.mode==='audio'?'&mode=audio':'')}
-  function filename(path){return String(path||'').split(/[\\/]/).pop()||'Media file'}
-  function persist(){try{localStorage.setItem('ncs_media_player_v1',JSON.stringify(data))}catch(e){if(typeof toast==='function')toast(lb('Could not save the media queue on this device.','মিডিয়া তালিকা এই ডিভাইসে সংরক্ষণ করা যায়নি।'))}}
-  function render(){
-    var items=files(),idx=data.current[data.mode];
-    videoTab.setAttribute('aria-selected',String(data.mode==='video'));audioTab.setAttribute('aria-selected',String(data.mode==='audio'));
-    $('mediaLibraryTitle').textContent=data.mode==='video'?lb('Video queue','ভিডিও তালিকা'):lb('Audio queue','অডিও তালিকা');
-    count.textContent=items.length+' '+lb('files','টি ফাইল');queueEmpty.hidden=items.length>0;list.hidden=!items.length;list.replaceChildren();
-    items.forEach(function(path,i){var li=document.createElement('li'),button=document.createElement('button'),number=document.createElement('span'),name=document.createElement('span');button.type='button';button.setAttribute('aria-current',String(i===idx));button.setAttribute('aria-label',lb('Play ','চালান ')+filename(path));number.className='media-track-index';number.textContent=String(i+1);name.className='media-track-name';name.textContent=filename(path);button.append(number,name);button.onclick=function(){load(i,true)};li.appendChild(button);list.appendChild(li)});
-    if(idx>=0&&idx<items.length){title.textContent=filename(items[idx]);kind.textContent=(data.mode==='video'?lb('VIDEO','ভিডিও'):lb('AUDIO','অডিও'))+' · '+(player().paused?lb('READY','প্রস্তুত'):lb('PLAYING','চলছে'));empty.hidden=true;video.hidden=data.mode!=='video';audio.hidden=data.mode!=='audio';audioArt.hidden=data.mode!=='audio';}
-    else{title.textContent=lb('Nothing selected','কিছু নির্বাচন করা হয়নি');kind.textContent=lb('READY TO PLAY','চালানোর জন্য প্রস্তুত');empty.hidden=false;video.hidden=true;audio.hidden=true;audioArt.hidden=true}
-  }
-  function load(index,autoplay){var items=files();if(index<0||index>=items.length)return;var el=player(),other=data.mode==='video'?audio:video;other.pause();other.removeAttribute('src');other.load();data.current[data.mode]=index;el.volume=data.volume/100;el.src=source(items[index]);el.load();persist();render();if(autoplay){var p=el.play();if(p&&p.catch)p.catch(function(){if(typeof toast==='function')toast(lb('This file could not be played. Check its audio or video format.','এই ফাইলটি চালানো যায়নি। অডিও বা ভিডিও ফরম্যাট দেখুন।'))})}}
-  function setMode(mode){if(data.mode===mode)return;video.pause();audio.pause();data.mode=mode;persist();render();var idx=data.current[mode],items=files();if(idx>=0&&idx<items.length)load(idx,false)}
-  function addFiles(){var method=data.mode==='video'?'pickVideo':'pickAudio';if(!window.NCS_ELECTRON||typeof window.NCS_ELECTRON[method]!=='function'){if(typeof toast==='function')toast(lb('The local media picker is available only in the Windows app.','স্থানীয় মিডিয়া পিকার শুধু Windows অ্যাপে আছে।'));return}window.NCS_ELECTRON[method]().then(function(selected){if(!Array.isArray(selected)||!selected.length)return;var target=files(),firstAdded=target.length;selected.forEach(function(path){if(typeof path==='string'&&path&&!target.includes(path))target.push(path)});persist();render();if(target.length>firstAdded)load(firstAdded,true)}).catch(function(){if(typeof toast==='function')toast(lb('Could not open the media picker.','মিডিয়া পিকার খোলা যায়নি।'))})}
-  function clearQueue(){var el=player();el.pause();el.removeAttribute('src');el.load();if(data.mode==='video')data.videos=[];else data.audio=[];data.current[data.mode]=-1;persist();render()}
-  function next(delta){var items=files();if(!items.length)return;var idx=data.current[data.mode];load((idx+delta+items.length)%items.length,true)}
-  if(_ncsMediaPlayerReady){data.mode=videoTab.getAttribute('aria-selected')==='true'?'video':'audio';render();return}
-  _ncsMediaPlayerReady=true;
-  videoTab.onclick=function(){setMode('video')};audioTab.onclick=function(){setMode('audio')};add.onclick=addFiles;clear.onclick=clearQueue;
-  if(volume){volume.value=String(data.volume);volumeValue.value=data.volume+'%';volume.oninput=function(){data.volume=+volume.value;volumeValue.value=data.volume+'%';var el=player();el.volume=data.volume/100;persist()}}
-  [video,audio].forEach(function(el){el.addEventListener('play',render);el.addEventListener('pause',render);el.addEventListener('ended',function(){var items=files(),idx=data.current[data.mode];if(idx+1<items.length)load(idx+1,true);else render()});el.addEventListener('error',function(){if(el.currentSrc&&typeof toast==='function')toast(lb('Media format is unsupported or the file is unavailable.','মিডিয়া ফরম্যাট সমর্থিত নয় বা ফাইলটি পাওয়া যায়নি।'))})});
-  render();var idx=data.current[data.mode],items=files();if(idx>=0&&idx<items.length)load(idx,false);
-}
-
-
 /* --- Module: 13-invoice-management.js --- */
 /* Invoice workspace: searchable bill history, edits and local ZIP archives. */
 (function(){
@@ -11685,7 +11591,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.52"></script>
-<script src="sync.js?v=11.30.52"></script>
+<script src="diag.js?v=11.30.53"></script>
+<script src="sync.js?v=11.30.53"></script>
 </body>
 </html>

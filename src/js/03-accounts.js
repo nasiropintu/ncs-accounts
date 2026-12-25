@@ -150,22 +150,31 @@ function updateBgAudioButton(){
   if(!btn)return;
   var active=!!(_isElectron&&vid&&vid.getAttribute('src')&&document.documentElement.dataset.videoActive==='1');
   btn.hidden=!active;
-  var audible=!!(active&&_bgVideoAudioEnabled&&!_otherPcAudioPlaying&&!vid.muted&&vid.volume>0);
-  btn.classList.toggle('is-on',audible&&vid.volume>0.5);
-  btn.classList.toggle('is-low',audible&&vid.volume<=0.5);
+  var audible=!!(active&&_bgVideoAudioEnabled&&!_otherPcAudioPlaying&&_bgVideoLastVolume>0);
+  btn.classList.toggle('is-on',audible&&_bgVideoLastVolume>0.5);
+  btn.classList.toggle('is-low',audible&&_bgVideoLastVolume<=0.5);
   btn.setAttribute('aria-pressed',String(audible));
-  var pct=active?Math.round(vid.volume*100):0;
+  var pct=active?Math.round(_bgVideoLastVolume*100):0;
   var label=_otherPcAudioPlaying&&_bgVideoAudioEnabled?lb('Background video muted while another app plays audio.','অন্য অ্যাপে অডিও চলায় ব্যাকগ্রাউন্ড ভিডিওর শব্দ বন্ধ আছে।'):audible?lb('Background video volume: '+pct+'%. Click to mute; scroll to adjust.','ব্যাকগ্রাউন্ড ভিডিওর শব্দ: '+pct+'%। বন্ধ করতে ক্লিক করুন, কম-বেশি করতে স্ক্রল করুন।'):lb('Background video muted. Click or scroll up to play audio.','ব্যাকগ্রাউন্ড ভিডিওর অডিও বন্ধ। চালাতে ক্লিক করুন বা ওপরের দিকে স্ক্রল করুন।');
   btn.setAttribute('aria-label',label);btn.title=label;
+}
+function syncNativeBgAudio(active){
+  if(!_isElectron||!window.NCS_ELECTRON||typeof window.NCS_ELECTRON.setBackgroundAudio!=='function')return;
+  var path=active&&_vidState.files[_vidState.idx]||'';
+  window.NCS_ELECTRON.setBackgroundAudio(path,!!(active&&_bgVideoAudioEnabled),Math.round(_bgVideoLastVolume*100),!!_otherPcAudioPlaying).then(function(result){
+    if(active&&_bgVideoAudioEnabled&&(!result||!result.ok)){_bgVideoAudioEnabled=false;updateBgAudioButton();if(typeof toast==='function')toast(lb('High definition background audio could not start. Check that a compatible Windows audio decoder is installed.','হাই ডেফিনিশন ব্যাকগ্রাউন্ড অডিও চালু হয়নি। Windows-এ সমর্থিত অডিও ডিকোডার ইনস্টল আছে কি না দেখুন।'))}
+  }).catch(function(){if(active&&_bgVideoAudioEnabled){_bgVideoAudioEnabled=false;updateBgAudioButton();if(typeof toast==='function')toast(lb('High definition background audio could not start. Check that a compatible Windows audio decoder is installed.','হাই ডেফিনিশন ব্যাকগ্রাউন্ড অডিও চালু হয়নি। Windows-এ সমর্থিত অডিও ডিকোডার ইনস্টল আছে কি না দেখুন।'))}});
 }
 function setBgVideoAudio(enabled){
   var vid=$('bgVideo');
   _bgVideoAudioEnabled=!!enabled;
   if(vid){
     if(_bgVideoAudioEnabled&&vid.volume<=0)vid.volume=_bgVideoLastVolume||0.8;
-    vid.muted=!_bgVideoAudioEnabled||_otherPcAudioPlaying;
+    if(_isElectron){vid.muted=true;vid.volume=_bgVideoLastVolume;}
+    else vid.muted=!_bgVideoAudioEnabled||_otherPcAudioPlaying;
   }
   updateBgAudioButton();
+  if(_isElectron)syncNativeBgAudio(!!(_bgVideoAudioEnabled&&vid&&vid.getAttribute('src')));
   if(_bgVideoAudioEnabled&&vid){
     var p=vid.play();
     if(p&&typeof p.catch==='function')p.catch(function(){
@@ -262,10 +271,11 @@ function playBgVideoIndex(idx){
       playBgVideoIndex(pickRandomVidIdx(_vidState.files.length,-1));
     }else{
       delete document.documentElement.dataset.videoActive;
+      _bgVideoAudioEnabled=false;syncNativeBgAudio(false);
     }
   };
   document.documentElement.dataset.videoActive='1';
-  vid.muted=!audioWasEnabled||_otherPcAudioPlaying;vid.volume=_bgVideoLastVolume;
+  vid.muted=true;vid.volume=_bgVideoLastVolume;
   if(vid.getAttribute('src')!==src){
     vid.setAttribute('src',src);
     vid.load();
@@ -277,6 +287,7 @@ function playBgVideoIndex(idx){
   }
   var p=vid.play();
   if(p&&typeof p.catch==='function')p.catch(function(){});
+  if(audioWasEnabled)syncNativeBgAudio(true);
   updateBgAudioButton();
   updateVidPickerUI(S.glassVideo);
 }
@@ -334,6 +345,7 @@ function syncBgVideo(){
     delete document.documentElement.dataset.videoActive;
     _vidState.idx=-1;
     _bgVideoAudioEnabled=false;
+    syncNativeBgAudio(false);
     if(vid&&vid.getAttribute('src')){vid.onended=null;vid.muted=true;vid.pause();vid.removeAttribute('src');vid.load();}
     updateBgAudioButton();
     updateVidPickerUI(gv);
@@ -363,8 +375,7 @@ function applyTheme(){
 (function(){
   var btn=$('themeBtn'),panel=$('tppPanel'),wrap=$('tppWrap'),closeBtn=$('tppClose');
   var bgAudioBtn=$('bgAudioToggle');
-  if(_isElectron&&typeof initNcsMediaPlayer==='function')initNcsMediaPlayer();
-  if(_isElectron&&window.NCS_ELECTRON&&window.NCS_ELECTRON.onOtherAudio)window.NCS_ELECTRON.onOtherAudio(function(active){_otherPcAudioPlaying=!!active;var bg=$('bgVideo');if(bg&&_bgVideoAudioEnabled)bg.muted=_otherPcAudioPlaying;updateBgAudioButton()});
+  if(_isElectron&&window.NCS_ELECTRON&&window.NCS_ELECTRON.onOtherAudio)window.NCS_ELECTRON.onOtherAudio(function(active){_otherPcAudioPlaying=!!active;var bg=$('bgVideo');if(bg&&_bgVideoAudioEnabled){bg.muted=true;syncNativeBgAudio(true)}updateBgAudioButton()});
   if(bgAudioBtn)bgAudioBtn.onclick=function(e){e.stopPropagation();setBgVideoAudio(!_bgVideoAudioEnabled);};
   if(bgAudioBtn)bgAudioBtn.addEventListener('wheel',function(e){
     var vid=$('bgVideo');
@@ -372,13 +383,15 @@ function applyTheme(){
     e.preventDefault();e.stopPropagation();
     if(!e.deltaY)return;
     if(e.deltaY<0&&!_bgVideoAudioEnabled)setBgVideoAudio(true);
-    if(!_bgVideoAudioEnabled||vid.muted)return;
+    if(!_bgVideoAudioEnabled)return;
     var delta=Math.abs(e.deltaY);
     if(e.deltaMode===1)delta*=16;else if(e.deltaMode===2)delta*=window.innerHeight;
     var steps=Math.min(5,Math.max(1,Math.round(delta/100)));
-    vid.volume=Math.max(0,Math.min(1,vid.volume+(e.deltaY<0?1:-1)*steps*0.05));
-    if(vid.volume>0){_bgVideoLastVolume=vid.volume;vid.muted=false;}
+    _bgVideoLastVolume=Math.max(0,Math.min(1,_bgVideoLastVolume+(e.deltaY<0?1:-1)*steps*0.05));
+    vid.volume=_bgVideoLastVolume;
+    if(_bgVideoLastVolume>0){if(!_isElectron)vid.muted=false;}
     else{vid.muted=true;_bgVideoAudioEnabled=false;}
+    if(_isElectron)syncNativeBgAudio(!!_bgVideoAudioEnabled);
     updateBgAudioButton();
   },{passive:false});
   if(!btn||!panel) return;

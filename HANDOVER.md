@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.52 | ncs-v149 | 2026-12-25
+# NCS Accounts — Handover | v11.30.53 | ncs-v150 | 2026-12-25
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.52** (`versionCode 113052`) |
-| **Service worker cache** | `ncs-v149` |
+| **Current version** | **v11.30.53** (`versionCode 113053`) |
+| **Service worker cache** | `ncs-v150` |
 | **Last entry** | 2026-12-25 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,14 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.53 · 2026-12-25 · Codex
+**High definition background audio.**
+- Remove the unrelated local Media Player card from More.
+- Keep background video in the page and render its audio through a native DirectShow helper, using the selected video file and existing volume control.
+- Mute the helper while other apps are playing audio; exclude the helper's own session from the external audio monitor.
+- Package the helper with the Windows app and build it in the Windows workflow.
+- Bump to 11.30.53 (versionCode 113053), cache ncs-v150.
+
 ### v11.30.52 · 2026-12-25 · Codex
 **Restore embedded media playback.**
 - Restore the local video and audio section in More and remove the separate NCS Player header shortcut.
@@ -1018,7 +1026,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 8. Bug Fix History
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
-2026-12-25 11:50 (UTC+6) — 11.30.52 — Codex — AC3 and Matroska audio files no longer played through the local media player, and the player shortcut occupied the header — Accounts had switched from the embedded Chromium media section to a separately installed NCS Player — Restore the embedded media section, route local audio through the app audio element, include MKV in the audio picker, and remove the header shortcut.
+2026-12-25 12:00 (UTC+6) — 11.30.53 — Codex — The background video played without its high definition audio, while an unrelated local media player card appeared in More — The background audio relied on Chromium codec support, and the previous change restored the local player card instead of changing the background audio engine — Remove the More card and add a native DirectShow audio renderer for the selected background video, driven by the existing toggle and volume control.
 2026-12-18 22:35 (UTC+6) — 11.30.50 — Codex — Challan View and ZIP export did not respond — Workspace called private POS functions and toast helper, and covered the receipt dialog — Use the public POS renderer, restore the workspace after closing View, and save ZIPs through the platform Downloads integration.
 2026-12-16 10:35 (UTC+6) — 11.30.40 — Codex — No dedicated, unblurred player existed for watching local background videos or playing audio files — Existing video support rendered only as an ambient page background with controls in the appearance picker/header — Added an EXE-only Media Player card in More with separate local video/audio queues, native controls, device-local queue storage and player-element-only volume; extended picker-approved local media streaming to audio formats.
 2026-12-16 10:00 (UTC+6) — 11.30.39 — Codex — A4 challan preview opened scrolled down and its table overflowed; DOCX columns collapsed and XLSX opened as a plain cramped grid — Preview scroll state was retained and table intrinsic/fixed cell widths exceeded the page; generated office XML omitted a fixed Word grid and workbook styles — Reset preview scroll, constrain preview table/cells, add a fixed-width styled Word table, and add Excel styles, widths, frozen headings, print setup, and formulas.

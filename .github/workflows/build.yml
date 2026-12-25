@@ -60,6 +60,8 @@ jobs:
       - run: npm run prepare-www
       - name: Build Windows audio session monitor
         run: npm run build:audio-monitor
+      - name: Build Windows background audio renderer
+        run: npm run build:bg-audio-renderer
       - run: npm pkg set version=${{ needs.version.outputs.version }}
       - run: npx electron-builder --config electron-builder.config.js --win --x64 --publish never
       - uses: actions/upload-artifact@v4
