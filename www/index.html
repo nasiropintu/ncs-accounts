@@ -2829,6 +2829,56 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 @media(max-width:900px){.ncs-vc-layout{grid-template-columns:1fr}.ncs-vc-preview-stage{min-height:240px}}
 @media(max-width:560px){.ncs-vc-maker-head{align-items:flex-start;flex-direction:column;padding:15px}.ncs-vc-layout{padding:12px;gap:12px}.ncs-vc-preview{padding:10px}.ncs-vc-preview-stage{min-height:180px;padding:9px}.ncs-vc-card{border-radius:9px}.ncs-vc-card-inner{padding:5%}.ncs-vc-brand img{width:25px;height:25px}.ncs-vc-brand{gap:6px}.ncs-vc-owner strong{font-size:clamp(11px,4vw,19px)}.ncs-vc-contacts{font-size:clamp(6px,2.2vw,9px)}.ncs-vc-export-actions{flex-direction:column}.ncs-vc-export-actions button{width:100%}}
 
+/* Compact NCS card editor and freely positioned card contents. */
+.ncs-vc-compact{padding:12px 16px 16px}
+.ncs-vc-quickbar{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.ncs-vc-quickbar label{display:grid;gap:3px;color:var(--mut);font-size:10px;font-weight:700}
+.ncs-vc-quickbar select{height:32px;min-width:130px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.ncs-vc-quickbar button{min-height:32px;font-size:11px}
+.ncs-vc-save-state{margin:0 0 0 auto;min-height:0}
+.ncs-vc-preview-stage{display:grid;place-items:center;min-height:230px;padding:12px;border-radius:10px;background:linear-gradient(145deg,#e4e9ee,#f5f7f9);overflow:hidden}
+.ncs-vc-card{width:min(680px,100%);touch-action:none}
+.ncs-vc-card-shape{z-index:0}
+.ncs-vc-card-inner{position:relative;z-index:1;display:block;padding:0;overflow:hidden}
+.ncs-vc-item{position:absolute;z-index:1;max-width:43%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere;line-height:1.18}
+.ncs-vc-item:active{cursor:grabbing}.ncs-vc-item:focus-visible{outline:1px dashed var(--nvc-accent);outline-offset:2px}
+.ncs-vc-logo-item{width:9%;max-width:9%;height:18%;display:grid;place-items:center}
+.ncs-vc-logo-item img{width:100%;height:100%;object-fit:contain;border-radius:8px;background:#fff;padding:2px;box-sizing:border-box}
+.ncs-vc-company-item{max-width:45%;font-size:clamp(11px,1.8vw,18px);font-weight:800}
+.ncs-vc-tagline-item{max-width:45%;font-size:clamp(7px,1vw,10px);opacity:.82}
+.ncs-vc-owner-item{max-width:43%;font-size:clamp(13px,2.4vw,24px);font-weight:800}
+.ncs-vc-role-item{font-size:clamp(8px,1.2vw,12px);font-weight:750;color:var(--nvc-accent)}
+.ncs-vc-contact-item,.ncs-vc-detail-item{max-width:42%;font-size:clamp(6px,1vw,10px)}
+.ncs-vc-detail-item{color:var(--nvc-accent)}
+.ncs-vc-rule{position:absolute;left:5%;right:5%;top:49%;height:1px;margin:0;pointer-events:none;background:color-mix(in srgb,var(--nvc-text) 30%,transparent)}
+.ncs-vc-classic{background:#fff;color:var(--nvc-primary);border:1px solid color-mix(in srgb,var(--nvc-primary) 18%,white)}
+.ncs-vc-classic .ncs-vc-card-shape{left:0;right:auto;top:0;width:3%;height:100%;transform:none;background:var(--nvc-accent);border:0}
+.ncs-vc-classic .ncs-vc-rule,.ncs-vc-minimal .ncs-vc-rule,.ncs-vc-grid .ncs-vc-rule{background:color-mix(in srgb,var(--nvc-primary) 24%,white)}
+.ncs-vc-minimal{background:#fff;color:var(--nvc-primary);border:1px solid color-mix(in srgb,var(--nvc-primary) 18%,white)}
+.ncs-vc-minimal .ncs-vc-card-shape{top:auto;bottom:0;left:0;right:0;width:100%;height:4px;transform:none;background:var(--nvc-accent);border:0}
+.ncs-vc-split .ncs-vc-card-shape{left:0;right:auto;top:0;width:29%;height:100%;transform:none;background:var(--nvc-accent);border:0;opacity:.92}
+.ncs-vc-split .ncs-vc-logo-item{z-index:2}
+.ncs-vc-grid{background:color-mix(in srgb,var(--nvc-accent) 9%,white);color:var(--nvc-primary);border:1px solid color-mix(in srgb,var(--nvc-accent) 30%,white)}
+.ncs-vc-grid .ncs-vc-card-shape{inset:0;width:auto;height:auto;transform:none;border:0;opacity:.12;background-image:linear-gradient(var(--nvc-accent) 1px,transparent 1px),linear-gradient(90deg,var(--nvc-accent) 1px,transparent 1px);background-size:20px 20px}
+.ncs-vc-night{background:color-mix(in srgb,var(--nvc-primary) 88%,#000);color:var(--nvc-text)}
+.ncs-vc-night .ncs-vc-card-shape{right:-20%;top:-75%;width:65%;height:230%;transform:rotate(30deg);background:linear-gradient(160deg,var(--nvc-accent),transparent 68%);border:0}
+.ncs-vc-portrait .ncs-vc-item{max-width:83%;font-size:clamp(8px,1.5vw,13px)}
+.ncs-vc-portrait .ncs-vc-company-item{max-width:67%;font-size:clamp(10px,2vw,16px)}
+.ncs-vc-portrait .ncs-vc-owner-item{font-size:clamp(14px,2.5vw,21px)}
+.ncs-vc-portrait .ncs-vc-logo-item{width:16%;max-width:16%;height:11%}
+.ncs-vc-customize{margin-top:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.ncs-vc-customize summary{padding:11px 13px;color:var(--ink);font-weight:700;font-size:12px;cursor:pointer}
+.ncs-vc-controls{padding:0 13px 13px;border:0;background:transparent}
+.ncs-vc-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+.ncs-vc-detail-row{display:grid;grid-template-columns:minmax(70px,.7fr) minmax(110px,1.3fr) 34px;gap:6px;margin:6px 0}
+.ncs-vc-detail-row input{height:34px;min-width:0;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+.ncs-vc-detail-row button{min-height:34px;padding:0}
+.ncs-vc-extra{margin:8px 0 13px}.ncs-vc-extra h3{font-size:12px;margin:0 0 6px;color:var(--ink)}
+.ncs-vc-export-actions{margin-top:10px}.ncs-vc-print-hint{margin:7px 0 0}
+@media(max-width:680px){.ncs-vc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.ncs-vc-quickbar{align-items:stretch}.ncs-vc-save-state{width:100%;margin:0}.ncs-vc-preview-stage{min-height:170px;padding:8px}.ncs-vc-maker-head{align-items:flex-start}}
+@media(max-width:420px){.ncs-vc-fields{grid-template-columns:1fr}.ncs-vc-compact{padding:10px}.ncs-vc-quickbar label{flex:1}.ncs-vc-quickbar select{min-width:0;width:100%}}
+@media print{body.ncs-vc-print .ncs-vc-card-inner{padding:0}body.ncs-vc-print .ncs-vc-company-item{font-size:9pt}body.ncs-vc-print .ncs-vc-tagline-item{font-size:5.3pt}body.ncs-vc-print .ncs-vc-owner-item{font-size:11pt}body.ncs-vc-print .ncs-vc-role-item{font-size:6.3pt}body.ncs-vc-print .ncs-vc-contact-item,body.ncs-vc-print .ncs-vc-detail-item{font-size:5.8pt}body.ncs-vc-print .ncs-vc-portrait .ncs-vc-owner-item{font-size:10pt}}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F766E"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <script src="native-bridge.js"></script><script src="social-login.js"></script><script src="config.js"></script>
@@ -10887,10 +10937,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.55';
-  UPC.unshift({v:'11.30.55',s:'Done',t:['Add a bilingual, customizable NCS visiting card in More with the shop’s name, owner, services and contact details prefilled','Save card edits with app data and allow logo upload, color/layout choices, vCard contact export and A4 print sheets']});
-  VERS.unshift({v:'11.30.55',d:'2026-12-25',t:'NCS Visiting Card Maker',by:'Codex',n:['Adapt the supplied React mockup to the app’s existing JavaScript UI and NCS shop branding','Prefill English or Bengali shop details and save edits with app data','Customize templates, orientation, colors and logo; print 10 landscape or 9 portrait standard cards on A4','Export a vCard contact file and portable card JSON']});
-  BUGS.unshift({d:'2026-12-25 22:31 (UTC+6)',v:'11.30.55',w:'Codex',a:'The supplied visiting-card editor was a generic React mockup with sample branding, JSON-only export and no host-app persistence',b:'The NCS app uses modular browser JavaScript and has no React/TypeScript build for this component',c:'Port the editor to the app’s native module pattern, prefill NCS shop data, store edits in app state, and add standard A4 card printing and vCard export'});
+  APP_VERSION='11.30.56';
+  UPC.unshift({v:'11.30.56',s:'Done',t:['Add six compact NCS-themed visiting card templates with extra editable text and contact fields','Make every card element draggable, keyboard movable, saved, and printable at its arranged position']});
+  VERS.unshift({v:'11.30.56',d:'2026-12-25',t:'Visiting Card Customization',by:'Codex',n:['Add six app-colored card templates and compact the More-tab editor into a single expandable card','Add website, WhatsApp, social handle and up to eight editable extra detail lines','Allow each card element to be positioned by touch or mouse and nudged by keyboard; persist the layout and use it for A4 printing']});
+  BUGS.unshift({d:'2026-12-25 22:40 (UTC+6)',v:'11.30.56',w:'Codex',a:'The visiting card editor occupied a large two-column area, had only three templates, and offered no extra user-defined details or free placement',b:'The editor rendered all controls beside the card and used a fixed flex layout with no persisted positions',c:'Compact the More-tab tool into a card with collapsed customization, add six NCS-colored templates and extra fields, and let users drag or keyboard-nudge card elements with saved positions'});
   UPC.unshift({v:'11.30.54',s:'Done',t:['Right-align the invoice owner and contact block at a fixed right column','Move the proprietor line to the right-aligned owner/contact block in A4 PDF exports']});
   VERS.unshift({v:'11.30.54',d:'2026-12-25',t:'Right-Aligned Invoice Header',by:'Codex',n:['Give the invoice proprietor, mobile and email a consistent right-aligned column at the page margin','Place the A4 PDF proprietor line with the phone and email details on the right']});
   BUGS.unshift({d:'2026-12-25 12:30 (UTC+6)',v:'11.30.54',w:'Codex',a:'The proprietor line in A4 PDF invoices was left aligned, and the invoice contact block had no fixed right column',b:'The PDF canvas placed proprietor text at the shop-name x coordinate, while the HTML contact flex item sized to its content',c:'Draw the proprietor line at the right edge and reserve a fixed right-aligned contact column in the invoice layout'});
@@ -11386,152 +11436,65 @@ document.addEventListener('click', async function (event) {
 var _ncsVcData=null,_ncsVcBound=false,_ncsVcUiLang='';
 function ncsVcDefaults(lang){
   lang=lang==='bn'?'bn':'en';
-  return {
-    template:'modern',orientation:'landscape',language:lang,
-    company:lang==='bn'?SHOP_BN:SHOP_EN,
-    owner:lang==='bn'?SHOP_PROP_BN:SHOP_PROP_EN,
-    role:lang==='bn'?'স্বত্বাধিকারী':'Proprietor',
-    tagline:lang==='bn'?SHOP_TAGLINE_BN:SHOP_TAGLINE_EN,
-    phone:lang==='bn'?toBnNum(SHOP_PHONES):SHOP_PHONES,
-    email:SHOP_EMAIL,address:lang==='bn'?SHOP_ADDR_BN:SHOP_ADDR_EN,
-    primary:'#10243a',accent:'#0f766e',text:'#f8fafc',logoData:''
-  };
+  return {template:'signature',orientation:'landscape',language:lang,
+    company:lang==='bn'?SHOP_BN:SHOP_EN,owner:lang==='bn'?SHOP_PROP_BN:SHOP_PROP_EN,
+    role:lang==='bn'?'স্বত্বাধিকারী':'Proprietor',tagline:lang==='bn'?SHOP_TAGLINE_BN:SHOP_TAGLINE_EN,
+    phone:lang==='bn'?toBnNum(SHOP_PHONES):SHOP_PHONES,email:SHOP_EMAIL,
+    address:lang==='bn'?SHOP_ADDR_BN:SHOP_ADDR_EN,website:'',whatsapp:'',social:'',details:[],
+    primary:'#10243a',accent:'#0f766e',text:'#f8fafc',logoData:'',positions:{}};
 }
 function ncsVcClean(data){
   var base=ncsVcDefaults(data&&data.language||S.lang),out=Object.assign(base,data||{});
-  if(!['modern','classic','minimal'].includes(out.template))out.template='modern';
+  if(!['signature','classic','minimal','split','grid','night'].includes(out.template))out.template='signature';
   if(!['landscape','portrait'].includes(out.orientation))out.orientation='landscape';
   ['primary','accent','text'].forEach(function(k){if(!/^#[0-9a-f]{6}$/i.test(out[k]))out[k]=base[k]});
   if(typeof out.logoData!=='string'||!/^data:image\/(png|jpeg|webp);base64,/i.test(out.logoData))out.logoData='';
-  return out;
+  out.details=Array.isArray(out.details)?out.details.slice(0,8).map(function(x){return {label:String(x&&x.label||'').slice(0,32),value:String(x&&x.value||'').slice(0,100)}}):[];
+  out.positions=out.positions&&typeof out.positions==='object'?out.positions:{};return out;
 }
 function ncsVcCardMarkup(data,printCard){
-  var orientation=data.orientation==='portrait'?'portrait':'landscape';
-  var contacts=[];
-  if(data.phone)contacts.push('<span><i aria-hidden="true">☎</i><bdi>'+esc(data.phone)+'</bdi></span>');
-  if(data.email)contacts.push('<span><i aria-hidden="true">✉</i><bdi>'+esc(data.email)+'</bdi></span>');
-  if(data.address)contacts.push('<span><i aria-hidden="true">⌖</i><bdi>'+esc(data.address)+'</bdi></span>');
-  return '<article class="ncs-vc-card ncs-vc-'+esc(data.template)+' ncs-vc-'+orientation+(printCard?' ncs-vc-print-card':'')+'" style="--nvc-primary:'+esc(data.primary)+';--nvc-accent:'+esc(data.accent)+';--nvc-text:'+esc(data.text)+'" aria-label="'+esc(data.company)+' visiting card">'+
-    '<div class="ncs-vc-card-shape" aria-hidden="true"></div><div class="ncs-vc-card-inner">'+
-      '<div class="ncs-vc-brand"><img src="'+esc(data.logoData||'icon-192.png')+'" alt=""><div><strong dir="auto">'+esc(data.company||lb('Your shop name','আপনার দোকানের নাম'))+'</strong><small dir="auto">'+esc(data.tagline||'')+'</small></div></div>'+
-      '<div class="ncs-vc-rule" aria-hidden="true"></div>'+
-      '<div class="ncs-vc-details"><div class="ncs-vc-owner"><strong dir="auto">'+esc(data.owner||'')+'</strong><small dir="auto">'+esc(data.role||'')+'</small></div><div class="ncs-vc-contacts">'+contacts.join('')+'</div></div>'+
-    '</div></article>';
+  var positions=data.positions||{},orientation=data.orientation==='portrait'?'portrait':'landscape';
+  var defaults=orientation==='portrait'?{logo:[8,5],company:[26,7],tagline:[8,21],owner:[8,38],role:[8,49],phone:[8,62],email:[8,70],address:[8,78],website:[8,86],whatsapp:[8,92],social:[8,97]}:{logo:[5,9],company:[16,11],tagline:[16,30],owner:[6,58],role:[6,70],phone:[54,55],email:[54,66],address:[54,77],website:[54,86],whatsapp:[54,92],social:[54,97]};
+  function item(key,content,cls){var p=positions[key],xy=p&&Number.isFinite(+p.x)&&Number.isFinite(+p.y)?[+p.x,+p.y]:defaults[key];if(!xy&&key.indexOf('detail-')===0){var idx=+key.slice(7);xy=orientation==='portrait'?[8,88+idx*4]:[54,86+idx*4]}if(!xy)xy=[7,90];return '<div class="ncs-vc-item '+(cls||'')+'" data-vc-item="'+esc(key)+'" tabindex="0" style="left:'+xy[0]+'%;top:'+xy[1]+'%">'+content+'</div>'}
+  var details=(data.details||[]).filter(function(x){return x.label||x.value}).map(function(x,i){return item('detail-'+i,'<span><b>'+esc(x.label)+'</b> '+esc(x.value)+'</span>','ncs-vc-detail-item')}).join('');
+  return '<article class="ncs-vc-card ncs-vc-'+esc(data.template)+' ncs-vc-'+orientation+(printCard?' ncs-vc-print-card':'')+'" style="--nvc-primary:'+esc(data.primary)+';--nvc-accent:'+esc(data.accent)+';--nvc-text:'+esc(data.text)+'" aria-label="'+esc(data.company)+' visiting card"><div class="ncs-vc-card-shape" aria-hidden="true"></div><div class="ncs-vc-card-inner">'+
+    item('logo','<img src="'+esc(data.logoData||'icon-192.png')+'" alt="">','ncs-vc-logo-item')+
+    item('company','<strong dir="auto">'+esc(data.company||lb('Your shop name','আপনার দোকানের নাম'))+'</strong>','ncs-vc-company-item')+
+    item('tagline','<small dir="auto">'+esc(data.tagline||'')+'</small>','ncs-vc-tagline-item')+
+    item('owner','<strong dir="auto">'+esc(data.owner||'')+'</strong>','ncs-vc-owner-item')+
+    item('role','<small dir="auto">'+esc(data.role||'')+'</small>','ncs-vc-role-item')+
+    item('phone','<bdi>☎ '+esc(data.phone||'')+'</bdi>','ncs-vc-contact-item')+
+    item('email','<bdi>✉ '+esc(data.email||'')+'</bdi>','ncs-vc-contact-item')+
+    item('address','<bdi>⌖ '+esc(data.address||'')+'</bdi>','ncs-vc-contact-item')+
+    item('website','<bdi>⌘ '+esc(data.website||'')+'</bdi>','ncs-vc-contact-item')+
+    item('whatsapp','<bdi>◉ '+esc(data.whatsapp||'')+'</bdi>','ncs-vc-contact-item')+
+    item('social','<bdi>◎ '+esc(data.social||'')+'</bdi>','ncs-vc-contact-item')+details+'<div class="ncs-vc-rule" aria-hidden="true"></div></div></article>';
 }
 function renderNcsVisitingCard(){
-  var host=$('visitingCardMaker');if(!host||!_ncsVcData)return;
-  var d=_ncsVcData;
-  var fields=[
-    ['company',lb('Shop name','দোকানের নাম'),80],['owner',lb('Owner name','মালিকের নাম'),70],['role',lb('Role','পদবি'),40],
-    ['tagline',lb('Services / tagline','সেবা / ট্যাগলাইন'),140],['phone',lb('Phone numbers','ফোন নম্বর'),55],
-    ['email',lb('Email','ইমেইল'),90],['address',lb('Address','ঠিকানা'),100]
-  ];
-  host.innerHTML='<article class="card ncs-vc-maker">'+
-    '<header class="ncs-vc-maker-head"><div><span class="ncs-vc-eyebrow">'+lb('SHOP BRANDING','দোকানের পরিচিতি')+'</span><h2 id="visitingCardHeading">'+lb('Visiting Card Maker','ভিজিটিং কার্ড ডিজাইন')+'</h2><p>'+lb('A ready-to-edit NCS shop card. Changes save with your app data.','NCS দোকানের প্রস্তুত কার্ড। পরিবর্তন অ্যাপের তথ্যের সাথে সংরক্ষিত হবে।')+'</p></div><div class="ncs-vc-head-actions"><button type="button" class="ghost" data-vc-action="reset">'+lb('Reset shop design','দোকানের ডিজাইন ফিরিয়ে নিন')+'</button></div></header>'+
-    '<div class="ncs-vc-layout"><section class="ncs-vc-controls" aria-label="'+lb('Card customization','কার্ড কাস্টমাইজ')+'">'+
-      '<div class="ncs-vc-form-section"><h3>'+lb('Shop details','দোকানের তথ্য')+'</h3><div class="ncs-vc-locale-actions"><button type="button" class="ghost" data-vc-action="preset-en">'+lb('English details','ইংরেজি তথ্য')+'</button><button type="button" class="ghost" data-vc-action="preset-bn">'+lb('Bangla details','বাংলা তথ্য')+'</button></div>'+fields.map(function(f){return '<label>'+f[1]+'<input data-vc-field="'+f[0]+'" maxlength="'+f[2]+'" value="'+esc(d[f[0]]||'')+'"'+(f[0]==='email'?' type="email" autocomplete="email"':f[0]==='phone'?' type="tel" autocomplete="tel"':' type="text"')+'></label>'}).join('')+'</div>'+
-      '<div class="ncs-vc-form-section"><h3>'+lb('Design','ডিজাইন')+'</h3><label>'+lb('Layout','লেআউট')+'<select data-vc-field="template"><option value="modern"'+(d.template==='modern'?' selected':'')+'>'+lb('NCS Modern','NCS মডার্ন')+'</option><option value="classic"'+(d.template==='classic'?' selected':'')+'>'+lb('Classic','ক্লাসিক')+'</option><option value="minimal"'+(d.template==='minimal'?' selected':'')+'>'+lb('Minimal','মিনিমাল')+'</option></select></label><label>'+lb('Card direction','কার্ডের দিক')+'<select data-vc-field="orientation"><option value="landscape"'+(d.orientation==='landscape'?' selected':'')+'>'+lb('Landscape','আড়াআড়ি')+'</option><option value="portrait"'+(d.orientation==='portrait'?' selected':'')+'>'+lb('Portrait','লম্বা')+'</option></select></label><div class="ncs-vc-colors">'+[['primary',lb('Background','ব্যাকগ্রাউন্ড')],['accent',lb('Accent','অ্যাকসেন্ট')],['text',lb('Text','লেখা')]].map(function(x){return '<label>'+x[1]+'<input type="color" data-vc-field="'+x[0]+'" value="'+esc(d[x[0]])+'"></label>'}).join('')+'</div><div class="ncs-vc-logo-tools"><label class="ghost ncs-vc-upload">'+lb('Upload logo','লোগো দিন')+'<input type="file" data-vc-logo accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="ghost" data-vc-action="clear-logo">'+lb('Use NCS logo','NCS লোগো ব্যবহার করুন')+'</button></div></div>'+
-      '<p class="ncs-vc-save-state" data-vc-status role="status">'+lb('Saved with app data','অ্যাপের তথ্যের সাথে সংরক্ষিত')+'</p></section>'+
-      '<section class="ncs-vc-preview" aria-label="'+lb('Live card preview','কার্ডের নমুনা')+'"><div class="ncs-vc-preview-title"><div><h3>'+lb('Live preview','লাইভ প্রিভিউ')+'</h3><span>'+lb('Standard business card · 3.5 × 2 in','স্ট্যান্ডার্ড ভিজিটিং কার্ড · ৩.৫ × ২ ইঞ্চি')+'</span></div></div><div class="ncs-vc-preview-stage" data-vc-preview>'+ncsVcCardMarkup(d,false)+'</div><div class="ncs-vc-export-actions"><button type="button" class="go" data-vc-action="print">'+lb('Print A4 sheet','A4 শিট প্রিন্ট')+'</button><button type="button" class="ghost" data-vc-action="vcard">'+lb('Download contact','কন্টাক্ট ডাউনলোড')+'</button><button type="button" class="ghost" data-vc-action="json">'+lb('Export design JSON','ডিজাইন JSON এক্সপোর্ট')+'</button></div><p class="ncs-vc-print-hint">'+lb('Prints 10 landscape cards or 9 portrait cards on A4.','A4-এ ১০টি আড়াআড়ি বা ৯টি লম্বা কার্ড প্রিন্ট হবে।')+'</p></section></div></article>';
+  var host=$('visitingCardMaker');if(!host||!_ncsVcData)return;var d=_ncsVcData;
+  var fields=[['company',lb('Shop name','দোকানের নাম'),80],['owner',lb('Owner name','মালিকের নাম'),70],['role',lb('Role / title','পদবি'),40],['tagline',lb('Services / tagline','সেবা / ট্যাগলাইন'),140],['phone',lb('Phone numbers','ফোন নম্বর'),70],['email',lb('Email','ইমেইল'),90],['address',lb('Address','ঠিকানা'),120],['website',lb('Website','ওয়েবসাইট'),90],['whatsapp',lb('WhatsApp','হোয়াটসঅ্যাপ'),50],['social',lb('Social handle','সোশ্যাল হ্যান্ডেল'),70]];
+  var options=[['signature','NCS Signature'],['classic','NCS Classic'],['minimal','NCS Minimal'],['split','NCS Split'],['grid','NCS Grid'],['night','NCS Night']];
+  host.innerHTML='<article class="card ncs-vc-maker"><header class="ncs-vc-maker-head"><div><span class="ncs-vc-eyebrow">'+lb('SHOP BRANDING','দোকানের পরিচিতি')+'</span><h2 id="visitingCardHeading">'+lb('Visiting Card Maker','ভিজিটিং কার্ড ডিজাইন')+'</h2><p>'+lb('NCS shop card · drag items to arrange','NCS দোকানের কার্ড · টেনে তথ্য সাজান')+'</p></div><button type="button" class="ghost" data-vc-action="reset">'+lb('Reset design','ডিজাইন রিসেট')+'</button></header>'+
+    '<div class="ncs-vc-compact"><div class="ncs-vc-quickbar"><label>'+lb('Template','টেমপ্লেট')+'<select data-vc-field="template">'+options.map(function(x){return '<option value="'+x[0]+'"'+(d.template===x[0]?' selected':'')+'>'+lb(x[1],x[1])+'</option>'}).join('')+'</select></label><label>'+lb('Direction','দিক')+'<select data-vc-field="orientation"><option value="landscape"'+(d.orientation==='landscape'?' selected':'')+'>'+lb('Landscape','আড়াআড়ি')+'</option><option value="portrait"'+(d.orientation==='portrait'?' selected':'')+'>'+lb('Portrait','লম্বা')+'</option></select></label><button type="button" class="ghost" data-vc-action="reset-layout">'+lb('Reset positions','অবস্থান রিসেট')+'</button><span class="ncs-vc-save-state" data-vc-status role="status">'+lb('Saved with app data','অ্যাপের তথ্যের সাথে সংরক্ষিত')+'</span></div>'+
+    '<div class="ncs-vc-preview-stage" data-vc-preview>'+ncsVcCardMarkup(d,false)+'</div><div class="ncs-vc-export-actions"><button type="button" class="go" data-vc-action="print">'+lb('Print A4 sheet','A4 শিট প্রিন্ট')+'</button><button type="button" class="ghost" data-vc-action="vcard">'+lb('Download contact','কন্টাক্ট ডাউনলোড')+'</button><button type="button" class="ghost" data-vc-action="json">'+lb('Export design JSON','ডিজাইন JSON এক্সপোর্ট')+'</button></div><details class="ncs-vc-customize"><summary>'+lb('Edit shop details, extra text and colors','দোকানের তথ্য, অতিরিক্ত লেখা ও রং সম্পাদনা')+'</summary><div class="ncs-vc-controls"><div class="ncs-vc-locale-actions"><button type="button" class="ghost" data-vc-action="preset-en">'+lb('English details','ইংরেজি তথ্য')+'</button><button type="button" class="ghost" data-vc-action="preset-bn">'+lb('Bangla details','বাংলা তথ্য')+'</button></div><div class="ncs-vc-fields">'+fields.map(function(f){return '<label>'+f[1]+'<input data-vc-field="'+f[0]+'" maxlength="'+f[2]+'" value="'+esc(d[f[0]]||'')+'"'+(f[0]==='email'?' type="email" autocomplete="email"':f[0]==='phone'||f[0]==='whatsapp'?' type="tel"':' type="text"')+'></label>'}).join('')+'</div><div class="ncs-vc-extra"><h3>'+lb('Additional details','অতিরিক্ত তথ্য')+'</h3><div data-vc-details>'+((d.details||[]).map(function(x,i){return '<div class="ncs-vc-detail-row"><input aria-label="'+lb('Detail label','তথ্যের নাম')+'" data-vc-detail="label" data-vc-index="'+i+'" maxlength="32" placeholder="'+lb('Label','নাম')+'" value="'+esc(x.label)+'"><input aria-label="'+lb('Detail text','তথ্যের লেখা')+'" data-vc-detail="value" data-vc-index="'+i+'" maxlength="100" placeholder="'+lb('Text','লেখা')+'" value="'+esc(x.value)+'"><button type="button" class="ghost" data-vc-action="remove-detail" data-vc-index="'+i+'" aria-label="'+lb('Remove detail','তথ্য মুছুন')+'">×</button></div>'}).join(''))+'</div><button type="button" class="ghost" data-vc-action="add-detail">'+lb('+ Add a text line','+ নতুন তথ্য যোগ')+'</button></div><div class="ncs-vc-colors">'+[['primary',lb('Main color','মূল রং')],['accent',lb('Accent','অ্যাকসেন্ট')],['text',lb('Text color','লেখার রং')]].map(function(x){return '<label>'+x[1]+'<input type="color" data-vc-field="'+x[0]+'" value="'+esc(d[x[0]])+'"></label>'}).join('')+'</div><div class="ncs-vc-logo-tools"><label class="ghost ncs-vc-upload">'+lb('Upload logo','লোগো দিন')+'<input type="file" data-vc-logo accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="ghost" data-vc-action="clear-logo">'+lb('Use NCS logo','NCS লোগো ব্যবহার করুন')+'</button></div></div></details><p class="ncs-vc-print-hint">'+lb('A4 sheet: 10 landscape cards or 9 portrait cards. Drag any item; saved positions apply to print too.','A4 শিট: ১০টি আড়াআড়ি বা ৯টি লম্বা কার্ড। যেকোনো তথ্য টানুন; প্রিন্টেও অবস্থান থাকবে।')+'</p></div></article>';
   _ncsVcUiLang=S.lang;
 }
-function ncsVcPersist(){
-  if(!_ncsVcData)return;
-  clearTimeout(ncsVcPersist.timer);
-  var status=$('visitingCardMaker')&&$('visitingCardMaker').querySelector('[data-vc-status]');
-  if(status)status.textContent=lb('Saving…','সংরক্ষণ হচ্ছে…');
-  ncsVcPersist.timer=setTimeout(function(){
-    S.visitingCard=Object.assign({},_ncsVcData);
-    Promise.resolve(save()).then(function(ok){if(status)status.textContent=ok?lb('Saved with app data','অ্যাপের তথ্যের সাথে সংরক্ষিত'):lb('Could not save changes','পরিবর্তন সংরক্ষণ হয়নি')}).catch(function(){if(status)status.textContent=lb('Could not save changes','পরিবর্তন সংরক্ষণ হয়নি')});
-  },450);
-}
-function ncsVcUpdatePreview(){
-  var host=$('visitingCardMaker'),target=host&&host.querySelector('[data-vc-preview]');
-  if(target)target.innerHTML=ncsVcCardMarkup(_ncsVcData,false);
-  ncsVcPersist();
-}
-function ncsVcUsePreset(lang){
-  var base=ncsVcDefaults(lang);
-  ['template','orientation','primary','accent','text','logoData'].forEach(function(k){base[k]=_ncsVcData[k]});
-  _ncsVcData=base;renderNcsVisitingCard();ncsVcPersist();
-}
-function ncsVcDownload(filename,type,body){
-  var blob=new Blob([body],{type:type}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500);
-}
-function ncsVcCanExport(){
-  var d=_ncsVcData;
-  if(!String(d.company||'').trim()||!String(d.owner||'').trim()){
-    if(typeof toast==='function')toast(lb('Add the shop and owner names before exporting.','এক্সপোর্টের আগে দোকান ও মালিকের নাম দিন।'));
-    return false;
-  }
-  if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.email).trim())){
-    if(typeof toast==='function')toast(lb('Enter a valid email address.','সঠিক ইমেইল ঠিকানা দিন।'));
-    return false;
-  }
-  return true;
-}
-function ncsVcVcard(){
-  if(!ncsVcCanExport())return;
-  var d=_ncsVcData;
-  function field(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')}
-  var rows=['BEGIN:VCARD','VERSION:3.0','FN:'+field(d.owner),'ORG:'+field(d.company),'TITLE:'+field(d.role)];
-  String(d.phone||'').replace(/[০-৯]/g,function(ch){return String('০১২৩৪৫৬৭৮৯'.indexOf(ch))}).split(/[,;]+/).map(function(x){return x.trim()}).filter(Boolean).forEach(function(x){rows.push('TEL;TYPE=WORK,CELL:'+field(x))});
-  if(d.email)rows.push('EMAIL;TYPE=WORK:'+field(d.email));
-  if(d.address)rows.push('ADR;TYPE=WORK:;;'+field(d.address));
-  rows.push('END:VCARD');
-  ncsVcDownload('NCS-Contact.vcf','text/vcard;charset=utf-8','\uFEFF'+rows.join('\r\n'));
-}
-function ncsVcPrint(){
-  if(!ncsVcCanExport())return;
-  var area=$('visitingCardPrintArea');if(!area)return;
-  var portrait=_ncsVcData.orientation==='portrait',copies=portrait?9:10;
-  area.className='ncs-vc-print-area '+(portrait?'ncs-vc-sheet-portrait':'ncs-vc-sheet-landscape');
-  area.innerHTML=Array.from({length:copies},function(){return ncsVcCardMarkup(_ncsVcData,true)}).join('');
-  area.hidden=false;document.body.classList.add('ncs-vc-print');
-  var cleanup=function(){document.body.classList.remove('ncs-vc-print');area.hidden=true;area.innerHTML='';window.removeEventListener('afterprint',cleanup)};
-  window.addEventListener('afterprint',cleanup);
-  try{window.print()}catch(e){cleanup();if(typeof toast==='function')toast(lb('Could not open printing.','প্রিন্ট চালু করা যায়নি।'))}
-}
-function ncsVcLogo(file){
-  if(!file)return;
-  if(file.size>5*1024*1024){if(typeof toast==='function')toast(lb('Choose an image smaller than 5 MB.','৫ এমবির কম ছবি নির্বাচন করুন।'));return}
-  var url=URL.createObjectURL(file),image=new Image();
-  image.onload=function(){
-    URL.revokeObjectURL(url);
-    var canvas=document.createElement('canvas'),scale=Math.min(1,320/Math.max(image.width,image.height));
-    canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
-    var ctx=canvas.getContext('2d');if(!ctx)return;
-    if(file.type!=='image/png'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)}
-    ctx.drawImage(image,0,0,canvas.width,canvas.height);
-    var data=canvas.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.82);
-    if(data.length>360000)data=canvas.toDataURL('image/jpeg',.68);
-    _ncsVcData.logoData=data;ncsVcUpdatePreview();
-  };
-  image.onerror=function(){URL.revokeObjectURL(url);if(typeof toast==='function')toast(lb('That image could not be opened.','ছবিটি খোলা যায়নি।'))};
-  image.src=url;
-}
-function initVisitingCardMaker(){
-  var section=$('visitingCardSection'),host=$('visitingCardMaker');if(!section||!host)return;
-  if(typeof isA==='function'&&!isA()){section.hidden=true;return}
-  section.hidden=false;
-  if(!_ncsVcData)_ncsVcData=ncsVcClean(S.visitingCard||ncsVcDefaults(S.lang));
-  if(!_ncsVcBound){
-    _ncsVcBound=true;
-    host.addEventListener('input',function(e){var field=e.target.closest('[data-vc-field]');if(!field)return;_ncsVcData[field.dataset.vcField]=field.value;ncsVcUpdatePreview()});
-    host.addEventListener('change',function(e){var file=e.target.closest('[data-vc-logo]');if(file&&file.files&&file.files[0])ncsVcLogo(file.files[0])});
-    host.addEventListener('click',function(e){var btn=e.target.closest('[data-vc-action]');if(!btn)return;var action=btn.dataset.vcAction;
-      if(action==='preset-en'||action==='preset-bn'){ncsVcUsePreset(action==='preset-bn'?'bn':'en');return}
-      if(action==='reset'){_ncsVcData=ncsVcDefaults(S.lang);renderNcsVisitingCard();ncsVcPersist();return}
-      if(action==='clear-logo'){_ncsVcData.logoData='';ncsVcUpdatePreview();return}
-      if(action==='print'){ncsVcPrint();return}
-      if(action==='vcard'){ncsVcVcard();return}
-      if(action==='json'){ncsVcDownload('NCS-Visiting-Card.json','application/json;charset=utf-8',JSON.stringify(_ncsVcData,null,2))}
-    });
-  }
-  if(_ncsVcUiLang!==S.lang)renderNcsVisitingCard();
-  else if(!host.querySelector('[data-vc-preview]'))renderNcsVisitingCard();
-}
+function ncsVcPersist(){if(!_ncsVcData)return;clearTimeout(ncsVcPersist.timer);var status=$('visitingCardMaker')&&$('visitingCardMaker').querySelector('[data-vc-status]');if(status)status.textContent=lb('Saving…','সংরক্ষণ হচ্ছে…');ncsVcPersist.timer=setTimeout(function(){S.visitingCard=Object.assign({},_ncsVcData);Promise.resolve(save()).then(function(ok){if(status)status.textContent=ok?lb('Saved with app data','অ্যাপের তথ্যের সাথে সংরক্ষিত'):lb('Could not save changes','পরিবর্তন সংরক্ষণ হয়নি')}).catch(function(){if(status)status.textContent=lb('Could not save changes','পরিবর্তন সংরক্ষণ হয়নি')})},450)}
+function ncsVcUpdatePreview(){var host=$('visitingCardMaker'),target=host&&host.querySelector('[data-vc-preview]');if(target)target.innerHTML=ncsVcCardMarkup(_ncsVcData,false);ncsVcPersist()}
+function ncsVcUsePreset(lang){var base=ncsVcDefaults(lang);['template','orientation','primary','accent','text','logoData','website','whatsapp','social','details','positions'].forEach(function(k){base[k]=_ncsVcData[k]});_ncsVcData=base;renderNcsVisitingCard();ncsVcPersist()}
+function ncsVcDownload(filename,type,body){var blob=new Blob([body],{type:type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500)}
+function ncsVcCanExport(){var d=_ncsVcData;if(!String(d.company||'').trim()||!String(d.owner||'').trim()){if(typeof toast==='function')toast(lb('Add the shop and owner names before exporting.','এক্সপোর্টের আগে দোকান ও মালিকের নাম দিন।'));return false}if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.email).trim())){if(typeof toast==='function')toast(lb('Enter a valid email address.','সঠিক ইমেইল ঠিকানা দিন।'));return false}return true}
+function ncsVcVcard(){if(!ncsVcCanExport())return;var d=_ncsVcData;function field(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')}var rows=['BEGIN:VCARD','VERSION:3.0','FN:'+field(d.owner),'ORG:'+field(d.company),'TITLE:'+field(d.role)];String(d.phone||'').replace(/[০-৯]/g,function(ch){return String('০১২৩৪৫৬৭৮৯'.indexOf(ch))}).split(/[,;]+/).map(function(x){return x.trim()}).filter(Boolean).forEach(function(x){rows.push('TEL;TYPE=WORK,CELL:'+field(x))});if(d.email)rows.push('EMAIL;TYPE=WORK:'+field(d.email));if(d.address)rows.push('ADR;TYPE=WORK:;;'+field(d.address));if(d.website)rows.push('URL:'+field(d.website));rows.push('END:VCARD');ncsVcDownload('NCS-Contact.vcf','text/vcard;charset=utf-8','\uFEFF'+rows.join('\r\n'))}
+function ncsVcPrint(){if(!ncsVcCanExport())return;var area=$('visitingCardPrintArea');if(!area)return;var portrait=_ncsVcData.orientation==='portrait',copies=portrait?9:10;area.className='ncs-vc-print-area '+(portrait?'ncs-vc-sheet-portrait':'ncs-vc-sheet-landscape');area.innerHTML=Array.from({length:copies},function(){return ncsVcCardMarkup(_ncsVcData,true)}).join('');area.hidden=false;document.body.classList.add('ncs-vc-print');var cleanup=function(){document.body.classList.remove('ncs-vc-print');area.hidden=true;area.innerHTML='';window.removeEventListener('afterprint',cleanup)};window.addEventListener('afterprint',cleanup);try{window.print()}catch(e){cleanup();if(typeof toast==='function')toast(lb('Could not open printing.','প্রিন্ট চালু করা যায়নি।'))}}
+function ncsVcLogo(file){if(!file)return;if(file.size>5*1024*1024){if(typeof toast==='function')toast(lb('Choose an image smaller than 5 MB.','৫ এমবির কম ছবি নির্বাচন করুন।'));return}var url=URL.createObjectURL(file),image=new Image();image.onload=function(){URL.revokeObjectURL(url);var canvas=document.createElement('canvas'),scale=Math.min(1,320/Math.max(image.width,image.height));canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));var ctx=canvas.getContext('2d');if(!ctx)return;if(file.type!=='image/png'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)}ctx.drawImage(image,0,0,canvas.width,canvas.height);var data=canvas.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.82);if(data.length>360000)data=canvas.toDataURL('image/jpeg',.68);_ncsVcData.logoData=data;ncsVcUpdatePreview()};image.onerror=function(){URL.revokeObjectURL(url);if(typeof toast==='function')toast(lb('That image could not be opened.','ছবিটি খোলা যায়নি।'))};image.src=url}
+function ncsVcStartDrag(e){var node=e.target.closest('[data-vc-item]');if(!node||e.button>0)return;var card=node.closest('.ncs-vc-card'),rect=card&&card.getBoundingClientRect();if(!rect)return;e.preventDefault();node.setPointerCapture(e.pointerId);var startX=e.clientX,startY=e.clientY,left=parseFloat(node.style.left)||0,top=parseFloat(node.style.top)||0;function move(ev){var x=Math.max(0,Math.min(96,left+(ev.clientX-startX)/rect.width*100)),y=Math.max(0,Math.min(96,top+(ev.clientY-startY)/rect.height*100));node.style.left=x+'%';node.style.top=y+'%';node.dataset.dragX=x;node.dataset.dragY=y}function end(){node.removeEventListener('pointermove',move);node.removeEventListener('pointerup',end);node.removeEventListener('pointercancel',end);_ncsVcData.positions[node.dataset.vcItem]={x:+node.dataset.dragX||left,y:+node.dataset.dragY||top};ncsVcPersist()}node.addEventListener('pointermove',move);node.addEventListener('pointerup',end);node.addEventListener('pointercancel',end)}
+function initVisitingCardMaker(){var section=$('visitingCardSection'),host=$('visitingCardMaker');if(!section||!host)return;if(typeof isA==='function'&&!isA()){section.hidden=true;return}section.hidden=false;if(!_ncsVcData)_ncsVcData=ncsVcClean(S.visitingCard||ncsVcDefaults(S.lang));if(!_ncsVcBound){_ncsVcBound=true;
+  host.addEventListener('input',function(e){var f=e.target.closest('[data-vc-field]');if(f){_ncsVcData[f.dataset.vcField]=f.value;if(f.dataset.vcField==='template'||f.dataset.vcField==='orientation')_ncsVcData.positions={};ncsVcUpdatePreview();return}var detail=e.target.closest('[data-vc-detail]');if(detail){var i=+detail.dataset.vcIndex;_ncsVcData.details[i][detail.dataset.vcDetail]=detail.value;ncsVcUpdatePreview()}});
+  host.addEventListener('change',function(e){var file=e.target.closest('[data-vc-logo]');if(file&&file.files&&file.files[0])ncsVcLogo(file.files[0])});
+  host.addEventListener('pointerdown',ncsVcStartDrag);
+  host.addEventListener('keydown',function(e){var item=e.target.closest('[data-vc-item]'),dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(!item||!dirs[e.key])return;e.preventDefault();var p=_ncsVcData.positions[item.dataset.vcItem],x=p?p.x:parseFloat(item.style.left)||0,y=p?p.y:parseFloat(item.style.top)||0;_ncsVcData.positions[item.dataset.vcItem]={x:Math.max(0,Math.min(96,x+dirs[e.key][0])),y:Math.max(0,Math.min(96,y+dirs[e.key][1]))};ncsVcUpdatePreview()});
+  host.addEventListener('click',function(e){var btn=e.target.closest('[data-vc-action]');if(!btn)return;var a=btn.dataset.vcAction;if(a==='preset-en'||a==='preset-bn'){ncsVcUsePreset(a==='preset-bn'?'bn':'en');return}if(a==='reset'){_ncsVcData=ncsVcDefaults(S.lang);renderNcsVisitingCard();ncsVcPersist();return}if(a==='reset-layout'){_ncsVcData.positions={};ncsVcUpdatePreview();return}if(a==='add-detail'){if(_ncsVcData.details.length>=8){if(typeof toast==='function')toast(lb('You can add up to 8 extra lines.','সর্বোচ্চ ৮টি অতিরিক্ত লাইন যোগ করা যাবে।'));return}_ncsVcData.details.push({label:'',value:''});renderNcsVisitingCard();host.querySelector('[data-vc-detail="label"][data-vc-index="'+(_ncsVcData.details.length-1)+'"]').focus();ncsVcPersist();return}if(a==='remove-detail'){_ncsVcData.details.splice(+btn.dataset.vcIndex,1);_ncsVcData.positions={};renderNcsVisitingCard();ncsVcPersist();return}if(a==='clear-logo'){_ncsVcData.logoData='';ncsVcUpdatePreview();return}if(a==='print'){ncsVcPrint();return}if(a==='vcard'){ncsVcVcard();return}if(a==='json')ncsVcDownload('NCS-Visiting-Card.json','application/json;charset=utf-8',JSON.stringify(_ncsVcData,null,2))});}
+  if(_ncsVcUiLang!==S.lang)renderNcsVisitingCard();else if(!host.querySelector('[data-vc-preview]'))renderNcsVisitingCard();}
 
 
 /* --- Module: 13-invoice-management.js --- */
@@ -11835,7 +11798,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.55"></script>
-<script src="sync.js?v=11.30.55"></script>
+<script src="diag.js?v=11.30.56"></script>
+<script src="sync.js?v=11.30.56"></script>
 </body>
 </html>

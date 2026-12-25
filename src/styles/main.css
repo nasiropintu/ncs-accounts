@@ -2820,3 +2820,53 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 }
 @media(max-width:900px){.ncs-vc-layout{grid-template-columns:1fr}.ncs-vc-preview-stage{min-height:240px}}
 @media(max-width:560px){.ncs-vc-maker-head{align-items:flex-start;flex-direction:column;padding:15px}.ncs-vc-layout{padding:12px;gap:12px}.ncs-vc-preview{padding:10px}.ncs-vc-preview-stage{min-height:180px;padding:9px}.ncs-vc-card{border-radius:9px}.ncs-vc-card-inner{padding:5%}.ncs-vc-brand img{width:25px;height:25px}.ncs-vc-brand{gap:6px}.ncs-vc-owner strong{font-size:clamp(11px,4vw,19px)}.ncs-vc-contacts{font-size:clamp(6px,2.2vw,9px)}.ncs-vc-export-actions{flex-direction:column}.ncs-vc-export-actions button{width:100%}}
+
+/* Compact NCS card editor and freely positioned card contents. */
+.ncs-vc-compact{padding:12px 16px 16px}
+.ncs-vc-quickbar{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.ncs-vc-quickbar label{display:grid;gap:3px;color:var(--mut);font-size:10px;font-weight:700}
+.ncs-vc-quickbar select{height:32px;min-width:130px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.ncs-vc-quickbar button{min-height:32px;font-size:11px}
+.ncs-vc-save-state{margin:0 0 0 auto;min-height:0}
+.ncs-vc-preview-stage{display:grid;place-items:center;min-height:230px;padding:12px;border-radius:10px;background:linear-gradient(145deg,#e4e9ee,#f5f7f9);overflow:hidden}
+.ncs-vc-card{width:min(680px,100%);touch-action:none}
+.ncs-vc-card-shape{z-index:0}
+.ncs-vc-card-inner{position:relative;z-index:1;display:block;padding:0;overflow:hidden}
+.ncs-vc-item{position:absolute;z-index:1;max-width:43%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere;line-height:1.18}
+.ncs-vc-item:active{cursor:grabbing}.ncs-vc-item:focus-visible{outline:1px dashed var(--nvc-accent);outline-offset:2px}
+.ncs-vc-logo-item{width:9%;max-width:9%;height:18%;display:grid;place-items:center}
+.ncs-vc-logo-item img{width:100%;height:100%;object-fit:contain;border-radius:8px;background:#fff;padding:2px;box-sizing:border-box}
+.ncs-vc-company-item{max-width:45%;font-size:clamp(11px,1.8vw,18px);font-weight:800}
+.ncs-vc-tagline-item{max-width:45%;font-size:clamp(7px,1vw,10px);opacity:.82}
+.ncs-vc-owner-item{max-width:43%;font-size:clamp(13px,2.4vw,24px);font-weight:800}
+.ncs-vc-role-item{font-size:clamp(8px,1.2vw,12px);font-weight:750;color:var(--nvc-accent)}
+.ncs-vc-contact-item,.ncs-vc-detail-item{max-width:42%;font-size:clamp(6px,1vw,10px)}
+.ncs-vc-detail-item{color:var(--nvc-accent)}
+.ncs-vc-rule{position:absolute;left:5%;right:5%;top:49%;height:1px;margin:0;pointer-events:none;background:color-mix(in srgb,var(--nvc-text) 30%,transparent)}
+.ncs-vc-classic{background:#fff;color:var(--nvc-primary);border:1px solid color-mix(in srgb,var(--nvc-primary) 18%,white)}
+.ncs-vc-classic .ncs-vc-card-shape{left:0;right:auto;top:0;width:3%;height:100%;transform:none;background:var(--nvc-accent);border:0}
+.ncs-vc-classic .ncs-vc-rule,.ncs-vc-minimal .ncs-vc-rule,.ncs-vc-grid .ncs-vc-rule{background:color-mix(in srgb,var(--nvc-primary) 24%,white)}
+.ncs-vc-minimal{background:#fff;color:var(--nvc-primary);border:1px solid color-mix(in srgb,var(--nvc-primary) 18%,white)}
+.ncs-vc-minimal .ncs-vc-card-shape{top:auto;bottom:0;left:0;right:0;width:100%;height:4px;transform:none;background:var(--nvc-accent);border:0}
+.ncs-vc-split .ncs-vc-card-shape{left:0;right:auto;top:0;width:29%;height:100%;transform:none;background:var(--nvc-accent);border:0;opacity:.92}
+.ncs-vc-split .ncs-vc-logo-item{z-index:2}
+.ncs-vc-grid{background:color-mix(in srgb,var(--nvc-accent) 9%,white);color:var(--nvc-primary);border:1px solid color-mix(in srgb,var(--nvc-accent) 30%,white)}
+.ncs-vc-grid .ncs-vc-card-shape{inset:0;width:auto;height:auto;transform:none;border:0;opacity:.12;background-image:linear-gradient(var(--nvc-accent) 1px,transparent 1px),linear-gradient(90deg,var(--nvc-accent) 1px,transparent 1px);background-size:20px 20px}
+.ncs-vc-night{background:color-mix(in srgb,var(--nvc-primary) 88%,#000);color:var(--nvc-text)}
+.ncs-vc-night .ncs-vc-card-shape{right:-20%;top:-75%;width:65%;height:230%;transform:rotate(30deg);background:linear-gradient(160deg,var(--nvc-accent),transparent 68%);border:0}
+.ncs-vc-portrait .ncs-vc-item{max-width:83%;font-size:clamp(8px,1.5vw,13px)}
+.ncs-vc-portrait .ncs-vc-company-item{max-width:67%;font-size:clamp(10px,2vw,16px)}
+.ncs-vc-portrait .ncs-vc-owner-item{font-size:clamp(14px,2.5vw,21px)}
+.ncs-vc-portrait .ncs-vc-logo-item{width:16%;max-width:16%;height:11%}
+.ncs-vc-customize{margin-top:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.ncs-vc-customize summary{padding:11px 13px;color:var(--ink);font-weight:700;font-size:12px;cursor:pointer}
+.ncs-vc-controls{padding:0 13px 13px;border:0;background:transparent}
+.ncs-vc-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+.ncs-vc-detail-row{display:grid;grid-template-columns:minmax(70px,.7fr) minmax(110px,1.3fr) 34px;gap:6px;margin:6px 0}
+.ncs-vc-detail-row input{height:34px;min-width:0;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+.ncs-vc-detail-row button{min-height:34px;padding:0}
+.ncs-vc-extra{margin:8px 0 13px}.ncs-vc-extra h3{font-size:12px;margin:0 0 6px;color:var(--ink)}
+.ncs-vc-export-actions{margin-top:10px}.ncs-vc-print-hint{margin:7px 0 0}
+@media(max-width:680px){.ncs-vc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.ncs-vc-quickbar{align-items:stretch}.ncs-vc-save-state{width:100%;margin:0}.ncs-vc-preview-stage{min-height:170px;padding:8px}.ncs-vc-maker-head{align-items:flex-start}}
+@media(max-width:420px){.ncs-vc-fields{grid-template-columns:1fr}.ncs-vc-compact{padding:10px}.ncs-vc-quickbar label{flex:1}.ncs-vc-quickbar select{min-width:0;width:100%}}
+@media print{body.ncs-vc-print .ncs-vc-card-inner{padding:0}body.ncs-vc-print .ncs-vc-company-item{font-size:9pt}body.ncs-vc-print .ncs-vc-tagline-item{font-size:5.3pt}body.ncs-vc-print .ncs-vc-owner-item{font-size:11pt}body.ncs-vc-print .ncs-vc-role-item{font-size:6.3pt}body.ncs-vc-print .ncs-vc-contact-item,body.ncs-vc-print .ncs-vc-detail-item{font-size:5.8pt}body.ncs-vc-print .ncs-vc-portrait .ncs-vc-owner-item{font-size:10pt}}
