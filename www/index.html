@@ -2030,11 +2030,11 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
   align-items: center;
   gap: 16px;
 }
-.invoice-brand-col { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.invoice-brand-col { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 52%; }
 .invoice-logo { width: 52px; height: 52px; object-fit: contain; border-radius: 10px; flex: none; }
 .invoice-shop-name { font-size: 22px; font-weight: 800; line-height: 1.2; color: #0f172a; letter-spacing: -.2px; }
 .invoice-shop-tagline { font-size: 11.5px; font-weight: 500; color: #475569; margin-top: 3px; }
-.invoice-contact-col { text-align: right; font-size: 11.5px; line-height: 1.45; color: #334155; }
+.invoice-contact-col { flex: 0 1 46%; min-width: 0; margin-left: auto; text-align: right; font-size: 11.5px; line-height: 1.45; color: #334155; }
 .invoice-contact-col b { color: #0f172a; }
 .invoice-address-line {
   margin-top: 8px;
@@ -2256,6 +2256,7 @@ body.locked .tab-bug-fab,#lk:not([hidden]) ~ .tab-bug-fab{display:none !importan
 .invoice-print-preview-page .invoice-contact-col,.invoice-print-preview-page .invoice-info-block,.invoice-print-preview-page .invoice-bottom-left,.invoice-print-preview-page .invoice-bottom-right{min-width:0;overflow-wrap:anywhere}
 .invoice-print-preview-actions{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--line);background:var(--card)}
 @media(max-width:600px){.invoice-print-preview-card{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.invoice-print-preview-page .invoice-paper{min-height:0}.invoice-print-preview-head{padding:12px}.invoice-print-preview-actions{padding:10px 12px}}
+@media(max-width:600px){.invoice-header-row{align-items:flex-start;flex-wrap:wrap}.invoice-brand-col{flex-basis:100%}.invoice-contact-col{flex-basis:100%;margin-left:0}}
 
 /* Print Media Rules */
 @media print {
@@ -10801,7 +10802,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.53';
+  APP_VERSION='11.30.54';
+  UPC.unshift({v:'11.30.54',s:'Done',t:['Right-align the invoice owner and contact block at a fixed right column','Move the proprietor line to the right-aligned owner/contact block in A4 PDF exports']});
+  VERS.unshift({v:'11.30.54',d:'2026-12-25',t:'Right-Aligned Invoice Header',by:'Codex',n:['Give the invoice proprietor, mobile and email a consistent right-aligned column at the page margin','Place the A4 PDF proprietor line with the phone and email details on the right']});
+  BUGS.unshift({d:'2026-12-25 12:30 (UTC+6)',v:'11.30.54',w:'Codex',a:'The proprietor line in A4 PDF invoices was left aligned, and the invoice contact block had no fixed right column',b:'The PDF canvas placed proprietor text at the shop-name x coordinate, while the HTML contact flex item sized to its content',c:'Draw the proprietor line at the right edge and reserve a fixed right-aligned contact column in the invoice layout'});
   UPC.unshift({v:'11.30.53',s:'Done',t:['Remove the unrelated Media Player card from More','Add a native DirectShow audio renderer for the selected background video','Keep background audio controls, volume adjustment, and other-app muting connected to the renderer']});
   VERS.unshift({v:'11.30.53',d:'2026-12-25',t:'High Definition Background Audio',by:'Codex',n:['Keep background video rendered in the page and play its audio through a native Windows DirectShow renderer','Support selected files and video folders with loop and shuffle behavior','Route the existing background audio toggle and volume control to the renderer, and mute it while other apps play audio','Remove the unrelated local Media Player card from More']});
   BUGS.unshift({d:'2026-12-25 12:00 (UTC+6)',v:'11.30.53',w:'Codex',a:'The background video played without its high definition audio, while an unrelated local media player card appeared in More',b:'The background audio relied on Chromium codec support, and the prior response restored the standalone local media player card instead of changing the background audio engine',c:'Remove the More card and add a separate native DirectShow audio renderer for the selected background video, driven by the existing toggle and volume control'});
@@ -11518,8 +11522,8 @@ async function makeChallanPdf(b){
     ctx.scale(canvas.width/595.28,canvas.height/841.89);box(0,0,596,843,'#ffffff');pageNo++;
     box(35,32,35,35,accent);text('NCS',52.5,41,13,true,'#ffffff','center');
     text(bn?SHOP_BN:SHOP_EN,80,31,19,true);
-    text(label('Proprietor: ','স্বত্বাধিকারী: ')+(bn?SHOP_PROP_BN:SHOP_PROP_EN),80,56,10,false,mut);
-    text(SHOP_PHONES,560,34,10,false,mut,'right');text(SHOP_EMAIL,560,49,9,false,mut,'right');
+    text(label('Proprietor: ','স্বত্বাধিকারী: ')+(bn?SHOP_PROP_BN:SHOP_PROP_EN),560,31,10,false,mut,'right');
+    text(SHOP_PHONES,560,46,10,false,mut,'right');text(SHOP_EMAIL,560,61,9,false,mut,'right');
     text(bn?SHOP_ADDR_BN:SHOP_ADDR_EN,35,78,10,false,mut);rule(96,accent);
     text(b.mode==='purchase'?label('PURCHASE VOUCHER','ক্রয় ভাউচার'):label('SALES INVOICE','বিক্রয় চালান'),35,106,16,true);
     text(b.void?label('VOID','বাতিল'):b.pay==='Due'?label('PAYMENT DUE','বাকি আছে'):label('PAID','পরিশোধিত'),560,110,11,true,accent,'right');
@@ -11591,7 +11595,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.53"></script>
-<script src="sync.js?v=11.30.53"></script>
+<script src="diag.js?v=11.30.54"></script>
+<script src="sync.js?v=11.30.54"></script>
 </body>
 </html>

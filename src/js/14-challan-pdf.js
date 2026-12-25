@@ -63,8 +63,8 @@ async function makeChallanPdf(b){
     ctx.scale(canvas.width/595.28,canvas.height/841.89);box(0,0,596,843,'#ffffff');pageNo++;
     box(35,32,35,35,accent);text('NCS',52.5,41,13,true,'#ffffff','center');
     text(bn?SHOP_BN:SHOP_EN,80,31,19,true);
-    text(label('Proprietor: ','স্বত্বাধিকারী: ')+(bn?SHOP_PROP_BN:SHOP_PROP_EN),80,56,10,false,mut);
-    text(SHOP_PHONES,560,34,10,false,mut,'right');text(SHOP_EMAIL,560,49,9,false,mut,'right');
+    text(label('Proprietor: ','স্বত্বাধিকারী: ')+(bn?SHOP_PROP_BN:SHOP_PROP_EN),560,31,10,false,mut,'right');
+    text(SHOP_PHONES,560,46,10,false,mut,'right');text(SHOP_EMAIL,560,61,9,false,mut,'right');
     text(bn?SHOP_ADDR_BN:SHOP_ADDR_EN,35,78,10,false,mut);rule(96,accent);
     text(b.mode==='purchase'?label('PURCHASE VOUCHER','ক্রয় ভাউচার'):label('SALES INVOICE','বিক্রয় চালান'),35,106,16,true);
     text(b.void?label('VOID','বাতিল'):b.pay==='Due'?label('PAYMENT DUE','বাকি আছে'):label('PAID','পরিশোধিত'),560,110,11,true,accent,'right');
