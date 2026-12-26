@@ -77,7 +77,7 @@ function ncsVcOrganize(host){
   var tools=make('div','vcx-tools',[flip,q('[data-vc-action="reset-layout"]')]);
   var stage=make('div','vcx-preview',[q('[data-vc-preview]'),tools]);
   dialog.appendChild(head);dialog.appendChild(make('div','vcx-body',[stage,side]));
-  dialog.addEventListener('close',function(){_ncsVcOpen=false;fill()});
+  dialog.addEventListener('close',function(){if(!host.contains(dialog))return;_ncsVcOpen=false;fill()});
   dialog.addEventListener('click',function(e){if(e.target===dialog)dialog.close()});
   actions.insertBefore(btn('go vcx-edit',lb('✎ Edit card','✎ কার্ড সম্পাদনা'),function(){open(false)}),actions.firstChild);
   body.textContent='';[gallery,actions,dialog].forEach(function(n){body.appendChild(n)});

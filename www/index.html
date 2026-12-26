@@ -2953,17 +2953,17 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 .vcx-card:hover,.vcx-card:focus-visible{transform:translateY(-4px);box-shadow:0 22px 44px rgba(16,36,58,.3);outline:2px solid #0F766E;outline-offset:4px}
 .vcx-card .ncs-vc-card{width:100%;margin:0;pointer-events:none;box-shadow:none}
 .vcx .ncs-vc-export-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0}
-.vcx-dialog{width:min(1100px,96vw);height:min(720px,92vh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink,inherit);overflow:hidden}
+.vcx-dialog{width:min(1100px,96vw);height:min(720px,92vh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--bg,#fff)!important;color:var(--ink,inherit);overflow:hidden;opacity:1}
 .vcx-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 .vcx-dialog::backdrop{background:rgba(6,14,24,.65)}
-.vcx-head{display:flex;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.vcx-head{display:flex;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
 .vcx-head strong{font-size:17px;margin-right:auto}
 .vcx-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);min-height:0}
 .vcx-preview{display:grid;align-content:center;gap:16px;padding:24px;background:rgba(15,118,110,.08);min-width:0}
 .vcx-preview .ncs-vc-card{width:100%;margin:0}
 .vcx-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.vcx-side{overflow:auto;padding:0 18px 24px;min-width:0;border-left:1px solid var(--line)}
-.vcx-tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:12px 0;background:var(--card)}
+.vcx-side{overflow:auto;padding:0 18px 24px;min-width:0;border-left:1px solid var(--line);background:var(--bg)}
+.vcx-tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:12px 0;background:var(--bg)}
 .vcx-tabs button{border:0;border-radius:10px;padding:10px;background:rgba(15,118,110,.1);color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .vcx-tabs button[aria-pressed="true"]{background:#0F766E;color:#fff}
 .vcx-pane{display:grid;gap:14px;align-content:start}
@@ -11048,7 +11048,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.64';
+  APP_VERSION='11.30.65';
+  UPC.unshift({v:'11.30.65',s:'Done',t:['Fix the Visiting Card editor background and preserve the active editor while it refreshes']});
+  VERS.unshift({v:'11.30.65',d:'2026-12-26',t:'Fix Visiting Card editor layering',by:'Codex',n:['Use a solid theme surface for the editor modal, header and sidebar','Ignore close events from a replaced editor dialog']});
   UPC.unshift({v:'11.30.64',s:'Done',t:['Click a card to open the editor']});
   UPC.unshift({v:'11.30.63',s:'Done',t:['Merge Claude’s tabbed Visiting Card Studio layout and new card presets into the app','Add optional A4 printing while keeping editable design export as the primary action']});
   VERS.unshift({v:'11.30.64',d:'2026-12-26',t:'Click-to-edit visiting card',by:'Claude',n:['Front and back previews open an editor panel']});
@@ -11636,7 +11638,7 @@ function ncsVcOrganize(host){
   var tools=make('div','vcx-tools',[flip,q('[data-vc-action="reset-layout"]')]);
   var stage=make('div','vcx-preview',[q('[data-vc-preview]'),tools]);
   dialog.appendChild(head);dialog.appendChild(make('div','vcx-body',[stage,side]));
-  dialog.addEventListener('close',function(){_ncsVcOpen=false;fill()});
+  dialog.addEventListener('close',function(){if(!host.contains(dialog))return;_ncsVcOpen=false;fill()});
   dialog.addEventListener('click',function(e){if(e.target===dialog)dialog.close()});
   actions.insertBefore(btn('go vcx-edit',lb('✎ Edit card','✎ কার্ড সম্পাদনা'),function(){open(false)}),actions.firstChild);
   body.textContent='';[gallery,actions,dialog].forEach(function(n){body.appendChild(n)});
@@ -11976,7 +11978,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.64"></script>
-<script src="sync.js?v=11.30.64"></script>
+<script src="diag.js?v=11.30.65"></script>
+<script src="sync.js?v=11.30.65"></script>
 </body>
 </html>

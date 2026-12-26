@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.64 | ncs-v159 | 2026-12-26
+# NCS Accounts — Handover | v11.30.65 | ncs-v160 | 2026-12-26
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.64** (`versionCode 113064`) |
-| **Service worker cache** | `ncs-v158` |
+| **Current version** | **v11.30.65** (`versionCode 113065`) |
+| **Service worker cache** | `ncs-v160` |
 | **Last entry** | 2026-12-26 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.65 · 2026-12-26 · Codex
+- Make the card editor modal and editing panels use an opaque theme surface.
+- Ignore close events from a replaced dialog so the active editor stays open during refresh.
+- Cache ncs-v160.
+
 ### v11.30.64 · 2026-12-26 · Claude
 - Visiting card: front/back gallery, click to open editor dialog.
 - Cache ncs-v159.
