@@ -1,11 +1,11 @@
-# NCS Accounts — Handover | v11.30.56 | ncs-v153 | 2026-12-25
+# NCS Accounts — Handover | v11.30.57 | ncs-v154 | 2026-12-26
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.56** (`versionCode 113056`) |
-| **Service worker cache** | `ncs-v153` |
-| **Last entry** | 2026-12-25 (UTC+6)
+| **Current version** | **v11.30.57** (`versionCode 113057`) |
+| **Service worker cache** | `ncs-v154` |
+| **Last entry** | 2026-12-26 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -375,11 +375,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
-### v11.30.56 · 2026-12-25 · Codex
-**Visiting card customization.**
-- Compact the More-tab visiting-card tool into one card with collapsed customization, six NCS-themed templates, and additional website, WhatsApp, social and custom text fields.
-- Make card elements draggable by pointer and movable by keyboard; save their layout and apply it to A4 print output.
-- Bump to 11.30.56 (versionCode 113056), cache ncs-v153.
+### v11.30.57 · 2026-12-26 · Codex
+**NCS visiting card studio.**
+- Use the supplied module's eight designs with NCS palette colors and shop details as defaults.
+- Add editable front and back content, visibility controls, draggable and keyboard-positionable items, and design JSON import/export; remove the print-sheet workflow.
+- Improve contrast enforcement, vCard escaping, logo validation/compression, and imported position validation.
+- Bump to 11.30.57 (versionCode 113057), cache ncs-v154.
 
 ### v11.30.54 · 2026-12-25 · Codex
 **Right-aligned invoice header.**
@@ -1037,7 +1038,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ---
 
 ## 8. Bug Fix History
-2026-12-25 22:40 (UTC+6) — 11.30.56 — Codex — The visiting card editor occupied a large two-column area, had only three templates, and offered no extra user-defined details or free placement — The editor rendered all controls beside the card and used a fixed flex layout with no persisted positions — Compact the More-tab tool into a card with collapsed customization, add six NCS-colored templates and extra fields, and let users drag or keyboard-nudge card elements with saved positions.
+2026-12-26 12:58 (UTC+6) — 11.30.57 — Codex — The visiting-card studio had sample branding, three presets in the app, one-sided editing, no design import, weak contact escaping and no saved-position safety for imported designs — The standalone module was not connected to shop data, and app export/printing were focused on contact and paper output — Use the eight supplied layouts with NCS shop defaults; add editable front/back faces, validated design-file round-trip, accessible contrast, safe vCard text handling, bounded logo upload and numeric position sanitization.
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
 2026-12-25 22:31 (UTC+6) — 11.30.55 — Codex — The supplied visiting-card editor was a generic React mockup with sample branding, JSON-only export and no host-app persistence — The NCS app uses modular browser JavaScript and has no React/TypeScript build for this component — Port the editor to the app's native module pattern, prefill NCS shop data, store edits in app state, and add standard A4 card printing and vCard export.
 2026-12-25 12:30 (UTC+6) — 11.30.54 — Codex — The proprietor line in A4 PDF invoices was left aligned, and the invoice contact block had no fixed right column — The PDF canvas placed proprietor text at the shop-name x coordinate, while the HTML contact flex item sized to its content — Draw the proprietor line at the right edge and reserve a fixed right-aligned contact column in the invoice layout.
