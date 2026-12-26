@@ -104,8 +104,8 @@ function checkout(overrideGrant){const T=total();if(!C.lines.length)return;
   const shorts=saleShortages(),deleted=shorts.filter(x=>x.missing);if(deleted.length){toast(lb('A cart product is deleted or unavailable. Remove it before checkout.','কার্টের একটি পণ্য মুছে ফেলা হয়েছে বা নেই। চেকআউটের আগে সরান।'));return}
   if(shorts.length){const key=shortageKey(shorts);if(!isA()){toast(lb('Insufficient stock. Ask an Admin to review this sale.','স্টক কম। অ্যাডমিনকে বিক্রয়টি পর্যালোচনা করতে বলুন।'));return}if(!overrideGrant||!overrideGrant.reason||overrideGrant.key!==key){stockOverrideDialog(shorts);return}}
   const pm=C.mode==='purchase',ck={pay:'Cash',rec:{},party:'',phone:'',cu:''};
-  const draw=()=>{const rec=sumD(ck.rec),ch=rec-T,cash=ck.pay==='Cash';
-    $('ob').innerHTML=(bizDate()!==iso(new Date())?`<div class="mut" style="margin-bottom:8px">Today is closed. This bill will be saved under ${sd(bizDate())}.</div>`:'')+`<div class="tot big"><span>${pm?'To pay':'Total'}</span><b>${tk(T)}</b></div><div class="chips">${(pm?['Cash','Mobile Banking','Bank']:['Cash','Mobile Banking','Bank','Due']).map(x=>`<button data-pay="${x}" class="${ck.pay===x?'on':''}">${x}</button>`).join('')}</div>`+
+  const draw=()=>{if(pm){ck.pay='Cash';ck.w=''}const rec=sumD(ck.rec),ch=rec-T,cash=ck.pay==='Cash';
+    $('ob').innerHTML=(bizDate()!==iso(new Date())?`<div class="mut" style="margin-bottom:8px">Today is closed. This bill will be saved under ${sd(bizDate())}.</div>`:'')+`<div class="tot big"><span>${pm?'To pay':'Total'}</span><b>${tk(T)}</b></div><div class="chips">${(pm?['Cash']:['Cash','Mobile Banking','Bank','Due']).map(x=>`<button data-pay="${x}" class="${ck.pay===x?'on':''}">${x}</button>`).join('')}</div>`+
     (ck.pay==='Mobile Banking'&&!pm?`<div class="f"><label>${lb('Received into wallet','যে ওয়ালেটে এসেছে')}</label><div class="chips">${WLT_MFS.map(k=>`<button data-w="${k}" class="${(ck.w||'bk')===k?'on':''}">${wN(k)}</button>`).join('')}</div></div>`:'')+(ck.pay==='Due'&&!pm?`<div class="f"><label>${lb('Customer','কাস্টমার')}</label><select id="cpc">${cuOptHtml(ck.cu)}</select></div>`:'')+(ck.pay==='Due'&&(pm||ck.cu==='__new')?`<div class="f"><label>${pm?'Supplier name':'Customer name'}</label><input id="cpn" value="${esc(ck.party)}"></div><div class="f"><label>Phone (optional)</label><input id="cph" value="${esc(ck.phone)}"></div>`:'')+
     (cash?`<label>${pm?'Notes and coins paid out':'Notes and coins received'} <button class="ghost pbtn" data-exact="1">Exact</button></label>`+DEN.map(d=>`<div class="dn"><span>${d}</span><button data-m="${d}">−</button><b>${ck.rec[d]||0}</b><button data-pl="${d}">+</button></div>`).join('')+
       `<div class="prow"><span>${pm?'Paid':'Received'}</span><b>${tk(rec)}</b></div>`+(ch>=0?`<div class="prow"><span>${pm?'Change from supplier':'Change to give'}</span><b class="ok">${tk(ch)}</b></div>${ch?`<div class="mut">${txtD(split(ch))}</div>`:''}`:`<div class="prow bad"><span>Short by</span><b>${tk(-ch)}</b></div>`):'');
@@ -573,6 +573,7 @@ window.openCustomInvoice = openCustomInvoice;
 function renderCustomInvoiceStudio(){
   var st = _ciState;
   if(!st) return;
+  if(st.mode==='purchase'){st.pay='Cash';st.w='';}
   if($('ciModalTitle'))$('ciModalTitle').textContent=st.editBillId?lb('Edit invoice','চালান সম্পাদনা'):lb('Create invoice','নতুন চালান');
   var isBn = S.lang === 'bn';
 
@@ -683,7 +684,7 @@ function renderCustomInvoiceStudio(){
       '<div class="ci-pay-box">' +
         '<label style="font-size:12px;font-weight:700;color:var(--ink)">' + lb('Payment Method', 'পরিশোধ পদ্ধতি') + '</label>' +
         '<div class="ci-pay-methods">' +
-          ['Cash', 'Due', 'Mobile Banking', 'Bank'].map(function(m){
+          (st.mode==='purchase'?['Cash']:['Cash', 'Due', 'Mobile Banking', 'Bank']).map(function(m){
             return '<button type="button" class="ci-pay-btn ' + (st.pay === m ? 'on' : '') + '" data-pay="' + m + '">' +
               (m === 'Cash' ? lb('Cash', 'নগদ') : m === 'Due' ? lb('Due', 'বাকি') : m === 'Mobile Banking' ? lb('MFS', 'মোবাইল ব্যাংকিং') : lb('Bank', 'ব্যাংক')) +
             '</button>';
@@ -896,6 +897,7 @@ function updateStudioLiveTotals(){
 async function commitCustomInvoice(action){
   var st = _ciState;
   if(!st) return;
+  if(st.mode==='purchase'){st.pay='Cash';st.w='';st.cuId='';}
 
   var validItems = st.items.filter(function(it){
     return it.name.trim().length > 0 || (+it.price || 0) > 0;
@@ -948,7 +950,7 @@ async function commitCustomInvoice(action){
     if(st.cuId==='__new'&&oldBill.party){var editCust=custNew(oldBill.party,oldBill.phone,'invoice edit');oldBill.cu=editCust&&editCust.id||''}
     else if(st.cuId)oldBill.cu=st.cuId;else if(oldBill.party!==snapshot.party)delete oldBill.cu;
     oldBill.d=st.date||oldBill.d;oldBill.words=grandTotal>0?bnWords(grandTotal):'';oldBill.editedAt=Date.now();oldBill.editedBy=U.name;
-    if(adjust){oldBill.pay=st.pay;oldBill.w=st.pay==='Mobile Banking'?st.w||'bk':'';oldBill.rec=st.pay==='Cash'?st.cashRec||grandTotal:{};oldBill.chg=st.pay==='Cash'?Math.max(0,(st.cashRec||grandTotal)-grandTotal):{}}
+    if(adjust){if(oldBill.mode!=='purchase'){oldBill.pay=st.pay;oldBill.w=st.pay==='Mobile Banking'?st.w||'bk':''}oldBill.rec=oldBill.pay==='Cash'?st.cashRec||grandTotal:{};oldBill.chg=oldBill.pay==='Cash'?Math.max(0,(st.cashRec||grandTotal)-grandTotal):{}}
     if(oldEntry){oldEntry.party=oldBill.party;oldEntry.phone=oldBill.phone;if(oldBill.cu)oldEntry.cu=oldBill.cu;else delete oldEntry.cu;
       if(adjust){oldEntry.d=oldBill.d;oldEntry.amt=grandTotal;oldEntry.pay=oldBill.pay;if(oldBill.w)oldEntry.w=oldBill.w;else delete oldEntry.w;}}
     var oldQty={},newQty={};(snapshot.lines||[]).forEach(function(l){if(l.pid)oldQty[l.pid]=(oldQty[l.pid]||0)+(+l.qty||0)});validItems.forEach(function(l){if(l.pid)newQty[l.pid]=(newQty[l.pid]||0)+(+l.qty||0)});

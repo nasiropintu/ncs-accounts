@@ -32,27 +32,24 @@ function render(){try{renderWalletCards()}catch(e){}try{applyCardSettings()}catc
   avBar(vd);
   if(AV&&lEd())$('tbl').innerHTML=avTable(vd,f);
   else if(!tv.length)$('tbl').innerHTML='<div class="empty">No entries for this date</div>';
-  else $('tbl').innerHTML='<table><thead><tr><th>Sl</th><th>Time</th><th>Description</th><th>Sell</th><th>Buy</th><th>Previous Cash</th><th>Cash Balance</th><th>Actual Cash</th><th>Difference</th><th></th></tr></thead><tbody>'+tv.slice(0,ACC_N).map((e,i)=>{
-    const r=m[e.id],v=e.void,inn=e.type==='Sale'||e.type==='Deposit'||(e.type==='Adjustment'&&e.amt>0)||(e.type==='Ledger'&&e.ld==='in'),amt=Math.abs(e.amt),wo=e.type==='Ledger'&&!!e.w;
+  else $('tbl').innerHTML='<table><thead><tr><th>Sl</th><th>Time</th><th>Description</th><th>Sell</th><th>Buy</th><th>'+lb('Wallet transfer','ওয়ালেট ট্রান্সফার')+'</th><th>Previous Cash</th><th>Cash Balance</th><th>Actual Cash</th><th>Difference</th><th></th></tr></thead><tbody>'+tv.slice(0,ACC_N).map((e,i)=>{
+    const r=m[e.id],v=e.void,inn=e.type==='Sale'||e.type==='Deposit'||(e.type==='Adjustment'&&e.amt>0)||(e.type==='Ledger'&&e.ld==='in'),amt=Math.abs(e.amt),wo=e.type==='Ledger'&&!!e.w,wt=isWalletTransfer(e);
     const isCol=!v&&isWalletCollision(e.id);
     const eb=!v?entryBill(e):null;
     const invBadge=eb?`<span class="b inv" title="${lb('Invoiced','চালান তৈরি হয়েছে')} #${esc(eb.no)}">🧾 #${esc(eb.no)}</span>`:'';
     const colBadge=isCol?`<span class="b v" style="background:var(--neg);color:#fff" title="${lb('Wallet deficit after adjustment under review','ওয়ালেট ঘাটতি: রিভিউ প্রয়োজন')}">${lb('Deficit Review','ঘাটতি রিভিউ')}</span>`:'';
-    const badge=(e.type!=='Sale'&&e.type!=='Purchase'?`<span class="b o">${e.type==='Adjustment'?'Adjustment':e.type==='Deposit'?'Deposit':e.type==='Ledger'?'Ledger':'Withdrawal'}</span>`:'')+(e.pay!=='Cash'&&(e.type==='Sale'||e.type==='Purchase')?`<span class="b">${e.pay}</span>`:'')+invBadge+(v?'<span class="b v">Void</span>':'')+(!v&&likelyDupEntry(e)?'<span class="b ctag">Possible duplicate</span>':'')+(!v&&lEd()&&entChk(e)?'<span class="b ctag">Check</span>':'')+colBadge;
+    const badge=(e.type!=='Sale'&&e.type!=='Purchase'?`<span class="b o">${e.type==='Adjustment'?'Adjustment':e.type==='Deposit'?'Deposit':e.type==='Ledger'?'Ledger':'Withdrawal'}</span>`:'')+(wt?`<span class="b">${lb('Wallet transfer','ওয়ালেট ট্রান্সফার')}</span>`:'')+(e.pay!=='Cash'&&(e.type==='Sale'||e.type==='Purchase')?`<span class="b">${e.pay}</span>`:'')+invBadge+(v?'<span class="b v">Void</span>':'')+(!v&&likelyDupEntry(e)?'<span class="b ctag">Possible duplicate</span>':'')+(!v&&lEd()&&entChk(e)?'<span class="b ctag">Check</span>':'')+colBadge;
     const sub=v?`Reason: ${esc(e.vr)}`:(f?sd(e.d)+' · ':'')+esc(e.cat)+(e.party?' · '+esc(e.party)+(e.phone?' ('+esc(e.phone)+')':''):'')+(wo?' · '+esc(wN(e.w))+' '+(inn?'+':'−')+n(amt):'')+(e.by?' · '+esc(e.by):'');
     const dfc=!v&&r.df!=null?`<span class="${dc(r.df)}">${dif(r.df)}</span>${e.adj?' <span class="b">Adjusted</span>':''}`:'–';
     const invAct=eb?`<button class="lnk inv" data-a="inv" data-i="${e.id}">${lb('View Invoice','চালান দেখুন')}</button>`:((!v&&(e.type==='Sale'||e.type==='Purchase')&&(isA()||role()==='cashier'))?`<button class="lnk mkinv" data-a="mkinv" data-i="${e.id}">+ ${lb('Invoice','চালান')}</button>`:'');
     const isDS=e.type==='Sale'&&e.pay==='Due'&&!e.cu,dupAct=(!v&&isA()&&likelyDupEntry(e)?'<button class="lnk" data-a="dd" data-i="'+e.id+'">Dismiss duplicate</button>':''),ck0=(!v&&isA()&&entChk(e))?(isDS?`<button class="lnk" data-a="lc" data-i="${e.id}">Link customer</button>`:'')+`<button class="lnk" data-a="ok" data-i="${e.id}">Accept</button>`:'',acts=invAct+dupAct+ck0+((v||f||!isA()||closed()||e.lk)?'':`<button class="lnk" data-a="e" data-i="${e.id}">Edit</button><button class="lnk" data-a="v" data-i="${e.id}">Void</button>`+(r.df&&!e.adj?`<button class="lnk adj" data-a="a" data-i="${e.id}">Adjust</button>`:''));
-    return `<tr class="${v?'void':(eb?'invoiced':'')}"><td>${i+1}</td><td>${t12(e.t)}</td><td class="d">${badge}${esc(e.desc)}<small>${sub}</small></td><td>${inn&&!wo?money(amt):'–'}</td><td>${!inn&&!wo?money(amt):'–'}</td><td>${v||!r.p?'–':n(r.p)}</td><td class="cb">${v?'–':n(r.bal)}</td><td>${!v&&e.act!=null?n(e.act):'–'}</td><td>${dfc}</td><td>${acts}${attBtn('e'+e.id)}</td></tr>`}).join('')+'</tbody></table>'+(tv.length>ACC_N?'<div class="pgmore" data-amore="1" role="button" tabindex="0">'+lb('Show more','আরও দেখুন')+' ('+(tv.length-ACC_N)+')</div>':'');
+    return `<tr class="${v?'void':(eb?'invoiced':'')}"><td>${i+1}</td><td>${t12(e.t)}</td><td class="d">${badge}${esc(e.desc)}<small>${sub}</small></td><td>${inn&&!wo&&!wt?money(amt):'–'}</td><td>${!inn&&!wo&&!wt?money(amt):'–'}</td><td>${!v&&(wt||wo)?money(amt):'–'}</td><td>${v||!r.p?'–':n(r.p)}</td><td class="cb">${v?'–':n(r.bal)}</td><td>${!v&&e.act!=null?n(e.act):'–'}</td><td>${dfc}</td><td>${acts}${attBtn('e'+e.id)}</td></tr>`}).join('')+'</tbody></table>'+(tv.length>ACC_N?'<div class="pgmore" data-amore="1" role="button" tabindex="0">'+lb('Show more','আরও দেখুন')+' ('+(tv.length-ACC_N)+')</div>':'');
   preview();dayBar();try{chkBar();if(!$('pcu').hidden)cuOpts()}catch(e){}
 }
 
 function cats(){const c=CATS[$('fy').value];$('fc').innerHTML=c?c.map(x=>`<option value="${x}">${x}</option>`).join(''):'<option value="">—</option>';$('fc').disabled=!c;
-  const nc=['Sale','Purchase'].includes($('fy').value);$('fp').disabled=!nc;
-  var ed0=editing?S.entries.find(function(x){return x.id===editing}):null;
-  var keepDue=!!(ed0&&ed0.type==='Purchase'&&ed0.pay==='Due'&&$('fy').value==='Purchase');
-  var pays=nc?['Cash','Mobile Banking','Bank']:['Cash'];
-  if(nc&&($('fy').value==='Sale'||keepDue))pays.push('Due');
+  const ty=$('fy').value,sale=ty==='Sale';$('fp').disabled=!sale;
+  var pays=sale?['Cash','Mobile Banking','Bank','Due']:['Cash'];
   var old=$('fp').value;
   $('fp').innerHTML=pays.map(function(p){return '<option>'+p+'</option>'}).join('');
   $('fp').value=pays.indexOf(old)>=0?old:(keepDue?'Due':'Cash');
@@ -73,7 +70,7 @@ $('form').addEventListener('submit',async ev=>{ev.preventDefault();
   if(cur<NCS_MIN_DATE){Sound.buzz();ltoast(lb('Cannot add entry before November 2020','নভেম্বর ২০২০ এর পূর্বে এন্ট্রি দেওয়া যাবে না'));return}
   const o={d:cur,t:$('ft').value,type:$('fy').value,desc:$('fd').value.trim(),cat:$('fc').value,pay:$('fp').value,amt:+$('fa').value,act:editing?(S.entries.find(x=>x.id===editing)||{}).act||null:null,party:$('fpn').value.trim(),phone:$('fph').value.trim()};
   if(!o.t||!o.desc||isNaN(o.amt)){Sound.buzz();return}
-  if(WLTC[o.type]&&WLTC[o.type][o.cat]){o.pay='Cash';o.w=''}else o.w=(o.type==='Sale'&&o.pay==='Mobile Banking')?$('fw').value:'';
+  if(o.type==='Purchase'){const oldPurchase=editing?S.entries.find(x=>x.id===editing):null;o.pay=oldPurchase&&oldPurchase.type==='Purchase'?oldPurchase.pay:'Cash';o.w=oldPurchase&&oldPurchase.type==='Purchase'?oldPurchase.w||'':''}else if(WLTC[o.type]&&WLTC[o.type][o.cat]){o.pay='Cash';o.w=''}else o.w=(o.type==='Sale'&&o.pay==='Mobile Banking')?$('fw').value:'';
   {const wf=wltEff(o),old=editing?S.entries.find(x=>x.id===editing):null,wo=old?wltEff(old):null,only=[wf&&wf.w,wo&&wo.w].filter(Boolean);
    if(only.length){const wc=checkWalletLimit(Object.assign({id:editing||Date.now()},o),editing,only);if(!wc.ok){Sound.buzz();ltoast(lb('Not saved: ','সংরক্ষণ হয়নি: ')+wc.wallet+lb(' would go below zero.',' ঋণাত্মক হয়ে যাবে।'));return}}}
   if(closed()||!isA())return;o.cu='';if(o.pay==='Due'&&o.type==='Sale'&&dueCust(o,editing)===false){Sound.buzz();return}

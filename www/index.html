@@ -3880,27 +3880,24 @@ function render(){try{renderWalletCards()}catch(e){}try{applyCardSettings()}catc
   avBar(vd);
   if(AV&&lEd())$('tbl').innerHTML=avTable(vd,f);
   else if(!tv.length)$('tbl').innerHTML='<div class="empty">No entries for this date</div>';
-  else $('tbl').innerHTML='<table><thead><tr><th>Sl</th><th>Time</th><th>Description</th><th>Sell</th><th>Buy</th><th>Previous Cash</th><th>Cash Balance</th><th>Actual Cash</th><th>Difference</th><th></th></tr></thead><tbody>'+tv.slice(0,ACC_N).map((e,i)=>{
-    const r=m[e.id],v=e.void,inn=e.type==='Sale'||e.type==='Deposit'||(e.type==='Adjustment'&&e.amt>0)||(e.type==='Ledger'&&e.ld==='in'),amt=Math.abs(e.amt),wo=e.type==='Ledger'&&!!e.w;
+  else $('tbl').innerHTML='<table><thead><tr><th>Sl</th><th>Time</th><th>Description</th><th>Sell</th><th>Buy</th><th>'+lb('Wallet transfer','ওয়ালেট ট্রান্সফার')+'</th><th>Previous Cash</th><th>Cash Balance</th><th>Actual Cash</th><th>Difference</th><th></th></tr></thead><tbody>'+tv.slice(0,ACC_N).map((e,i)=>{
+    const r=m[e.id],v=e.void,inn=e.type==='Sale'||e.type==='Deposit'||(e.type==='Adjustment'&&e.amt>0)||(e.type==='Ledger'&&e.ld==='in'),amt=Math.abs(e.amt),wo=e.type==='Ledger'&&!!e.w,wt=isWalletTransfer(e);
     const isCol=!v&&isWalletCollision(e.id);
     const eb=!v?entryBill(e):null;
     const invBadge=eb?`<span class="b inv" title="${lb('Invoiced','চালান তৈরি হয়েছে')} #${esc(eb.no)}">🧾 #${esc(eb.no)}</span>`:'';
     const colBadge=isCol?`<span class="b v" style="background:var(--neg);color:#fff" title="${lb('Wallet deficit after adjustment under review','ওয়ালেট ঘাটতি: রিভিউ প্রয়োজন')}">${lb('Deficit Review','ঘাটতি রিভিউ')}</span>`:'';
-    const badge=(e.type!=='Sale'&&e.type!=='Purchase'?`<span class="b o">${e.type==='Adjustment'?'Adjustment':e.type==='Deposit'?'Deposit':e.type==='Ledger'?'Ledger':'Withdrawal'}</span>`:'')+(e.pay!=='Cash'&&(e.type==='Sale'||e.type==='Purchase')?`<span class="b">${e.pay}</span>`:'')+invBadge+(v?'<span class="b v">Void</span>':'')+(!v&&likelyDupEntry(e)?'<span class="b ctag">Possible duplicate</span>':'')+(!v&&lEd()&&entChk(e)?'<span class="b ctag">Check</span>':'')+colBadge;
+    const badge=(e.type!=='Sale'&&e.type!=='Purchase'?`<span class="b o">${e.type==='Adjustment'?'Adjustment':e.type==='Deposit'?'Deposit':e.type==='Ledger'?'Ledger':'Withdrawal'}</span>`:'')+(wt?`<span class="b">${lb('Wallet transfer','ওয়ালেট ট্রান্সফার')}</span>`:'')+(e.pay!=='Cash'&&(e.type==='Sale'||e.type==='Purchase')?`<span class="b">${e.pay}</span>`:'')+invBadge+(v?'<span class="b v">Void</span>':'')+(!v&&likelyDupEntry(e)?'<span class="b ctag">Possible duplicate</span>':'')+(!v&&lEd()&&entChk(e)?'<span class="b ctag">Check</span>':'')+colBadge;
     const sub=v?`Reason: ${esc(e.vr)}`:(f?sd(e.d)+' · ':'')+esc(e.cat)+(e.party?' · '+esc(e.party)+(e.phone?' ('+esc(e.phone)+')':''):'')+(wo?' · '+esc(wN(e.w))+' '+(inn?'+':'−')+n(amt):'')+(e.by?' · '+esc(e.by):'');
     const dfc=!v&&r.df!=null?`<span class="${dc(r.df)}">${dif(r.df)}</span>${e.adj?' <span class="b">Adjusted</span>':''}`:'–';
     const invAct=eb?`<button class="lnk inv" data-a="inv" data-i="${e.id}">${lb('View Invoice','চালান দেখুন')}</button>`:((!v&&(e.type==='Sale'||e.type==='Purchase')&&(isA()||role()==='cashier'))?`<button class="lnk mkinv" data-a="mkinv" data-i="${e.id}">+ ${lb('Invoice','চালান')}</button>`:'');
     const isDS=e.type==='Sale'&&e.pay==='Due'&&!e.cu,dupAct=(!v&&isA()&&likelyDupEntry(e)?'<button class="lnk" data-a="dd" data-i="'+e.id+'">Dismiss duplicate</button>':''),ck0=(!v&&isA()&&entChk(e))?(isDS?`<button class="lnk" data-a="lc" data-i="${e.id}">Link customer</button>`:'')+`<button class="lnk" data-a="ok" data-i="${e.id}">Accept</button>`:'',acts=invAct+dupAct+ck0+((v||f||!isA()||closed()||e.lk)?'':`<button class="lnk" data-a="e" data-i="${e.id}">Edit</button><button class="lnk" data-a="v" data-i="${e.id}">Void</button>`+(r.df&&!e.adj?`<button class="lnk adj" data-a="a" data-i="${e.id}">Adjust</button>`:''));
-    return `<tr class="${v?'void':(eb?'invoiced':'')}"><td>${i+1}</td><td>${t12(e.t)}</td><td class="d">${badge}${esc(e.desc)}<small>${sub}</small></td><td>${inn&&!wo?money(amt):'–'}</td><td>${!inn&&!wo?money(amt):'–'}</td><td>${v||!r.p?'–':n(r.p)}</td><td class="cb">${v?'–':n(r.bal)}</td><td>${!v&&e.act!=null?n(e.act):'–'}</td><td>${dfc}</td><td>${acts}${attBtn('e'+e.id)}</td></tr>`}).join('')+'</tbody></table>'+(tv.length>ACC_N?'<div class="pgmore" data-amore="1" role="button" tabindex="0">'+lb('Show more','আরও দেখুন')+' ('+(tv.length-ACC_N)+')</div>':'');
+    return `<tr class="${v?'void':(eb?'invoiced':'')}"><td>${i+1}</td><td>${t12(e.t)}</td><td class="d">${badge}${esc(e.desc)}<small>${sub}</small></td><td>${inn&&!wo&&!wt?money(amt):'–'}</td><td>${!inn&&!wo&&!wt?money(amt):'–'}</td><td>${!v&&(wt||wo)?money(amt):'–'}</td><td>${v||!r.p?'–':n(r.p)}</td><td class="cb">${v?'–':n(r.bal)}</td><td>${!v&&e.act!=null?n(e.act):'–'}</td><td>${dfc}</td><td>${acts}${attBtn('e'+e.id)}</td></tr>`}).join('')+'</tbody></table>'+(tv.length>ACC_N?'<div class="pgmore" data-amore="1" role="button" tabindex="0">'+lb('Show more','আরও দেখুন')+' ('+(tv.length-ACC_N)+')</div>':'');
   preview();dayBar();try{chkBar();if(!$('pcu').hidden)cuOpts()}catch(e){}
 }
 
 function cats(){const c=CATS[$('fy').value];$('fc').innerHTML=c?c.map(x=>`<option value="${x}">${x}</option>`).join(''):'<option value="">—</option>';$('fc').disabled=!c;
-  const nc=['Sale','Purchase'].includes($('fy').value);$('fp').disabled=!nc;
-  var ed0=editing?S.entries.find(function(x){return x.id===editing}):null;
-  var keepDue=!!(ed0&&ed0.type==='Purchase'&&ed0.pay==='Due'&&$('fy').value==='Purchase');
-  var pays=nc?['Cash','Mobile Banking','Bank']:['Cash'];
-  if(nc&&($('fy').value==='Sale'||keepDue))pays.push('Due');
+  const ty=$('fy').value,sale=ty==='Sale';$('fp').disabled=!sale;
+  var pays=sale?['Cash','Mobile Banking','Bank','Due']:['Cash'];
   var old=$('fp').value;
   $('fp').innerHTML=pays.map(function(p){return '<option>'+p+'</option>'}).join('');
   $('fp').value=pays.indexOf(old)>=0?old:(keepDue?'Due':'Cash');
@@ -3921,7 +3918,7 @@ $('form').addEventListener('submit',async ev=>{ev.preventDefault();
   if(cur<NCS_MIN_DATE){Sound.buzz();ltoast(lb('Cannot add entry before November 2020','নভেম্বর ২০২০ এর পূর্বে এন্ট্রি দেওয়া যাবে না'));return}
   const o={d:cur,t:$('ft').value,type:$('fy').value,desc:$('fd').value.trim(),cat:$('fc').value,pay:$('fp').value,amt:+$('fa').value,act:editing?(S.entries.find(x=>x.id===editing)||{}).act||null:null,party:$('fpn').value.trim(),phone:$('fph').value.trim()};
   if(!o.t||!o.desc||isNaN(o.amt)){Sound.buzz();return}
-  if(WLTC[o.type]&&WLTC[o.type][o.cat]){o.pay='Cash';o.w=''}else o.w=(o.type==='Sale'&&o.pay==='Mobile Banking')?$('fw').value:'';
+  if(o.type==='Purchase'){const oldPurchase=editing?S.entries.find(x=>x.id===editing):null;o.pay=oldPurchase&&oldPurchase.type==='Purchase'?oldPurchase.pay:'Cash';o.w=oldPurchase&&oldPurchase.type==='Purchase'?oldPurchase.w||'':''}else if(WLTC[o.type]&&WLTC[o.type][o.cat]){o.pay='Cash';o.w=''}else o.w=(o.type==='Sale'&&o.pay==='Mobile Banking')?$('fw').value:'';
   {const wf=wltEff(o),old=editing?S.entries.find(x=>x.id===editing):null,wo=old?wltEff(old):null,only=[wf&&wf.w,wo&&wo.w].filter(Boolean);
    if(only.length){const wc=checkWalletLimit(Object.assign({id:editing||Date.now()},o),editing,only);if(!wc.ok){Sound.buzz();ltoast(lb('Not saved: ','সংরক্ষণ হয়নি: ')+wc.wallet+lb(' would go below zero.',' ঋণাত্মক হয়ে যাবে।'));return}}}
   if(closed()||!isA())return;o.cu='';if(o.pay==='Due'&&o.type==='Sale'&&dueCust(o,editing)===false){Sound.buzz();return}
@@ -8395,8 +8392,8 @@ function checkout(overrideGrant){const T=total();if(!C.lines.length)return;
   const shorts=saleShortages(),deleted=shorts.filter(x=>x.missing);if(deleted.length){toast(lb('A cart product is deleted or unavailable. Remove it before checkout.','কার্টের একটি পণ্য মুছে ফেলা হয়েছে বা নেই। চেকআউটের আগে সরান।'));return}
   if(shorts.length){const key=shortageKey(shorts);if(!isA()){toast(lb('Insufficient stock. Ask an Admin to review this sale.','স্টক কম। অ্যাডমিনকে বিক্রয়টি পর্যালোচনা করতে বলুন।'));return}if(!overrideGrant||!overrideGrant.reason||overrideGrant.key!==key){stockOverrideDialog(shorts);return}}
   const pm=C.mode==='purchase',ck={pay:'Cash',rec:{},party:'',phone:'',cu:''};
-  const draw=()=>{const rec=sumD(ck.rec),ch=rec-T,cash=ck.pay==='Cash';
-    $('ob').innerHTML=(bizDate()!==iso(new Date())?`<div class="mut" style="margin-bottom:8px">Today is closed. This bill will be saved under ${sd(bizDate())}.</div>`:'')+`<div class="tot big"><span>${pm?'To pay':'Total'}</span><b>${tk(T)}</b></div><div class="chips">${(pm?['Cash','Mobile Banking','Bank']:['Cash','Mobile Banking','Bank','Due']).map(x=>`<button data-pay="${x}" class="${ck.pay===x?'on':''}">${x}</button>`).join('')}</div>`+
+  const draw=()=>{if(pm){ck.pay='Cash';ck.w=''}const rec=sumD(ck.rec),ch=rec-T,cash=ck.pay==='Cash';
+    $('ob').innerHTML=(bizDate()!==iso(new Date())?`<div class="mut" style="margin-bottom:8px">Today is closed. This bill will be saved under ${sd(bizDate())}.</div>`:'')+`<div class="tot big"><span>${pm?'To pay':'Total'}</span><b>${tk(T)}</b></div><div class="chips">${(pm?['Cash']:['Cash','Mobile Banking','Bank','Due']).map(x=>`<button data-pay="${x}" class="${ck.pay===x?'on':''}">${x}</button>`).join('')}</div>`+
     (ck.pay==='Mobile Banking'&&!pm?`<div class="f"><label>${lb('Received into wallet','যে ওয়ালেটে এসেছে')}</label><div class="chips">${WLT_MFS.map(k=>`<button data-w="${k}" class="${(ck.w||'bk')===k?'on':''}">${wN(k)}</button>`).join('')}</div></div>`:'')+(ck.pay==='Due'&&!pm?`<div class="f"><label>${lb('Customer','কাস্টমার')}</label><select id="cpc">${cuOptHtml(ck.cu)}</select></div>`:'')+(ck.pay==='Due'&&(pm||ck.cu==='__new')?`<div class="f"><label>${pm?'Supplier name':'Customer name'}</label><input id="cpn" value="${esc(ck.party)}"></div><div class="f"><label>Phone (optional)</label><input id="cph" value="${esc(ck.phone)}"></div>`:'')+
     (cash?`<label>${pm?'Notes and coins paid out':'Notes and coins received'} <button class="ghost pbtn" data-exact="1">Exact</button></label>`+DEN.map(d=>`<div class="dn"><span>${d}</span><button data-m="${d}">−</button><b>${ck.rec[d]||0}</b><button data-pl="${d}">+</button></div>`).join('')+
       `<div class="prow"><span>${pm?'Paid':'Received'}</span><b>${tk(rec)}</b></div>`+(ch>=0?`<div class="prow"><span>${pm?'Change from supplier':'Change to give'}</span><b class="ok">${tk(ch)}</b></div>${ch?`<div class="mut">${txtD(split(ch))}</div>`:''}`:`<div class="prow bad"><span>Short by</span><b>${tk(-ch)}</b></div>`):'');
@@ -8864,6 +8861,7 @@ window.openCustomInvoice = openCustomInvoice;
 function renderCustomInvoiceStudio(){
   var st = _ciState;
   if(!st) return;
+  if(st.mode==='purchase'){st.pay='Cash';st.w='';}
   if($('ciModalTitle'))$('ciModalTitle').textContent=st.editBillId?lb('Edit invoice','চালান সম্পাদনা'):lb('Create invoice','নতুন চালান');
   var isBn = S.lang === 'bn';
 
@@ -8974,7 +8972,7 @@ function renderCustomInvoiceStudio(){
       '<div class="ci-pay-box">' +
         '<label style="font-size:12px;font-weight:700;color:var(--ink)">' + lb('Payment Method', 'পরিশোধ পদ্ধতি') + '</label>' +
         '<div class="ci-pay-methods">' +
-          ['Cash', 'Due', 'Mobile Banking', 'Bank'].map(function(m){
+          (st.mode==='purchase'?['Cash']:['Cash', 'Due', 'Mobile Banking', 'Bank']).map(function(m){
             return '<button type="button" class="ci-pay-btn ' + (st.pay === m ? 'on' : '') + '" data-pay="' + m + '">' +
               (m === 'Cash' ? lb('Cash', 'নগদ') : m === 'Due' ? lb('Due', 'বাকি') : m === 'Mobile Banking' ? lb('MFS', 'মোবাইল ব্যাংকিং') : lb('Bank', 'ব্যাংক')) +
             '</button>';
@@ -9187,6 +9185,7 @@ function updateStudioLiveTotals(){
 async function commitCustomInvoice(action){
   var st = _ciState;
   if(!st) return;
+  if(st.mode==='purchase'){st.pay='Cash';st.w='';st.cuId='';}
 
   var validItems = st.items.filter(function(it){
     return it.name.trim().length > 0 || (+it.price || 0) > 0;
@@ -9239,7 +9238,7 @@ async function commitCustomInvoice(action){
     if(st.cuId==='__new'&&oldBill.party){var editCust=custNew(oldBill.party,oldBill.phone,'invoice edit');oldBill.cu=editCust&&editCust.id||''}
     else if(st.cuId)oldBill.cu=st.cuId;else if(oldBill.party!==snapshot.party)delete oldBill.cu;
     oldBill.d=st.date||oldBill.d;oldBill.words=grandTotal>0?bnWords(grandTotal):'';oldBill.editedAt=Date.now();oldBill.editedBy=U.name;
-    if(adjust){oldBill.pay=st.pay;oldBill.w=st.pay==='Mobile Banking'?st.w||'bk':'';oldBill.rec=st.pay==='Cash'?st.cashRec||grandTotal:{};oldBill.chg=st.pay==='Cash'?Math.max(0,(st.cashRec||grandTotal)-grandTotal):{}}
+    if(adjust){if(oldBill.mode!=='purchase'){oldBill.pay=st.pay;oldBill.w=st.pay==='Mobile Banking'?st.w||'bk':''}oldBill.rec=oldBill.pay==='Cash'?st.cashRec||grandTotal:{};oldBill.chg=oldBill.pay==='Cash'?Math.max(0,(st.cashRec||grandTotal)-grandTotal):{}}
     if(oldEntry){oldEntry.party=oldBill.party;oldEntry.phone=oldBill.phone;if(oldBill.cu)oldEntry.cu=oldBill.cu;else delete oldEntry.cu;
       if(adjust){oldEntry.d=oldBill.d;oldEntry.amt=grandTotal;oldEntry.pay=oldBill.pay;if(oldBill.w)oldEntry.w=oldBill.w;else delete oldEntry.w;}}
     var oldQty={},newQty={};(snapshot.lines||[]).forEach(function(l){if(l.pid)oldQty[l.pid]=(oldQty[l.pid]||0)+(+l.qty||0)});validItems.forEach(function(l){if(l.pid)newQty[l.pid]=(newQty[l.pid]||0)+(+l.qty||0)});
@@ -10971,10 +10970,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.57';
-  UPC.unshift({v:'11.30.57',s:'Done',t:['Use all eight visiting card presets from the supplied module with NCS brand colors and shop details','Add a two-sided editor, draggable and keyboard-movable content, safe contrast, design-file import/export, and robust contact/logo handling']});
-  VERS.unshift({v:'11.30.57',d:'2026-12-26',t:'NCS Visiting Card Studio',by:'Codex',n:['Use the supplied module’s eight designs with the app palette and NCS shop defaults','Add editable front and back content, visibility controls, eight extra lines and drag/keyboard positioning','Export and import a validated editable design file; improve vCard escaping, logo handling, and text contrast; remove print-sheet setup']});
-  BUGS.unshift({d:'2026-12-26 12:58 (UTC+6)',v:'11.30.57',w:'Codex',a:'The visiting-card studio had sample branding, three app presets, one-sided editing, no design import, weak contact escaping and no saved-position safety for imported designs',b:'The standalone module was not connected to shop data, and app export/printing were focused on contact and paper output',c:'Use the eight supplied layouts with NCS shop defaults; add editable front/back faces, validated design-file round-trip, accessible contrast, safe vCard text handling, bounded logo upload and numeric position sanitization'});
+  APP_VERSION='11.30.58';
+  UPC.unshift({v:'11.30.58',s:'Done',t:['Make all new Purchase transactions cash-paid so every purchase immediately reduces the cash balance','Separate wallet-transfer entries from ordinary sales and purchases in the Accounts transaction table']});
+  VERS.unshift({v:'11.30.58',d:'2026-12-26',t:'Cash Purchase Rules',by:'Codex',n:['New manual purchases, POS purchase bills and purchase invoices can only be recorded as cash paid','Keep existing transaction and invoice payment records unchanged; preserve legacy payment methods when editing existing purchases','Show wallet-transfer category entries in a dedicated Accounts column instead of mixing them into Buy']});
+  BUGS.unshift({d:'2026-12-26 13:15 (UTC+6)',v:'11.30.58',w:'Codex',a:'Purchase entries could be marked as non-cash, so their cash balance did not decrease; wallet-transfer categories appeared under ordinary Buy amounts',b:'The entry form, POS checkout and invoice editor allowed non-cash purchase methods, while the cash ledger correctly skipped non-cash purchase payments and the table had no transfer column',c:'Restrict new purchases to Cash across entry, POS and invoice flows, preserve existing purchase records and payment values, and display wallet-transfer entries separately'});
   UPC.unshift({v:'11.30.54',s:'Done',t:['Right-align the invoice owner and contact block at a fixed right column','Move the proprietor line to the right-aligned owner/contact block in A4 PDF exports']});
   VERS.unshift({v:'11.30.54',d:'2026-12-25',t:'Right-Aligned Invoice Header',by:'Codex',n:['Give the invoice proprietor, mobile and email a consistent right-aligned column at the page margin','Place the A4 PDF proprietor line with the phone and email details on the right']});
   BUGS.unshift({d:'2026-12-25 12:30 (UTC+6)',v:'11.30.54',w:'Codex',a:'The proprietor line in A4 PDF invoices was left aligned, and the invoice contact block had no fixed right column',b:'The PDF canvas placed proprietor text at the shop-name x coordinate, while the HTML contact flex item sized to its content',c:'Draw the proprietor line at the right edge and reserve a fixed right-aligned contact column in the invoice layout'});
@@ -11817,7 +11816,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.57"></script>
-<script src="sync.js?v=11.30.57"></script>
+<script src="diag.js?v=11.30.58"></script>
+<script src="sync.js?v=11.30.58"></script>
 </body>
 </html>

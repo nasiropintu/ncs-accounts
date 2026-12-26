@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.57 | ncs-v154 | 2026-12-26
+# NCS Accounts — Handover | v11.30.58 | ncs-v155 | 2026-12-26
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.57** (`versionCode 113057`) |
-| **Service worker cache** | `ncs-v154` |
+| **Current version** | **v11.30.58** (`versionCode 113058`) |
+| **Service worker cache** | `ncs-v155` |
 | **Last entry** | 2026-12-26 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,12 +375,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
-### v11.30.57 · 2026-12-26 · Codex
-**NCS visiting card studio.**
-- Use the supplied module's eight designs with NCS palette colors and shop details as defaults.
-- Add editable front and back content, visibility controls, draggable and keyboard-positionable items, and design JSON import/export; remove the print-sheet workflow.
-- Improve contrast enforcement, vCard escaping, logo validation/compression, and imported position validation.
-- Bump to 11.30.57 (versionCode 113057), cache ncs-v154.
+### v11.30.58 · 2026-12-26 · Codex
+**Cash purchase rules.**
+- Restrict new purchases to Cash in the Accounts form, POS checkout and custom purchase invoices so each new purchase decreases cash.
+- Preserve existing transaction and invoice payment records; editing an older purchase does not rewrite its payment method.
+- Separate wallet-transfer rows from ordinary sales and purchases in Accounts.
+- Bump to 11.30.58 (versionCode 113058), cache ncs-v155.
 
 ### v11.30.54 · 2026-12-25 · Codex
 **Right-aligned invoice header.**
@@ -1038,7 +1038,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ---
 
 ## 8. Bug Fix History
-2026-12-26 12:58 (UTC+6) — 11.30.57 — Codex — The visiting-card studio had sample branding, three presets in the app, one-sided editing, no design import, weak contact escaping and no saved-position safety for imported designs — The standalone module was not connected to shop data, and app export/printing were focused on contact and paper output — Use the eight supplied layouts with NCS shop defaults; add editable front/back faces, validated design-file round-trip, accessible contrast, safe vCard text handling, bounded logo upload and numeric position sanitization.
+2026-12-26 13:15 (UTC+6) — 11.30.58 — Codex — Purchase entries could be marked as non-cash, so their cash balance did not decrease; wallet-transfer categories appeared under ordinary Buy amounts — The entry form, POS checkout and invoice editor allowed non-cash purchase methods, while the cash ledger correctly skipped non-cash purchase payments and the table had no transfer column — Restrict new purchases to Cash across entry, POS and invoice flows, preserve existing purchase records and payment values, and display wallet-transfer entries separately.
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
 2026-12-25 22:31 (UTC+6) — 11.30.55 — Codex — The supplied visiting-card editor was a generic React mockup with sample branding, JSON-only export and no host-app persistence — The NCS app uses modular browser JavaScript and has no React/TypeScript build for this component — Port the editor to the app's native module pattern, prefill NCS shop data, store edits in app state, and add standard A4 card printing and vCard export.
 2026-12-25 12:30 (UTC+6) — 11.30.54 — Codex — The proprietor line in A4 PDF invoices was left aligned, and the invoice contact block had no fixed right column — The PDF canvas placed proprietor text at the shop-name x coordinate, while the HTML contact flex item sized to its content — Draw the proprietor line at the right edge and reserve a fixed right-aligned contact column in the invoice layout.
