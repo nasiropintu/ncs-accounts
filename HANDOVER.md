@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.59 | ncs-v156 | 2026-12-26
+# NCS Accounts — Handover | v11.30.60 | ncs-v157 | 2026-12-26
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.59** (`versionCode 113059`) |
-| **Service worker cache** | `ncs-v156` |
+| **Current version** | **v11.30.60** (`versionCode 113060`) |
+| **Service worker cache** | `ncs-v157` |
 | **Last entry** | 2026-12-26 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,13 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.60 · 2026-12-26 · Codex
+**Visiting Card Studio v4 update.**
+- Expand the presets from eight to sixteen, using the NCS navy and teal palette.
+- Add layout, decoration, corner radius and typeface controls, plus draggable custom text lines on the front or back.
+- Keep app-data saving and editable `.ncs-card.json` import/export.
+- Bump to 11.30.60 (versionCode 113060), cache ncs-v157.
+
 ### v11.30.58 · 2026-12-26 · Codex
 **Cash purchase rules.**
 - Restrict new purchases to Cash in the Accounts form, POS checkout and custom purchase invoices so each new purchase decreases cash.

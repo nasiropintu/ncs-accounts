@@ -63,7 +63,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.59';
+  APP_VERSION='11.30.60';
+  UPC.unshift({v:'11.30.60',s:'Done',t:['Update Visiting Card Maker from v4 with sixteen NCS-themed presets, flexible styling, and draggable custom text on both sides']});
+  VERS.unshift({v:'11.30.60',d:'2026-12-26',t:'Visiting Card Studio v4',by:'Codex',n:['Expand the NCS brand preset library from eight to sixteen designs using the app navy and teal palette','Add editable layout, decoration, corner radius, and typeface controls','Add up to twelve draggable custom text lines on the front or back, with a typeface choice per line','Keep app-state persistence and editable .ncs-card.json import/export']});
   UPC.unshift({v:'11.30.59',s:'Done',t:['Fix Bangla startup crash in Accounts payment selector so tabs and views load normally']});
   VERS.unshift({v:'11.30.59',d:'2026-12-26',t:'Fix Startup No-Tabs Bug',by:'Antigravity',n:['Remove leftover keepDue reference in Accounts payment dropdown initialization','Restore tab bar and view loading when starting in Bangla']});
   BUGS.unshift({d:'2026-12-26 20:12 (UTC+6)',v:'11.30.59',w:'Antigravity',a:'App opened with no tabs or main view when starting in Bangla',b:'cats() referenced undefined keepDue when translated payment option text did not match English pays list, throwing inside enter() before buildTabs()',c:'Remove the leftover keepDue fallback in cats() and fall back to Cash'});
