@@ -2914,28 +2914,6 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 @media(max-width:680px){.ncs-vc-preset-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.ncs-vc-show-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ncs-vc-owner-item{font-size:4.4cqw}.ncs-vc-contact-item,.ncs-vc-detail-item{font-size:1.55cqw}}
 
-/* Visiting card: preview alongside focused Design, Details, and Style tabs. */
-#visitingCardMaker .ncs-vc-compact{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(290px,1fr);gap:16px;align-items:start}
-#visitingCardMaker .ncs-vc-main,#visitingCardMaker .ncs-vc-side,#visitingCardMaker .ncs-vc-pane{display:grid;gap:12px;align-content:start;min-width:0}
-#visitingCardMaker .ncs-vc-main{position:sticky;top:12px}
-#visitingCardMaker [hidden]{display:none!important}
-#visitingCardMaker .ncs-vc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}
-#visitingCardMaker .ncs-vc-tabs button{min-width:0;padding:9px 5px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-#visitingCardMaker .ncs-vc-tabs button[aria-pressed="true"]{background:var(--acc);color:#fff}
-#visitingCardMaker .ncs-vc-quickbar,#visitingCardMaker .ncs-vc-export-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin:0}
-#visitingCardMaker .ncs-vc-preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}
-#visitingCardMaker .ncs-vc-preset-swatch{position:relative;display:block;aspect-ratio:1.6;overflow:hidden;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(127,127,127,.3)}
-#visitingCardMaker .ncs-vc-preset-swatch i{position:absolute;left:10%;top:16%;width:16%;height:26%;border-radius:3px;background:var(--sw-accent)}
-#visitingCardMaker .ncs-vc-preset-swatch b{position:absolute;left:10%;bottom:18%;width:48%;height:7%;background:currentColor}
-#visitingCardMaker .ncs-vc-preset-swatch[data-layout="center"] i{left:42%}
-#visitingCardMaker .ncs-vc-preset-swatch[data-layout="center"] b{left:26%}
-#visitingCardMaker .ncs-vc-preset-swatch[data-layout="split"]{box-shadow:inset -28px 0 0 var(--sw-accent)}
-#visitingCardMaker .ncs-vc-fields,#visitingCardMaker .ncs-vc-style-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
-#visitingCardMaker .ncs-vc-fields label,#visitingCardMaker .ncs-vc-style-grid label{display:grid;gap:4px;min-width:0}
-#visitingCardMaker input:not([type=checkbox]),#visitingCardMaker select{width:100%;min-width:0;box-sizing:border-box}
-#visitingCardMaker input[type=checkbox]{width:17px;height:17px;min-height:0;flex:none;margin:0;accent-color:var(--acc)}
-#visitingCardMaker .ncs-vc-check,#visitingCardMaker .ncs-vc-show-grid label{display:flex;align-items:center;gap:7px}
-#visitingCardMaker .ncs-vc-show-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px}
 .ncs-vc-deco-frame:before,.ncs-vc-deco-frame:after{content:"";position:absolute;inset:2.5cqw;border:.45cqw solid var(--nvc-accent);border-radius:1.5cqw}
 .ncs-vc-deco-frame:after{inset:3.8cqw;border-width:.15cqw}
 .ncs-vc-deco-star{background-image:repeating-linear-gradient(45deg,transparent 0 3cqw,var(--nvc-accent) 3cqw 3.2cqw),repeating-linear-gradient(-45deg,transparent 0 3cqw,var(--nvc-accent) 3cqw 3.2cqw),repeating-linear-gradient(0deg,transparent 0 4.3cqw,var(--nvc-accent) 4.3cqw 4.45cqw),repeating-linear-gradient(90deg,transparent 0 4.3cqw,var(--nvc-accent) 4.3cqw 4.45cqw);opacity:.11}
@@ -2956,3 +2934,52 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
  #vcPrint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media(max-width:900px){#visitingCardMaker .ncs-vc-compact{grid-template-columns:minmax(0,1fr)}#visitingCardMaker .ncs-vc-main{position:static}}
+
+/* Visiting card: click a card to open the editor */
+.vcx{display:grid;gap:20px}
+.vcx .ncs-vc-maker-head h2{margin:0}.vcx .ncs-vc-eyebrow,.vcx .ncs-vc-maker-head p,.vcx .ncs-vc-print-hint{display:none}
+.vcx .ncs-vc-compact{display:grid;gap:18px}
+.vcx-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.vcx-item{margin:0;display:grid;gap:8px;text-align:center;font-size:13px;color:var(--mut)}
+.vcx-card{cursor:pointer;border-radius:14px;box-shadow:0 14px 34px rgba(16,36,58,.22);transition:transform .2s,box-shadow .2s}
+.vcx-card:hover,.vcx-card:focus-visible{transform:translateY(-4px);box-shadow:0 22px 44px rgba(16,36,58,.3);outline:2px solid #0F766E;outline-offset:4px}
+.vcx-card .ncs-vc-card{width:100%;margin:0;pointer-events:none;box-shadow:none}
+.vcx .ncs-vc-export-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0}
+.vcx-dialog{width:min(1100px,96vw);height:min(720px,92vh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink,inherit);overflow:hidden}
+.vcx-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.vcx-dialog::backdrop{background:rgba(6,14,24,.65)}
+.vcx-head{display:flex;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.vcx-head strong{font-size:17px;margin-right:auto}
+.vcx-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);min-height:0}
+.vcx-preview{display:grid;align-content:center;gap:16px;padding:24px;background:rgba(15,118,110,.08);min-width:0}
+.vcx-preview .ncs-vc-card{width:100%;margin:0}
+.vcx-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.vcx-side{overflow:auto;padding:0 18px 24px;min-width:0;border-left:1px solid var(--line)}
+.vcx-tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:12px 0;background:var(--card)}
+.vcx-tabs button{border:0;border-radius:10px;padding:10px;background:rgba(15,118,110,.1);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.vcx-tabs button[aria-pressed="true"]{background:#0F766E;color:#fff}
+.vcx-pane{display:grid;gap:14px;align-content:start}
+.vcx [hidden]{display:none!important}
+.vcx .ncs-vc-preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vcx .ncs-vc-preset{min-width:0;margin:0;padding:5px;display:grid;gap:4px;border:2px solid transparent;border-radius:10px;background:none;color:inherit;font-size:11px}
+.vcx .ncs-vc-preset.active{border-color:#0F766E}
+.vcx .ncs-vc-preset-swatch{position:relative;display:block;width:100%;height:auto;aspect-ratio:1.6;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.vcx .ncs-vc-preset-swatch i{position:absolute;left:10%;top:16%;width:16%;height:26%;border-radius:3px;background:var(--sw)}
+.vcx .ncs-vc-preset-swatch b{position:absolute;left:10%;bottom:18%;width:55%;height:8%;background:currentColor}
+.vcx .ncs-vc-fields,.vcx .ncs-vc-style-grid,.vcx .ncs-vc-colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0}
+.vcx .ncs-vc-fields label,.vcx .ncs-vc-style-grid label,.vcx .ncs-vc-colors label{display:grid;gap:4px;min-width:0;margin:0;font-size:12px}
+.vcx input:not([type=checkbox]),.vcx select{width:100%;min-width:0;box-sizing:border-box;margin:0}
+.vcx input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:0;accent-color:#0F766E}
+.vcx .ncs-vc-check,.vcx .ncs-vc-show-grid label{display:flex;align-items:center;gap:8px;margin:0}
+.vcx .ncs-vc-show-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vcx .ncs-vc-company-item{letter-spacing:0}
+@media(max-width:800px){.vcx-dialog{width:100vw;height:100dvh;border:0;border-radius:0}.vcx-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.vcx-preview{padding:12px;gap:8px}.vcx-side{border-left:0}}
+.vcx-card .ncs-vc-card-inner{transition:none;transform:none!important}
+.vcx-card .ncs-vc-face{transform:none!important}
+.vcx-card .ncs-vc-card:not(.is-back) .ncs-vc-back,.vcx-card .ncs-vc-card.is-back .ncs-vc-front{display:none}
+.vcx .ncs-vc-card{background:transparent;border:0;padding:0}
+.vcx .ncs-vc-tagline-item,.vcx .ncs-vc-contact-item,.vcx .ncs-vc-detail-item{font-size:2.5cqw}
+.vcx .ncs-vc-role-item{font-size:2.8cqw}
+.vcx .ncs-vc-company-item{font-size:4cqw}
+.vcx .ncs-vc-owner-item{font-size:5.4cqw}
+.vcx .ncs-vc-preset-swatch i{bottom:auto;right:auto;margin:0}.vcx .ncs-vc-preset-swatch b{top:auto;right:auto;margin:0;border-radius:2px}

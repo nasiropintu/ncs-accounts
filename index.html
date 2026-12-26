@@ -2922,28 +2922,6 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 @media(max-width:680px){.ncs-vc-preset-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.ncs-vc-show-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ncs-vc-owner-item{font-size:4.4cqw}.ncs-vc-contact-item,.ncs-vc-detail-item{font-size:1.55cqw}}
 
-/* Visiting card: preview alongside focused Design, Details, and Style tabs. */
-#visitingCardMaker .ncs-vc-compact{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(290px,1fr);gap:16px;align-items:start}
-#visitingCardMaker .ncs-vc-main,#visitingCardMaker .ncs-vc-side,#visitingCardMaker .ncs-vc-pane{display:grid;gap:12px;align-content:start;min-width:0}
-#visitingCardMaker .ncs-vc-main{position:sticky;top:12px}
-#visitingCardMaker [hidden]{display:none!important}
-#visitingCardMaker .ncs-vc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}
-#visitingCardMaker .ncs-vc-tabs button{min-width:0;padding:9px 5px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-#visitingCardMaker .ncs-vc-tabs button[aria-pressed="true"]{background:var(--acc);color:#fff}
-#visitingCardMaker .ncs-vc-quickbar,#visitingCardMaker .ncs-vc-export-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin:0}
-#visitingCardMaker .ncs-vc-preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}
-#visitingCardMaker .ncs-vc-preset-swatch{position:relative;display:block;aspect-ratio:1.6;overflow:hidden;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(127,127,127,.3)}
-#visitingCardMaker .ncs-vc-preset-swatch i{position:absolute;left:10%;top:16%;width:16%;height:26%;border-radius:3px;background:var(--sw-accent)}
-#visitingCardMaker .ncs-vc-preset-swatch b{position:absolute;left:10%;bottom:18%;width:48%;height:7%;background:currentColor}
-#visitingCardMaker .ncs-vc-preset-swatch[data-layout="center"] i{left:42%}
-#visitingCardMaker .ncs-vc-preset-swatch[data-layout="center"] b{left:26%}
-#visitingCardMaker .ncs-vc-preset-swatch[data-layout="split"]{box-shadow:inset -28px 0 0 var(--sw-accent)}
-#visitingCardMaker .ncs-vc-fields,#visitingCardMaker .ncs-vc-style-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
-#visitingCardMaker .ncs-vc-fields label,#visitingCardMaker .ncs-vc-style-grid label{display:grid;gap:4px;min-width:0}
-#visitingCardMaker input:not([type=checkbox]),#visitingCardMaker select{width:100%;min-width:0;box-sizing:border-box}
-#visitingCardMaker input[type=checkbox]{width:17px;height:17px;min-height:0;flex:none;margin:0;accent-color:var(--acc)}
-#visitingCardMaker .ncs-vc-check,#visitingCardMaker .ncs-vc-show-grid label{display:flex;align-items:center;gap:7px}
-#visitingCardMaker .ncs-vc-show-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px}
 .ncs-vc-deco-frame:before,.ncs-vc-deco-frame:after{content:"";position:absolute;inset:2.5cqw;border:.45cqw solid var(--nvc-accent);border-radius:1.5cqw}
 .ncs-vc-deco-frame:after{inset:3.8cqw;border-width:.15cqw}
 .ncs-vc-deco-star{background-image:repeating-linear-gradient(45deg,transparent 0 3cqw,var(--nvc-accent) 3cqw 3.2cqw),repeating-linear-gradient(-45deg,transparent 0 3cqw,var(--nvc-accent) 3cqw 3.2cqw),repeating-linear-gradient(0deg,transparent 0 4.3cqw,var(--nvc-accent) 4.3cqw 4.45cqw),repeating-linear-gradient(90deg,transparent 0 4.3cqw,var(--nvc-accent) 4.3cqw 4.45cqw);opacity:.11}
@@ -2964,6 +2942,55 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
  #vcPrint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media(max-width:900px){#visitingCardMaker .ncs-vc-compact{grid-template-columns:minmax(0,1fr)}#visitingCardMaker .ncs-vc-main{position:static}}
+
+/* Visiting card: click a card to open the editor */
+.vcx{display:grid;gap:20px}
+.vcx .ncs-vc-maker-head h2{margin:0}.vcx .ncs-vc-eyebrow,.vcx .ncs-vc-maker-head p,.vcx .ncs-vc-print-hint{display:none}
+.vcx .ncs-vc-compact{display:grid;gap:18px}
+.vcx-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.vcx-item{margin:0;display:grid;gap:8px;text-align:center;font-size:13px;color:var(--mut)}
+.vcx-card{cursor:pointer;border-radius:14px;box-shadow:0 14px 34px rgba(16,36,58,.22);transition:transform .2s,box-shadow .2s}
+.vcx-card:hover,.vcx-card:focus-visible{transform:translateY(-4px);box-shadow:0 22px 44px rgba(16,36,58,.3);outline:2px solid #0F766E;outline-offset:4px}
+.vcx-card .ncs-vc-card{width:100%;margin:0;pointer-events:none;box-shadow:none}
+.vcx .ncs-vc-export-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0}
+.vcx-dialog{width:min(1100px,96vw);height:min(720px,92vh);max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink,inherit);overflow:hidden}
+.vcx-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.vcx-dialog::backdrop{background:rgba(6,14,24,.65)}
+.vcx-head{display:flex;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.vcx-head strong{font-size:17px;margin-right:auto}
+.vcx-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);min-height:0}
+.vcx-preview{display:grid;align-content:center;gap:16px;padding:24px;background:rgba(15,118,110,.08);min-width:0}
+.vcx-preview .ncs-vc-card{width:100%;margin:0}
+.vcx-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.vcx-side{overflow:auto;padding:0 18px 24px;min-width:0;border-left:1px solid var(--line)}
+.vcx-tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:12px 0;background:var(--card)}
+.vcx-tabs button{border:0;border-radius:10px;padding:10px;background:rgba(15,118,110,.1);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.vcx-tabs button[aria-pressed="true"]{background:#0F766E;color:#fff}
+.vcx-pane{display:grid;gap:14px;align-content:start}
+.vcx [hidden]{display:none!important}
+.vcx .ncs-vc-preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vcx .ncs-vc-preset{min-width:0;margin:0;padding:5px;display:grid;gap:4px;border:2px solid transparent;border-radius:10px;background:none;color:inherit;font-size:11px}
+.vcx .ncs-vc-preset.active{border-color:#0F766E}
+.vcx .ncs-vc-preset-swatch{position:relative;display:block;width:100%;height:auto;aspect-ratio:1.6;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.vcx .ncs-vc-preset-swatch i{position:absolute;left:10%;top:16%;width:16%;height:26%;border-radius:3px;background:var(--sw)}
+.vcx .ncs-vc-preset-swatch b{position:absolute;left:10%;bottom:18%;width:55%;height:8%;background:currentColor}
+.vcx .ncs-vc-fields,.vcx .ncs-vc-style-grid,.vcx .ncs-vc-colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0}
+.vcx .ncs-vc-fields label,.vcx .ncs-vc-style-grid label,.vcx .ncs-vc-colors label{display:grid;gap:4px;min-width:0;margin:0;font-size:12px}
+.vcx input:not([type=checkbox]),.vcx select{width:100%;min-width:0;box-sizing:border-box;margin:0}
+.vcx input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:0;accent-color:#0F766E}
+.vcx .ncs-vc-check,.vcx .ncs-vc-show-grid label{display:flex;align-items:center;gap:8px;margin:0}
+.vcx .ncs-vc-show-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vcx .ncs-vc-company-item{letter-spacing:0}
+@media(max-width:800px){.vcx-dialog{width:100vw;height:100dvh;border:0;border-radius:0}.vcx-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.vcx-preview{padding:12px;gap:8px}.vcx-side{border-left:0}}
+.vcx-card .ncs-vc-card-inner{transition:none;transform:none!important}
+.vcx-card .ncs-vc-face{transform:none!important}
+.vcx-card .ncs-vc-card:not(.is-back) .ncs-vc-back,.vcx-card .ncs-vc-card.is-back .ncs-vc-front{display:none}
+.vcx .ncs-vc-card{background:transparent;border:0;padding:0}
+.vcx .ncs-vc-tagline-item,.vcx .ncs-vc-contact-item,.vcx .ncs-vc-detail-item{font-size:2.5cqw}
+.vcx .ncs-vc-role-item{font-size:2.8cqw}
+.vcx .ncs-vc-company-item{font-size:4cqw}
+.vcx .ncs-vc-owner-item{font-size:5.4cqw}
+.vcx .ncs-vc-preset-swatch i{bottom:auto;right:auto;margin:0}.vcx .ncs-vc-preset-swatch b{top:auto;right:auto;margin:0;border-radius:2px}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F766E"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -11021,8 +11048,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.63';
+  APP_VERSION='11.30.64';
+  UPC.unshift({v:'11.30.64',s:'Done',t:['Click a card to open the editor']});
   UPC.unshift({v:'11.30.63',s:'Done',t:['Merge Claude’s tabbed Visiting Card Studio layout and new card presets into the app','Add optional A4 printing while keeping editable design export as the primary action']});
+  VERS.unshift({v:'11.30.64',d:'2026-12-26',t:'Click-to-edit visiting card',by:'Claude',n:['Front and back previews open an editor panel']});
   VERS.unshift({v:'11.30.63',d:'2026-12-26',t:'Integrate Visiting Card Studio UI/UX',by:'Codex',n:['Arrange the card preview beside focused Design, Details and Style tabs','Add eight brand recolored presets and four decoration styles','Add an optional two-sided A4 sheet print action while keeping .ncs-card.json export primary','Keep the card setup integrated with NCS app state, localization and draggable custom text']});
   UPC.unshift({v:'11.30.62',s:'Done',t:['Add eight card designs, four decorations, and A4 card sheet printing']});
   UPC.unshift({v:'11.30.61',s:'Done',t:['Organize Visiting Card Studio into Design, Details, and Style tabs']});
@@ -11573,23 +11602,45 @@ function ncsVcCardMarkup(data){var p=NCS_VC_PRESETS.find(function(x){return x.id
   return '<article class="ncs-vc-card ncs-vc-template-'+esc(p.id)+' ncs-vc-layout-'+esc(data.layout||p.layout)+'" style="--nvc-primary:'+esc(primary)+';--nvc-accent:'+esc(accent)+';--nvc-accent-ink:'+esc(accentInk)+';--nvc-text:'+esc(data.text||p.text)+';--nvc-radius:'+(Number.isFinite(+data.radius)?data.radius:p.radius)+'cqw;--nvc-font:'+esc(fontMap[data.font||p.font]||fontMap.sans)+'" aria-label="'+esc(data.company)+' visiting card"><div class="ncs-vc-card-inner">'+front+back+'</div></article>';
 }
 var _ncsVcTab=0;
+var _ncsVcOpen=false;
 function ncsVcOrganize(host){
-  var body=host.querySelector('.ncs-vc-compact'),controls=host.querySelector('.ncs-vc-controls');if(!body||!controls)return;
-  function box(cls,nodes){var el=document.createElement('div');el.className=cls;nodes.forEach(function(n){if(n)el.appendChild(n)});return el}
-  var q=function(sel){return body.querySelector(sel)};
+  var body=host.querySelector('.ncs-vc-compact'),c=host.querySelector('.ncs-vc-controls');if(!body||!c)return;
+  function make(tag,cls,nodes){var e=document.createElement(tag);e.className=cls;(nodes||[]).forEach(function(n){if(n)e.appendChild(n)});return e}
+  function btn(cls,text,fn){var b=make('button',cls);b.type='button';b.textContent=text;b.onclick=fn;return b}
+  var q=function(x){return host.querySelector(x)};
+  host.querySelector('article').className='ncs-vc-maker vcx';
+  var gallery=make('div','vcx-gallery'),dialog=make('dialog','vcx-dialog'),actions=q('.ncs-vc-export-actions'),flip=q('[data-vc-action="flip"]');
+  function fill(){gallery.textContent='';[['front',lb('Front','সামনে')],['back',lb('Back','পেছনে')]].forEach(function(side){
+    var box=make('figure','vcx-item'),view=make('div','vcx-card'),cap=make('figcaption','');cap.textContent=side[1];
+    view.innerHTML=ncsVcCardMarkup(_ncsVcData);view.querySelector('.ncs-vc-card').classList.toggle('is-back',side[0]==='back');
+    view.querySelectorAll('[data-vc-item]').forEach(function(n){n.removeAttribute('tabindex');n.removeAttribute('data-vc-item')});
+    view.tabIndex=0;view.setAttribute('role','button');view.setAttribute('aria-label',lb('Edit card','কার্ড সম্পাদনা')+' · '+side[1]);
+    view.onclick=function(){open(side[0]==='back')};view.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(side[0]==='back')}};
+    box.appendChild(view);box.appendChild(cap);gallery.appendChild(box)})}
+  function open(back){_ncsVcBack=back;_ncsVcOpen=true;var card=q('[data-vc-preview] .ncs-vc-card');card.classList.toggle('is-back',back);
+    flip.textContent=back?lb('Show front side','সামনের দিক দেখুন'):lb('Show back side','পেছনের দিক দেখুন');dialog.showModal()}
+  var title=make('strong','');title.textContent=lb('Edit card','কার্ড সম্পাদনা');
+  var head=make('div','vcx-head',[title,q('[data-vc-status]'),btn('go',lb('Done','সম্পন্ন'),function(){dialog.close()})]);
+  var tabs=make('div','vcx-tabs'),side=make('div','vcx-side',[tabs]);
   var panes=[
     [lb('Design','ডিজাইন'),[q('.ncs-vc-preset-grid')]],
-    [lb('Details','তথ্য'),[controls.querySelector('.ncs-vc-locale-actions'),controls.querySelector('.ncs-vc-fields')].concat([].slice.call(controls.querySelectorAll('.ncs-vc-extra')))],
-    [lb('Style','সাজ'),[controls.querySelector('.ncs-vc-colors'),controls.querySelector('.ncs-vc-style-grid'),controls.querySelector('.ncs-vc-check'),controls.querySelector('.ncs-vc-show-grid'),controls.querySelector('.ncs-vc-logo-tools')]]
+    [lb('Details','তথ্য'),[q('.ncs-vc-locale-actions'),q('.ncs-vc-fields')].concat([].slice.call(c.querySelectorAll('.ncs-vc-extra')))],
+    [lb('Style','সাজ'),[q('.ncs-vc-colors'),q('.ncs-vc-style-grid'),q('.ncs-vc-check'),q('.ncs-vc-show-grid'),q('.ncs-vc-logo-tools'),q('.ncs-vc-maker-head [data-vc-action="reset"]')]]
   ];
-  var tabs=box('ncs-vc-tabs',[]),side=box('ncs-vc-side',[tabs]);
-  var main=box('ncs-vc-main',[q('[data-vc-preview]'),q('.ncs-vc-quickbar'),q('.ncs-vc-export-actions'),q('.ncs-vc-print-hint')]);
-  var views=panes.map(function(p){var view=box('ncs-vc-pane',p[1]);side.appendChild(view);return view});
-  function show(index){_ncsVcTab=index;views.forEach(function(v,i){v.hidden=i!==index;tabs.children[i].setAttribute('aria-pressed',i===index?'true':'false')})}
-  panes.forEach(function(p,i){var b=document.createElement('button');b.type='button';b.textContent=p[0];b.setAttribute('aria-pressed','false');b.onclick=function(){show(i)};tabs.appendChild(b)});
-  side.querySelectorAll('[data-vc-show]').forEach(function(input){var names={company:['Company','দোকানের নাম'],role:['Role','পদবি'],rule:['Divider','বিভাজক'],icons:['Icons','আইকন'],email:['Email','ইমেইল'],phone:['Phone','ফোন'],website:['Website','ওয়েবসাইট'],address:['Address','ঠিকানা'],whatsapp:['WhatsApp','হোয়াটসঅ্যাপ'],social:['Social','সোশ্যাল']},x=names[input.dataset.vcShow],label=input.closest('label');if(x&&label)label.lastChild.textContent=' '+lb(x[0],x[1])});
-  side.querySelectorAll('[data-vc-template]').forEach(function(b){var p=NCS_VC_PRESETS.find(function(x){return x.id===b.dataset.vcTemplate}),sw=b.querySelector('.ncs-vc-preset-swatch');if(p&&sw){sw.style.background=p.bg;sw.style.color=p.text;sw.style.setProperty('--sw-accent',p.accent);sw.dataset.layout=p.layout}});
-  body.textContent='';body.appendChild(main);body.appendChild(side);show(Math.max(0,Math.min(2,_ncsVcTab)));
+  var views=panes.map(function(p){var v=make('div','vcx-pane',p[1]);side.appendChild(v);return v});
+  function show(n){_ncsVcTab=n;views.forEach(function(v,i){v.hidden=i!==n;tabs.children[i].setAttribute('aria-pressed',String(i===n))})}
+  panes.forEach(function(p,i){tabs.appendChild(btn('',p[0],function(){show(i)}))});
+  var names={company:'দোকানের নাম',role:'পদবি',rule:'দাগ',icons:'আইকন',email:'ইমেইল',phone:'ফোন',website:'ওয়েবসাইট',address:'ঠিকানা',whatsapp:'হোয়াটসঅ্যাপ',social:'সোশ্যাল'};
+  side.querySelectorAll('[data-vc-show]').forEach(function(i){var k=i.dataset.vcShow;if(i.nextSibling&&names[k])i.nextSibling.textContent=' '+lb(k.charAt(0).toUpperCase()+k.slice(1),names[k])});
+  side.querySelectorAll('[data-vc-template]').forEach(function(b){var p=NCS_VC_PRESETS.find(function(x){return x.id===b.dataset.vcTemplate}),w=b.querySelector('.ncs-vc-preset-swatch');if(p&&w){w.style.background=p.bg;w.style.color=p.text;w.style.setProperty('--sw',p.accent)}});
+  var tools=make('div','vcx-tools',[flip,q('[data-vc-action="reset-layout"]')]);
+  var stage=make('div','vcx-preview',[q('[data-vc-preview]'),tools]);
+  dialog.appendChild(head);dialog.appendChild(make('div','vcx-body',[stage,side]));
+  dialog.addEventListener('close',function(){_ncsVcOpen=false;fill()});
+  dialog.addEventListener('click',function(e){if(e.target===dialog)dialog.close()});
+  actions.insertBefore(btn('go vcx-edit',lb('✎ Edit card','✎ কার্ড সম্পাদনা'),function(){open(false)}),actions.firstChild);
+  body.textContent='';[gallery,actions,dialog].forEach(function(n){body.appendChild(n)});
+  show(Math.max(0,Math.min(2,_ncsVcTab)));fill();if(_ncsVcOpen)dialog.showModal();
 }
 function ncsVcPrintSheet(host){
   var card=host.querySelector('[data-vc-preview] .ncs-vc-card');if(!card)return;
@@ -11601,9 +11652,9 @@ function ncsVcPrintSheet(host){
   var done=function(){document.body.classList.remove('vc-print');sheet.remove();window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);setTimeout(function(){window.print()},150);
 }
-function renderNcsVisitingCard(){var host=$('visitingCardMaker');if(!host||!_ncsVcData)return;var d=_ncsVcData,opts=NCS_VC_PRESETS,fields=[['company',lb('Shop name','দোকানের নাম'),80],['owner',lb('Owner name','মালিকের নাম'),70],['role',lb('Role / title','পদবি'),40],['tagline',lb('Front tagline / services','সামনের সেবা / ট্যাগলাইন'),140],['phone',lb('Phone numbers','ফোন নম্বর'),70],['email',lb('Email','ইমেইল'),90],['address',lb('Address','ঠিকানা'),120],['website',lb('Website','ওয়েবসাইট'),90],['whatsapp',lb('WhatsApp','হোয়াটসঅ্যাপ'),50],['social',lb('Social handle','সোশ্যাল হ্যান্ডেল'),70],['backCompany',lb('Back side shop name','পেছনে দোকানের নাম'),80],['backTagline',lb('Back side tagline','পেছনের ট্যাগলাইন'),140],['backText',lb('Back side extra text','পেছনের অতিরিক্ত লেখা'),160],['backUrl',lb('Back side website / link','পেছনের ওয়েবসাইট / লিংক'),120]];
+function renderNcsVisitingCard(){var host=$('visitingCardMaker');if(!host||!_ncsVcData)return;var d=_ncsVcData,opts=NCS_VC_PRESETS,oldSide=host.querySelector('.vcx-side'),keep=oldSide?oldSide.scrollTop:0,fields=[['company',lb('Shop name','দোকানের নাম'),80],['owner',lb('Owner name','মালিকের নাম'),70],['role',lb('Role / title','পদবি'),40],['tagline',lb('Front tagline / services','সামনের সেবা / ট্যাগলাইন'),140],['phone',lb('Phone numbers','ফোন নম্বর'),70],['email',lb('Email','ইমেইল'),90],['address',lb('Address','ঠিকানা'),120],['website',lb('Website','ওয়েবসাইট'),90],['whatsapp',lb('WhatsApp','হোয়াটসঅ্যাপ'),50],['social',lb('Social handle','সোশ্যাল হ্যান্ডেল'),70],['backCompany',lb('Back side shop name','পেছনে দোকানের নাম'),80],['backTagline',lb('Back side tagline','পেছনের ট্যাগলাইন'),140],['backText',lb('Back side extra text','পেছনের অতিরিক্ত লেখা'),160],['backUrl',lb('Back side website / link','পেছনের ওয়েবসাইট / লিংক'),120]];
   host.innerHTML='<article class="card ncs-vc-maker"><header class="ncs-vc-maker-head"><div><span class="ncs-vc-eyebrow">'+lb('SHOP BRANDING','দোকানের পরিচিতি')+'</span><h2 id="visitingCardHeading">'+lb('Visiting Card Maker','ভিজিটিং কার্ড ডিজাইন')+'</h2><p>'+lb('Two-sided NCS card · twenty-four design presets','দুই পাশের NCS কার্ড · চব্বিশটি ডিজাইন')+'</p></div><button type="button" class="ghost" data-vc-action="reset">'+lb('Reset design','ডিজাইন রিসেট')+'</button></header><div class="ncs-vc-compact"><div class="ncs-vc-quickbar"><label>'+lb('Design preset','ডিজাইন')+'<select data-vc-field="template">'+opts.map(function(x){return '<option value="'+x.id+'"'+(d.template===x.id?' selected':'')+'>'+lb(x.name,x.name)+'</option>'}).join('')+'</select></label><button type="button" class="ghost" data-vc-action="flip">'+lb('Show back side','পেছনের দিক দেখুন')+'</button><button type="button" class="ghost" data-vc-action="reset-layout">'+lb('Reset positions','অবস্থান রিসেট')+'</button><span class="ncs-vc-save-state" data-vc-status role="status">'+lb('Saved with app data','অ্যাপের তথ্যের সাথে সংরক্ষিত')+'</span></div><div class="ncs-vc-preset-grid">'+opts.map(function(x){return '<button type="button" class="ncs-vc-preset'+(d.template===x.id?' active':'')+'" data-vc-template="'+x.id+'" aria-pressed="'+(d.template===x.id)+'"><span class="ncs-vc-preset-swatch ncs-vc-preset-'+x.id+'"><i></i><b></b></span><span>'+lb(x.name,x.name)+'</span></button>'}).join('')+'</div><div class="ncs-vc-preview-stage" data-vc-preview>'+ncsVcCardMarkup(d)+'</div><div class="ncs-vc-export-actions"><button type="button" class="go" data-vc-action="export">'+lb('Export design file','ডিজাইন ফাইল এক্সপোর্ট')+'</button><button type="button" class="ghost" data-vc-action="print">'+lb('Print A4 (10 cards)','A4 প্রিন্ট (১০টি কার্ড)')+'</button><label class="ghost ncs-vc-import">'+lb('Import design file','ডিজাইন ফাইল ইমপোর্ট')+'<input type="file" data-vc-import accept="application/json,.json" hidden></label><button type="button" class="ghost" data-vc-action="vcard">'+lb('Download contact','কন্টাক্ট ডাউনলোড')+'</button></div><details class="ncs-vc-customize"><summary>'+lb('Edit details, both sides, colors and visibility','তথ্য, দুই পাশ, রং ও দৃশ্যমানতা সম্পাদনা')+'</summary><div class="ncs-vc-controls"><div class="ncs-vc-locale-actions"><button type="button" class="ghost" data-vc-action="preset-en">'+lb('English shop details','ইংরেজি দোকানের তথ্য')+'</button><button type="button" class="ghost" data-vc-action="preset-bn">'+lb('Bangla shop details','বাংলা দোকানের তথ্য')+'</button></div><div class="ncs-vc-fields">'+fields.map(function(f){return '<label>'+f[1]+'<input data-vc-field="'+f[0]+'" maxlength="'+f[2]+'" value="'+esc(d[f[0]]||'')+'"'+(f[0]==='email'?' type="email" autocomplete="email"':f[0]==='phone'||f[0]==='whatsapp'?' type="tel"':' type="text"')+'></label>'}).join('')+'</div><div class="ncs-vc-extra"><h3>'+lb('Additional front details','সামনের অতিরিক্ত তথ্য')+'</h3><div data-vc-details>'+d.details.map(function(x,i){return '<div class="ncs-vc-detail-row"><input aria-label="'+lb('Detail label','তথ্যের নাম')+'" data-vc-detail="label" data-vc-index="'+i+'" maxlength="32" placeholder="'+lb('Label','নাম')+'" value="'+esc(x.label)+'"><input aria-label="'+lb('Detail text','তথ্যের লেখা')+'" data-vc-detail="value" data-vc-index="'+i+'" maxlength="100" placeholder="'+lb('Text','লেখা')+'" value="'+esc(x.value)+'"><button type="button" class="ghost" data-vc-action="remove-detail" data-vc-index="'+i+'" aria-label="'+lb('Remove detail','তথ্য মুছুন')+'">×</button></div>'}).join('')+'</div><button type="button" class="ghost" data-vc-action="add-detail">'+lb('+ Add a text line','+ নতুন তথ্য যোগ')+'</button></div><div class="ncs-vc-extra"><h3>'+lb('Custom text on either side','দুই পাশে নিজের লেখা')+'</h3><div data-vc-custom-texts>'+d.customTexts.map(function(x,i){return '<div class="ncs-vc-custom-row"><input data-vc-custom="text" data-vc-index="'+i+'" maxlength="160" placeholder="'+lb('Text on card','কার্ডের লেখা')+'" value="'+esc(x.text)+'"><select data-vc-custom="placement" data-vc-index="'+i+'"><option value="front"'+(x.placement==='front'?' selected':'')+'>'+lb('Front','সামনে')+'</option><option value="back"'+(x.placement==='back'?' selected':'')+'>'+lb('Back','পেছনে')+'</option></select><select data-vc-custom="font" data-vc-index="'+i+'"><option value="sans"'+(x.font==='sans'?' selected':'')+'>Sans</option><option value="serif"'+(x.font==='serif'?' selected':'')+'>Serif</option><option value="mono"'+(x.font==='mono'?' selected':'')+'>Mono</option><option value="rounded"'+(x.font==='rounded'?' selected':'')+'>Rounded</option><option value="display"'+(x.font==='display'?' selected':'')+'>Display</option></select><button type="button" class="ghost" data-vc-action="remove-custom" data-vc-index="'+i+'" aria-label="'+lb('Remove text','লেখা মুছুন')+'">×</button></div>'}).join('')+'</div><button type="button" class="ghost" data-vc-action="add-custom">'+lb('+ Add custom text','+ নিজের লেখা যোগ')+'</button></div><div class="ncs-vc-colors">'+[['primary',lb('Card background','কার্ডের ব্যাকগ্রাউন্ড')],['accent',lb('Accent','অ্যাকসেন্ট')],['text',lb('Text color','লেখার রং')]].map(function(x){return '<label>'+x[1]+'<input type="color" data-vc-field="'+x[0]+'" value="'+esc(d[x[0]]||NCS_VC_PRESETS[0].bg)+'"></label>'}).join('')+'</div><div class="ncs-vc-style-grid"><label>'+lb('Typeface','ফন্ট')+'<select data-vc-field="font">'+[['sans','Sans'],['serif','Serif'],['mono','Mono'],['rounded','Rounded'],['display','Display']].map(function(x){return '<option value="'+x[0]+'"'+((d.font||'sans')===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label><label>'+lb('Layout','বিন্যাস')+'<select data-vc-field="layout">'+[['left','Left aligned'],['center','Centered'],['split','Split panel']].map(function(x){return '<option value="'+x[0]+'"'+((d.layout||NCS_VC_PRESETS.find(function(p){return p.id===d.template}).layout)===x[0]?' selected':'')+'>'+lb(x[1],x[1])+'</option>'}).join('')+'</select></label><label>'+lb('Decoration','সাজসজ্জা')+'<select data-vc-field="deco">'+[['none','None'],['corner','Corner'],['bar','Side bar'],['rings','Rings'],['grid','Dot grid'],['glow','Glow'],['split','Split panel'],['gradient','Gradient'],['frame','Frame'],['star','Geometric'],['band','Top band'],['wave','Wave']].map(function(x){return '<option value="'+x[0]+'"'+((d.deco||NCS_VC_PRESETS.find(function(p){return p.id===d.template}).deco)===x[0]?' selected':'')+'>'+lb(x[1],x[1])+'</option>'}).join('')+'</select></label><label>'+lb('Corner radius','কোণার গোলাকৃতি')+' <b data-vc-radius-value>'+(Number.isFinite(+d.radius)?d.radius:NCS_VC_PRESETS.find(function(p){return p.id===d.template}).radius)+'</b><input type="range" min="0" max="8" step="0.5" data-vc-field="radius" value="'+(Number.isFinite(+d.radius)?d.radius:NCS_VC_PRESETS.find(function(p){return p.id===d.template}).radius)+'"></label></div><label class="ncs-vc-check"><input type="checkbox" data-vc-auto'+(d.autoContrast?' checked':'')+'> '+lb('Keep text contrast accessible','লেখার কনট্রাস্ট পাঠযোগ্য রাখুন')+'</label><div class="ncs-vc-show-grid">'+Object.keys(d.show).map(function(k){return '<label><input type="checkbox" data-vc-show="'+k+'"'+(d.show[k]?' checked':'')+'> '+esc(k)+'</label>'}).join('')+'</div><div class="ncs-vc-logo-tools"><label class="ghost ncs-vc-upload">'+lb('Upload logo','লোগো দিন')+'<input type="file" data-vc-logo accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="ghost" data-vc-action="clear-logo">'+lb('Use NCS logo','NCS লোগো ব্যবহার করুন')+'</button></div></div></details><p class="ncs-vc-print-hint">'+lb('Export the editable .ncs-card.json design file to keep or share your card.','কার্ড সংরক্ষণ বা শেয়ার করতে সম্পাদনাযোগ্য .ncs-card.json ফাইল এক্সপোর্ট করুন।')+'</p></div></article>';
-  var colors=host.querySelectorAll('.ncs-vc-colors [data-vc-field]');colors.forEach(function(input){input.value=d[input.dataset.vcField]||NCS_VC_PRESETS[0][input.dataset.vcField==='primary'?'bg':input.dataset.vcField]});host.querySelector('[data-vc-preview] .ncs-vc-card').classList.toggle('is-back',_ncsVcBack);var flip=host.querySelector('[data-vc-action="flip"]');if(flip)flip.textContent=_ncsVcBack?lb('Show front side','সামনের দিক দেখুন'):lb('Show back side','পেছনের দিক দেখুন');_ncsVcUiLang=S.lang;ncsVcOrganize(host);
+  var colors=host.querySelectorAll('.ncs-vc-colors [data-vc-field]');colors.forEach(function(input){input.value=d[input.dataset.vcField]||NCS_VC_PRESETS[0][input.dataset.vcField==='primary'?'bg':input.dataset.vcField]});host.querySelector('[data-vc-preview] .ncs-vc-card').classList.toggle('is-back',_ncsVcBack);var flip=host.querySelector('[data-vc-action="flip"]');if(flip)flip.textContent=_ncsVcBack?lb('Show front side','সামনের দিক দেখুন'):lb('Show back side','পেছনের দিক দেখুন');_ncsVcUiLang=S.lang;ncsVcOrganize(host);var newSide=host.querySelector('.vcx-side');if(newSide)newSide.scrollTop=keep;
 }
 function ncsVcPersist(){if(!_ncsVcData)return;clearTimeout(ncsVcPersist.timer);var status=$('visitingCardMaker')&&$('visitingCardMaker').querySelector('[data-vc-status]');if(status)status.textContent=lb('Saving…','সংরক্ষণ হচ্ছে…');ncsVcPersist.timer=setTimeout(function(){S.visitingCard=JSON.parse(JSON.stringify(_ncsVcData));Promise.resolve(save()).then(function(ok){if(status)status.textContent=ok?lb('Saved with app data','অ্যাপের তথ্যের সাথে সংরক্ষিত'):lb('Could not save changes','পরিবর্তন সংরক্ষণ হয়নি')}).catch(function(){if(status)status.textContent=lb('Could not save changes','পরিবর্তন সংরক্ষণ হয়নি')})},450)}
 function ncsVcUpdatePreview(){ncsVcSafeText();var host=$('visitingCardMaker'),target=host&&host.querySelector('[data-vc-preview]');if(target){target.innerHTML=ncsVcCardMarkup(_ncsVcData);target.querySelector('.ncs-vc-card').classList.toggle('is-back',_ncsVcBack)}ncsVcPersist()}
@@ -11925,7 +11976,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.63"></script>
-<script src="sync.js?v=11.30.63"></script>
+<script src="diag.js?v=11.30.64"></script>
+<script src="sync.js?v=11.30.64"></script>
 </body>
 </html>

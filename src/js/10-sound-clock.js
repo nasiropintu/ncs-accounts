@@ -63,8 +63,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.63';
+  APP_VERSION='11.30.64';
+  UPC.unshift({v:'11.30.64',s:'Done',t:['Click a card to open the editor']});
   UPC.unshift({v:'11.30.63',s:'Done',t:['Merge Claude’s tabbed Visiting Card Studio layout and new card presets into the app','Add optional A4 printing while keeping editable design export as the primary action']});
+  VERS.unshift({v:'11.30.64',d:'2026-12-26',t:'Click-to-edit visiting card',by:'Claude',n:['Front and back previews open an editor panel']});
   VERS.unshift({v:'11.30.63',d:'2026-12-26',t:'Integrate Visiting Card Studio UI/UX',by:'Codex',n:['Arrange the card preview beside focused Design, Details and Style tabs','Add eight brand recolored presets and four decoration styles','Add an optional two-sided A4 sheet print action while keeping .ncs-card.json export primary','Keep the card setup integrated with NCS app state, localization and draggable custom text']});
   UPC.unshift({v:'11.30.62',s:'Done',t:['Add eight card designs, four decorations, and A4 card sheet printing']});
   UPC.unshift({v:'11.30.61',s:'Done',t:['Organize Visiting Card Studio into Design, Details, and Style tabs']});
