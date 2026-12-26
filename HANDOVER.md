@@ -1,10 +1,10 @@
-# NCS Accounts — Handover | v11.30.60 | ncs-v157 | 2026-12-26
+# NCS Accounts — Handover | v11.30.63 | ncs-v158 | 2026-12-26
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.60** (`versionCode 113060`) |
-| **Service worker cache** | `ncs-v157` |
+| **Current version** | **v11.30.63** (`versionCode 113063`) |
+| **Service worker cache** | `ncs-v158` |
 | **Last entry** | 2026-12-26 (UTC+6)
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
@@ -375,6 +375,21 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.63 · 2026-12-26 · Codex
+**Visiting Card Studio UI/UX integration.**
+- Arrange the preview beside Design, Details and Style tabs, with the editor controls grouped in the side panel.
+- Add eight NCS recolored presets and frame, geometric, top-band and wave decorations.
+- Add optional two-sided A4 sheets with ten cards per side; keep editable design-file export as the primary action.
+- Bump to 11.30.63 (versionCode 113063), cache ncs-v158.
+
+### v11.30.62 · 2026-12-26 · Claude
+**Additional card presets and print layout.**
+- Add eight card designs, four decoration types and A4 sheet printing.
+
+### v11.30.61 · 2026-12-26 · Claude
+**Visiting Card Studio UI/UX.**
+- Keep the live card preview beside focused Design, Details and Style panels.
+
 ### v11.30.60 · 2026-12-26 · Codex
 **Visiting Card Studio v4 update.**
 - Expand the presets from eight to sixteen, using the NCS navy and teal palette.

@@ -63,7 +63,13 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.60';
+  APP_VERSION='11.30.63';
+  UPC.unshift({v:'11.30.63',s:'Done',t:['Merge Claude’s tabbed Visiting Card Studio layout and new card presets into the app','Add optional A4 printing while keeping editable design export as the primary action']});
+  VERS.unshift({v:'11.30.63',d:'2026-12-26',t:'Integrate Visiting Card Studio UI/UX',by:'Codex',n:['Arrange the card preview beside focused Design, Details and Style tabs','Add eight brand recolored presets and four decoration styles','Add an optional two-sided A4 sheet print action while keeping .ncs-card.json export primary','Keep the card setup integrated with NCS app state, localization and draggable custom text']});
+  UPC.unshift({v:'11.30.62',s:'Done',t:['Add eight card designs, four decorations, and A4 card sheet printing']});
+  UPC.unshift({v:'11.30.61',s:'Done',t:['Organize Visiting Card Studio into Design, Details, and Style tabs']});
+  VERS.unshift({v:'11.30.62',d:'2026-12-26',t:'More Visiting Card Designs',by:'Claude',n:['Add eight more card designs, four decorations, and a two-sided A4 card sheet print action']});
+  VERS.unshift({v:'11.30.61',d:'2026-12-26',t:'Visiting Card Studio UI/UX',by:'Claude',n:['Keep the preview beside focused Design, Details, and Style tabs','Rework preset thumbnails and responsive control groups']});
   UPC.unshift({v:'11.30.60',s:'Done',t:['Update Visiting Card Maker from v4 with sixteen NCS-themed presets, flexible styling, and draggable custom text on both sides']});
   VERS.unshift({v:'11.30.60',d:'2026-12-26',t:'Visiting Card Studio v4',by:'Codex',n:['Expand the NCS brand preset library from eight to sixteen designs using the app navy and teal palette','Add editable layout, decoration, corner radius, and typeface controls','Add up to twelve draggable custom text lines on the front or back, with a typeface choice per line','Keep app-state persistence and editable .ncs-card.json import/export']});
   UPC.unshift({v:'11.30.59',s:'Done',t:['Fix Bangla startup crash in Accounts payment selector so tabs and views load normally']});
