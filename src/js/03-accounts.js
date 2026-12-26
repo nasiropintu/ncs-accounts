@@ -52,7 +52,7 @@ function cats(){const c=CATS[$('fy').value];$('fc').innerHTML=c?c.map(x=>`<optio
   var pays=sale?['Cash','Mobile Banking','Bank','Due']:['Cash'];
   var old=$('fp').value;
   $('fp').innerHTML=pays.map(function(p){return '<option>'+p+'</option>'}).join('');
-  $('fp').value=pays.indexOf(old)>=0?old:(keepDue?'Due':'Cash');
+  $('fp').value=pays.indexOf(old)>=0?old:'Cash';
   $('fa').min=$('fy').value==='Adjustment'?'':'0';party()}
 function party(){wltForm();const ty=$('fy').value,d=$('fp').value==='Due'&&['Sale','Purchase'].includes(ty),cu=d&&ty==='Sale';$('pcu').hidden=!cu;if(cu)cuOpts();const nw=d&&(!cu||$('fcu').value==='__new');$('ppn').hidden=$('ppt').hidden=!nw;$('fpn').required=nw;$('fpl').textContent=ty==='Purchase'?'Supplier name':'Customer name';const L=ty==='Purchase'?(S.parties.Purchase||{}):{};$('pl').innerHTML=Object.keys(L).map(k=>`<option value="${esc(k)}">`).join('')}
 $('fpn').addEventListener('input',()=>{const L=S.parties[$('fy').value]||{},v=$('fpn').value.trim();if(v in L&&!$('fph').value)$('fph').value=L[v]});
