@@ -1,11 +1,12 @@
-# NCS Accounts — Handover | v11.30.65 | ncs-v160 | 2026-12-26
+# NCS Accounts — Handover | v11.30.66 | ncs-v161 | 2026-12-28
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.65** (`versionCode 113065`) |
-| **Service worker cache** | `ncs-v160` |
-| **Last entry** | 2026-12-26 (UTC+6)
+| **Current version** | **v11.30.66** (`versionCode 113066`) |
+| **Service worker cache** | `ncs-v161` |
+| **Last entry** | 2026-12-28 (UTC+6)
+| **Latest change** | Background video audio stays in the app when unmuted from the header |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
