@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.67 | ncs-v162 | 2026-12-31
+# NCS Accounts — Handover | v11.30.68 | ncs-v163 | 2026-12-31
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.67** (`versionCode 113067`) |
-| **Service worker cache** | `ncs-v162` |
+| **Current version** | **v11.30.68** (`versionCode 113068`) |
+| **Service worker cache** | `ncs-v163` |
 | **Last entry** | 2026-12-31 (UTC+6)
-| **Latest change** | Add the Change Me personal planning module with isolated records in NCS sync |
+| **Latest change** | Fix Add Task in Change Me using the NCS task form modal |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
