@@ -18,7 +18,7 @@ const TABS={
   cashier:['pos','brams','led','task','more','change']
 };
 const TL={home:'Overview',task:'Task Schedule',brams:'Birth Reg.',led:'Ledger',pos:'Counter',acc:'Accounts',more:'More',change:'Change Me'};
-const TL_BN={home:'ওভারভিউ',task:'কাজের তালিকা',brams:'জন্ম নিবন্ধন',led:'খতিয়ান',pos:'কাউন্টার',acc:'হিসাব',more:'আরও',change:'Change Me'};
+const TL_BN={home:'ওভারভিউ',task:'কাজের তালিকা',brams:'জন্ম নিবন্ধন',led:'খতিয়ান',pos:'কাউন্টার',acc:'হিসাব',more:'আরও',change:'নিজেকে বদলাই'};
 let CUR=null;
 const role=()=>!U?'':U.role==='admin'?'admin':U.role==='accountant'?'accountant':U.role==='keeper'?'keeper':'cashier',canCost=()=>isA()||role()==='keeper'||role()==='accountant';
 

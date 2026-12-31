@@ -63,7 +63,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.71';
+  APP_VERSION='11.30.72';
+  UPC.unshift({v:'11.30.72',s:'Done',t:['Make Change Me follow the main app Bengali / English language setting','Fix Finance income, expense and debt forms using app-native dialogs']});
+  VERS.unshift({v:'11.30.72',d:'2026-12-31',t:'Change Me Language and Finance Forms',by:'Codex',n:['Connect Change Me labels, starter content, prompts and reports to the main app language','Replace Finance prompt dialogs with validated app forms for income, expenses and debt records']});
+  BUGS.unshift({d:'2026-12-31 22:16 (UTC+6)',v:'11.30.72',w:'Codex',a:'Finance Record expense, Record income and Add debt actions did not open usable entry forms',b:'The actions depended on browser prompt dialogs that are unsupported or unreliable in the app webview',c:'Use validated NCS app forms and save the resulting finance or debt record in the Change Me namespace'});
   UPC.unshift({v:'11.30.71',s:'Done',t:['Replace the Accounts calendar tab icon with a bold clipboard and calculator accounting icon']});
   VERS.unshift({v:'11.30.71',d:'2026-12-31',t:'Accounting Icon for Accounts Tab',by:'Codex',n:['Replace the calendar-shaped Accounts navigation icon with a clipboard and calculator symbol inspired by the supplied reference']});
   UPC.unshift({v:'11.30.70',s:'Done',t:['Make Change Me list rows use the main glass theme frosted card surface']});
