@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.69 | ncs-v164 | 2026-12-31
+# NCS Accounts — Handover | v11.30.70 | ncs-v165 | 2026-12-31
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.69** (`versionCode 113069`) |
-| **Service worker cache** | `ncs-v164` |
+| **Current version** | **v11.30.70** (`versionCode 113070`) |
+| **Service worker cache** | `ncs-v165` |
 | **Last entry** | 2026-12-31 (UTC+6)
-| **Latest change** | Add transparent light/dark logo and app icon variants |
+| **Latest change** | Match Change Me row surfaces to the shared glass theme |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,10 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.70 · 2026-12-31 · Codex
+- Give Change Me task and habit rows the same frosted glass surface treatment as other standalone app cards.
+- Cache ncs-v165.
+
 ### v11.30.69 · 2026-12-31 · Codex
 - Remove the supplied logo’s outer white canvas while preserving white artwork details; provide light and dark transparent variants.
 - Use the matching logo in the app header and replace PWA, Windows and Android icons and splash artwork.
@@ -1075,6 +1079,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ---
 
 ## 8. Bug Fix History
+2026-12-31 22:07 (UTC+6) — 11.30.70 — Codex — Change Me task and habit rows looked transparent and did not follow the main glass theme — The rows were classified as inner panels and omitted from the shared outer-surface rule — Apply the glass card background, blur, border and shadow tokens to standalone Change Me rows.
 2026-12-26 13:15 (UTC+6) — 11.30.58 — Codex — Purchase entries could be marked as non-cash, so their cash balance did not decrease; wallet-transfer categories appeared under ordinary Buy amounts — The entry form, POS checkout and invoice editor allowed non-cash purchase methods, while the cash ledger correctly skipped non-cash purchase payments and the table had no transfer column — Restrict new purchases to Cash across entry, POS and invoice flows, preserve existing purchase records and payment values, and display wallet-transfer entries separately.
 *Newest first. Canonical single-line format: `YYYY-MM-DD HH:MM (UTC+6) — version — who — what was wrong — cause — fix`. Entries made before this rule are recorded as `--:--`.*
 2026-12-25 22:31 (UTC+6) — 11.30.55 — Codex — The supplied visiting-card editor was a generic React mockup with sample branding, JSON-only export and no host-app persistence — The NCS app uses modular browser JavaScript and has no React/TypeScript build for this component — Port the editor to the app's native module pattern, prefill NCS shop data, store edits in app state, and add standard A4 card printing and vCard export.

@@ -2758,6 +2758,7 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 :root:is([data-theme="glass-dark"],[data-theme="glass-light"]) .cm-head,
 :root:is([data-theme="glass-dark"],[data-theme="glass-light"]) .cm-stat,
 :root:is([data-theme="glass-dark"],[data-theme="glass-light"]) .cm-card,
+:root:is([data-theme="glass-dark"],[data-theme="glass-light"]) .cm-row,
 :root:is([data-theme="glass-dark"],[data-theme="glass-light"]) .cm-table-wrap,
 :root:is([data-theme="glass-dark"],[data-theme="glass-light"]) .cm-nav button{
   background:var(--gcard)!important;
@@ -2767,7 +2768,6 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
   box-shadow:var(--sh)!important;
 }
 :root:is([data-theme="glass-dark"],[data-theme="glass-light"]) .cm-nav button.on{background:var(--acc)!important;color:#fff!important;border-color:var(--gbrd)!important}
-:root:is([data-theme="glass-dark"],[data-theme="glass-light"]) .cm-row,
 :root:is([data-theme="glass-dark"],[data-theme="glass-light"]) .cm-sync-pill{
   background:transparent!important;
   -webkit-backdrop-filter:none!important;

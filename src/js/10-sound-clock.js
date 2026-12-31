@@ -63,9 +63,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.69';
-  UPC.unshift({v:'11.30.69',s:'Done',t:['Replace app logos and platform icons with transparent light and dark logo variants']});
-  VERS.unshift({v:'11.30.69',d:'2026-12-31',t:'Transparent Light and Dark App Logos',by:'Codex',n:['Remove the white canvas from the supplied logo while keeping interior white areas','Add a dark-theme contrast variant and use matching theme logos in the app header','Replace PWA, Windows and Android app icons and splash artwork']});
+  APP_VERSION='11.30.70';
+  UPC.unshift({v:'11.30.70',s:'Done',t:['Make Change Me list rows use the main glass theme frosted card surface']});
+  VERS.unshift({v:'11.30.70',d:'2026-12-31',t:'Match Change Me Rows to Glass Theme',by:'Codex',n:['Apply the shared glass background, blur, border and shadow to standalone Change Me rows']});
+  BUGS.unshift({d:'2026-12-31 22:07 (UTC+6)',v:'11.30.70',w:'Codex',a:'Change Me habit and task rows were transparent instead of using the app’s frosted glass card surface',b:'The rows were styled as inner panels and excluded from the unified outer glass-surface rules',c:'Apply shared glass theme tokens and backdrop blur to standalone Change Me rows while retaining the lighter treatment on their controls'});
   UPC.unshift({v:'11.30.66',s:'Done',t:['Keep background video audio inside the app when using the header sound control']});
   UPC.unshift({v:'11.30.65',s:'Done',t:['Fix the Visiting Card editor background and preserve the active editor while it refreshes']});
   VERS.unshift({v:'11.30.66',d:'2026-12-28',t:'Keep Background Video Audio In-App',by:'Codex',n:['Play background video audio through the existing in-app video element','Remove the separate native background audio renderer']});
