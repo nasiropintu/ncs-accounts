@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.66 | ncs-v161 | 2026-12-28
+# NCS Accounts — Handover | v11.30.67 | ncs-v162 | 2026-12-31
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.66** (`versionCode 113066`) |
-| **Service worker cache** | `ncs-v161` |
-| **Last entry** | 2026-12-28 (UTC+6)
-| **Latest change** | Background video audio stays in the app when unmuted from the header |
+| **Current version** | **v11.30.67** (`versionCode 113067`) |
+| **Service worker cache** | `ncs-v162` |
+| **Last entry** | 2026-12-31 (UTC+6)
+| **Latest change** | Add the Change Me personal planning module with isolated records in NCS sync |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.

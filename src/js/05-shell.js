@@ -8,16 +8,17 @@ const ICO={
   pos:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
   acc:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 2v4M16 2v4"/>',
   prod:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
-  more:'<circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/>'
+  more:'<circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/>',
+  change:'<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/>'
 };
 const TABS={
-  admin:['home','task','brams','led','pos','acc','more'],
-  keeper:['pos','task','more'],
-  accountant:['acc','brams','led','task','pos','more'],
-  cashier:['pos','brams','led','task','more']
+  admin:['home','task','brams','led','pos','acc','more','change'],
+  keeper:['pos','task','more','change'],
+  accountant:['acc','brams','led','task','pos','more','change'],
+  cashier:['pos','brams','led','task','more','change']
 };
-const TL={home:'Overview',task:'Task Schedule',brams:'Birth Reg.',led:'Ledger',pos:'Counter',acc:'Accounts',more:'More'};
-const TL_BN={home:'ওভারভিউ',task:'কাজের তালিকা',brams:'জন্ম নিবন্ধন',led:'খতিয়ান',pos:'কাউন্টার',acc:'হিসাব',more:'আরও'};
+const TL={home:'Overview',task:'Task Schedule',brams:'Birth Reg.',led:'Ledger',pos:'Counter',acc:'Accounts',more:'More',change:'Change Me'};
+const TL_BN={home:'ওভারভিউ',task:'কাজের তালিকা',brams:'জন্ম নিবন্ধন',led:'খতিয়ান',pos:'কাউন্টার',acc:'হিসাব',more:'আরও',change:'Change Me'};
 let CUR=null;
 const role=()=>!U?'':U.role==='admin'?'admin':U.role==='accountant'?'accountant':U.role==='keeper'?'keeper':'cashier',canCost=()=>isA()||role()==='keeper'||role()==='accountant';
 
@@ -70,6 +71,7 @@ function go(v){
   if(v==='task'){if(typeof taskUI==='function')taskUI();}
   if(v==='brams'){if(typeof bramsUI==='function')bramsUI();}
   if(v==='more')updateMoreTab();
+  if(v==='change'&&typeof changeMeRender==='function')changeMeRender();
   document.body.classList.toggle('kp',role()==='keeper');
   document.body.classList.toggle('ro',role()==='accountant');
   clkVis();
