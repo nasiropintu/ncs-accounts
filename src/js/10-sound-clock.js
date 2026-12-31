@@ -63,7 +63,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.70';
+  APP_VERSION='11.30.71';
+  UPC.unshift({v:'11.30.71',s:'Done',t:['Replace the Accounts calendar tab icon with a bold clipboard and calculator accounting icon']});
+  VERS.unshift({v:'11.30.71',d:'2026-12-31',t:'Accounting Icon for Accounts Tab',by:'Codex',n:['Replace the calendar-shaped Accounts navigation icon with a clipboard and calculator symbol inspired by the supplied reference']});
   UPC.unshift({v:'11.30.70',s:'Done',t:['Make Change Me list rows use the main glass theme frosted card surface']});
   VERS.unshift({v:'11.30.70',d:'2026-12-31',t:'Match Change Me Rows to Glass Theme',by:'Codex',n:['Apply the shared glass background, blur, border and shadow to standalone Change Me rows']});
   BUGS.unshift({d:'2026-12-31 22:07 (UTC+6)',v:'11.30.70',w:'Codex',a:'Change Me habit and task rows were transparent instead of using the app’s frosted glass card surface',b:'The rows were styled as inner panels and excluded from the unified outer glass-surface rules',c:'Apply shared glass theme tokens and backdrop blur to standalone Change Me rows while retaining the lighter treatment on their controls'});

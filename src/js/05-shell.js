@@ -6,7 +6,7 @@ const ICO={
   task:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 10 2 2 4-4"/><path d="M7 16h10"/>',
   brams:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 11h6"/>',
   pos:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
-  acc:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 2v4M16 2v4"/>',
+  acc:'<rect x="2.5" y="4" width="13.5" height="18" rx="2"/><path d="M6.5 4V3a2.75 2.75 0 0 1 5.5 0v1M5 10h7M5 13h2v2H5zM9 13h2v2H9zM5 17h2v2H5zM9 17h2v2H9z"/><rect x="12" y="9" width="9.5" height="12.5" rx="2"/><path d="M14.5 11.5h4.5v2h-4.5zM14.5 16.5h.01M17 16.5h.01M19.5 16.5h.01M14.5 19h.01M17 19h.01M19.5 19h.01"/>',
   prod:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   more:'<circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/>',
   change:'<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/>'

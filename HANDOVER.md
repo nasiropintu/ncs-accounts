@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.70 | ncs-v165 | 2026-12-31
+# NCS Accounts — Handover | v11.30.71 | ncs-v166 | 2026-12-31
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.70** (`versionCode 113070`) |
-| **Service worker cache** | `ncs-v165` |
+| **Current version** | **v11.30.71** (`versionCode 113071`) |
+| **Service worker cache** | `ncs-v166` |
 | **Last entry** | 2026-12-31 (UTC+6)
-| **Latest change** | Match Change Me row surfaces to the shared glass theme |
+| **Latest change** | Replace the Accounts calendar icon with a clipboard and calculator icon |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,10 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.71 · 2026-12-31 · Codex
+- Replace the calendar-shaped Accounts tab icon with a clipboard and calculator accounting symbol inspired by the supplied reference.
+- Cache ncs-v166.
+
 ### v11.30.70 · 2026-12-31 · Codex
 - Give Change Me task and habit rows the same frosted glass surface treatment as other standalone app cards.
 - Cache ncs-v165.
