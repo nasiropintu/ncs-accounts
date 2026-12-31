@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.68 | ncs-v163 | 2026-12-31
+# NCS Accounts — Handover | v11.30.69 | ncs-v164 | 2026-12-31
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.68** (`versionCode 113068`) |
-| **Service worker cache** | `ncs-v163` |
+| **Current version** | **v11.30.69** (`versionCode 113069`) |
+| **Service worker cache** | `ncs-v164` |
 | **Last entry** | 2026-12-31 (UTC+6)
-| **Latest change** | Fix Add Task in Change Me using the NCS task form modal |
+| **Latest change** | Add transparent light/dark logo and app icon variants |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.69 · 2026-12-31 · Codex
+- Remove the supplied logo’s outer white canvas while preserving white artwork details; provide light and dark transparent variants.
+- Use the matching logo in the app header and replace PWA, Windows and Android icons and splash artwork.
+- Cache ncs-v164.
+
 ### v11.30.65 · 2026-12-26 · Codex
 - Make the card editor modal and editing panels use an opaque theme surface.
 - Ignore close events from a replaced dialog so the active editor stays open during refresh.

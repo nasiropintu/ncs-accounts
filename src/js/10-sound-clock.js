@@ -63,9 +63,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.68';
-  UPC.unshift({v:'11.30.68',s:'Done',t:['Fix Add Task in Change Me by using the NCS task form modal']});
-  VERS.unshift({v:'11.30.68',d:'2026-12-31',t:'Fix Change Me Add Task',by:'Codex',n:['Use the built-in NCS task form instead of browser prompt dialogs','Save and refresh Change Me tasks through the shared NCS state flow']});
+  APP_VERSION='11.30.69';
+  UPC.unshift({v:'11.30.69',s:'Done',t:['Replace app logos and platform icons with transparent light and dark logo variants']});
+  VERS.unshift({v:'11.30.69',d:'2026-12-31',t:'Transparent Light and Dark App Logos',by:'Codex',n:['Remove the white canvas from the supplied logo while keeping interior white areas','Add a dark-theme contrast variant and use matching theme logos in the app header','Replace PWA, Windows and Android app icons and splash artwork']});
   UPC.unshift({v:'11.30.66',s:'Done',t:['Keep background video audio inside the app when using the header sound control']});
   UPC.unshift({v:'11.30.65',s:'Done',t:['Fix the Visiting Card editor background and preserve the active editor while it refreshes']});
   VERS.unshift({v:'11.30.66',d:'2026-12-28',t:'Keep Background Video Audio In-App',by:'Codex',n:['Play background video audio through the existing in-app video element','Remove the separate native background audio renderer']});

@@ -72,7 +72,7 @@ fs.copyFileSync(path.join(root, 'native/android-java/NativeDownloadsPlugin.java'
 
 copyDir(path.join(root, 'native/android-res'), path.join(root, 'android/app/src/main/res'));
 write('android/app/src/main/res/values/ic_launcher_background.xml',
-  '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FFFFFF</color>\n</resources>\n');
+  '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#00000000</color>\n</resources>\n');
 patch('android/app/src/main/res/values/styles.xml',
   '<item name="android:background">@drawable/splash</item>',
   '<item name="android:background">@drawable/splash</item>\n        <item name="windowSplashScreenBackground">#FFFFFF</item>',

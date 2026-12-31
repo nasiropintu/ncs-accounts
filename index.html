@@ -322,6 +322,10 @@ th{color:var(--ink);font-weight:500}
  .top-brand-mark{width:var(--hdr-mark);height:var(--hdr-mark);flex:none;display:grid;place-items:center;background:transparent;border:0;border-radius:10px;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1)}
  .top-brand-mark:hover{transform:scale(1.04)}
  .top-brand-svg{width:var(--hdr-mark);height:var(--hdr-mark);display:block;color:var(--ink)}
+.top-brand-logo{width:var(--hdr-mark);height:var(--hdr-mark);object-fit:contain;display:block;transform:scale(1.32)}.top-brand-logo-dark{display:none}
+:root[data-theme="dark"] .top-brand-logo-light,:root[data-theme="glass-dark"] .top-brand-logo-light{display:none}
+:root[data-theme="dark"] .top-brand-logo-dark,:root[data-theme="glass-dark"] .top-brand-logo-dark{display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .top-brand-logo-light{display:none}:root:not([data-theme]) .top-brand-logo-dark{display:block}}
  .shop-name-title{display:block;font-size:var(--hdr-shop);font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer}
  html[lang="bn"] .shop-name-title{font-size:var(--hdr-shop-bn);font-family:SolaimanLipi,Inter,sans-serif;font-weight:600}
  .top-brand-sub{margin-top:3px}
@@ -2794,18 +2798,8 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 <header class="top" id="top">
   <div class="top-brand" id="topBrand">
     <span class="top-brand-mark" id="topBrandMark" aria-label="Shop Logo" role="button" tabindex="0" title="Click for Shop Profile & Role Switcher">
-      <svg class="top-brand-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="2.5" y="4.5" width="31" height="22" rx="3" stroke="currentColor" stroke-width="2.3" fill="none"/>
-        <rect x="4.5" y="6.5" width="27" height="18" rx="1.5" fill="var(--soft)" opacity="0.65"/>
-        <path d="M16 26.5v3h4v-3" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M11 29.5h14" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
-        <rect x="8.5" y="8.5" width="11" height="14" rx="1" stroke="currentColor" stroke-width="1.3" fill="var(--card)"/>
-        <circle cx="14" cy="12" r="1.8" stroke="currentColor" stroke-width="1.2" fill="none"/>
-        <path d="M11.5 16c0-1.2 1.1-2 2.5-2s2.5.8 2.5 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-        <path d="M10.5 18.5h7M10.5 20.5h5" stroke="var(--mut)" stroke-width="1" stroke-linecap="round"/>
-        <rect x="22.5" y="17" width="2" height="5.5" rx="0.5" fill="var(--acc)"/>
-        <rect x="25.5" y="13" width="2" height="9.5" rx="0.5" fill="var(--pos)"/>
-      </svg>
+      <img class="top-brand-logo top-brand-logo-light" src="icon-192.png" alt="" aria-hidden="true">
+      <img class="top-brand-logo top-brand-logo-dark" src="icon-192-dark.png" alt="" aria-hidden="true">
     </span>
     <div class="tt">
       <span class="shop-name-title" id="shopNameTitle" role="button" tabindex="0" title="Click for Shop Profile & Role Switcher">Nur Computer &amp; Stationery</span>
@@ -10830,9 +10824,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.68';
-  UPC.unshift({v:'11.30.68',s:'Done',t:['Fix Add Task in Change Me by using the NCS task form modal']});
-  VERS.unshift({v:'11.30.68',d:'2026-12-31',t:'Fix Change Me Add Task',by:'Codex',n:['Use the built-in NCS task form instead of browser prompt dialogs','Save and refresh Change Me tasks through the shared NCS state flow']});
+  APP_VERSION='11.30.69';
+  UPC.unshift({v:'11.30.69',s:'Done',t:['Replace app logos and platform icons with transparent light and dark logo variants']});
+  VERS.unshift({v:'11.30.69',d:'2026-12-31',t:'Transparent Light and Dark App Logos',by:'Codex',n:['Remove the white canvas from the supplied logo while keeping interior white areas','Add a dark-theme contrast variant and use matching theme logos in the app header','Replace PWA, Windows and Android app icons and splash artwork']});
   UPC.unshift({v:'11.30.66',s:'Done',t:['Keep background video audio inside the app when using the header sound control']});
   UPC.unshift({v:'11.30.65',s:'Done',t:['Fix the Visiting Card editor background and preserve the active editor while it refreshes']});
   VERS.unshift({v:'11.30.66',d:'2026-12-28',t:'Keep Background Video Audio In-App',by:'Codex',n:['Play background video audio through the existing in-app video element','Remove the separate native background audio renderer']});
@@ -11752,7 +11746,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.68"></script>
-<script src="sync.js?v=11.30.68"></script>
+<script src="diag.js?v=11.30.69"></script>
+<script src="sync.js?v=11.30.69"></script>
 </body>
 </html>
