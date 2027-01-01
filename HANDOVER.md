@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.77 | ncs-v172 | 2026-12-31
+# NCS Accounts — Handover | v11.30.81 | ncs-v176 | 2026-12-31
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.77** (`versionCode 113077`) |
-| **Service worker cache** | `ncs-v172` |
+| **Current version** | **v11.30.81** (`versionCode 113081`) |
+| **Service worker cache** | `ncs-v176` |
 | **Last entry** | 2026-12-31 (UTC+6)
-| **Latest change** | Change Me savings progress, current week and safe planned amount swaps |
+| **Latest change** | Complete Change Me P1 habits, check-in, goal milestones and sleep plan |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,26 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.81 · 2026-12-31 · Codex
+- Keep a 7:30 AM wake / 11:00 PM bedtime plan from 31 January until edited; add optional Fajr-linked wake time with an editable offset.
+- Attribute an after-midnight bedtime to the prior day in both evening check-in and sleep habit logging.
+- Cache ncs-v176.
+
+### v11.30.80 · 2026-12-31 · Codex
+- Add editable suggested milestones for faith, family, development, health, finance and business. Suggestions stay inactive until explicitly accepted with a target.
+- Allow progress updates for accepted milestones and include them in yearly goal scoring.
+- Cache ncs-v175.
+
+### v11.30.79 · 2026-12-31 · Codex
+- Add a one-screen evening check-in with one-tap results for active habits, automatic task/money summary and four reflection prompts.
+- Add an editable optional reminder that appears while the app is running.
+- Cache ncs-v174.
+
+### v11.30.78 · 2026-12-31 · Codex
+- Default to five active habits: Salah, wake target, record money, meaningful child time and plan tomorrow; pause the other seeded habits.
+- Allow the owner to choose a different five while preserving existing logs.
+- Cache ncs-v173.
+
 ### v11.30.77 · 2026-12-31 · Codex
 - Highlight the current savings week and put earlier weeks in a collapsed Past weeks section.
 - Show actual deposits against the ৳137,800 target and the total actually deposited this month.
@@ -1117,6 +1137,10 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ---
 
 ## 8. Bug Fix History
+{ d: '2026-12-31 23:59 (UTC+6)', v: '11.30.81', w: 'Codex', a: 'The sleep plan stopped on 30 January, had no Fajr-linked target and could attribute after-midnight bedtime to the wrong day', b: 'The seeded plan had no steady end period or linked wake setting and sleep logs used the current date only', c: 'Add an editable 7:30 AM / 11:00 PM steady period from 31 January, calculate an optional Fajr-relative wake time and move after-midnight sleep logs to the previous date' }
+{ d: '2026-12-31 23:58 (UTC+6)', v: '11.30.80', w: 'Codex', a: 'Yearly goals had no measurable milestones and the app offered no safe way to accept or track suggested measures', b: 'Seed goals contained no milestone suggestions and yearly scoring only saw goal-level targets', c: 'Add editable suggested milestones for six goal areas, require an explicit acceptance and target, provide progress editing and include accepted measures in yearly scoring' }
+{ d: '2026-12-31 23:57 (UTC+6)', v: '11.30.79', w: 'Codex', a: 'Daily review required a long series of prompts and did not auto-fill saved task or money activity', b: 'The daily review used a generic question list and habit logging depended on separate browser prompts', c: 'Create a single check-in screen with selectable habit results, task/money summary, four reflection fields and a configurable reminder' }
+{ d: '2026-12-31 23:56 (UTC+6)', v: '11.30.78', w: 'Codex', a: 'Every seeded Change Me habit started active, making the daily routine too large', b: 'The seed set assigned active status to every starter habit', c: 'Run a one-time migration to activate the planned five and pause the other seeded habits without deleting logs, and add an owner control to select a different five' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.77', w: 'Codex', a: 'The savings challenge table did not emphasize the current week, summarize progress or monthly deposits, or offer a safe way to move planned amounts', b: 'The table showed every week equally and had no swap action for unpaid planned amounts', c: 'Highlight the current week, collapse earlier weeks, show deposited progress and current-month total, and atomically swap planned amounts only between two unpaid weeks' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.76', w: 'Codex', a: 'Change Me dashboard and navigation did not follow the planned daily-use order or mobile destinations, and video backgrounds reduced text readability', b: 'The dashboard led with score cards, mobile showed the full section strip, and surfaces stayed translucent over video', c: 'Reorder dashboard cards, add five mobile destinations with extra sections under More, apply opaque blurred surfaces over video and add a video-off setting with Bengali text/status translation' }
 { d: '2026-12-31 23:55 (UTC+6)', v: '11.30.75', w: 'Codex', a: 'Daily checklist templates duplicated family commitments, tomorrow planning and money recording already represented by habits', b: 'The daily template seeded the same activities as the dedicated habits, encouraging duplicate logging', c: 'Remove those five items from the daily task templates for new and existing Change Me vaults while preserving saved task records and habit logs' }
