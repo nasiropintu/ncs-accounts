@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.75 | ncs-v170 | 2026-12-31
+# NCS Accounts — Handover | v11.30.77 | ncs-v172 | 2026-12-31
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.75** (`versionCode 113075`) |
-| **Service worker cache** | `ncs-v170` |
+| **Current version** | **v11.30.77** (`versionCode 113077`) |
+| **Service worker cache** | `ncs-v172` |
 | **Last entry** | 2026-12-31 (UTC+6)
-| **Latest change** | Remove duplicated daily tasks from the Change Me checklist template |
+| **Latest change** | Change Me savings progress, current week and safe planned amount swaps |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,18 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.77 · 2026-12-31 · Codex
+- Highlight the current savings week and put earlier weeks in a collapsed Past weeks section.
+- Show actual deposits against the ৳137,800 target and the total actually deposited this month.
+- Allow planned amounts to swap between two different unpaid weeks. Deposited weeks are excluded; the overall target and actual deposits remain unchanged.
+- Cache ncs-v172.
+
+### v11.30.76 · 2026-12-31 · Codex
+- Put Change Me tasks, habits, this Friday’s savings deposit and scores in that dashboard order.
+- Add Today, Tasks, Habits, Money and More mobile destinations, with weekly/monthly tasks, reviews, reports and settings under More.
+- Add stronger blurred panels over video and a Change Me video-off preference; translate rendered labels and common status values in Bengali mode.
+- Cache ncs-v171.
+
 ### v11.30.75 · 2026-12-31 · Codex
 - Remove daily task-template entries for money recording, focused child time, wife conversation, parent check-ins and planning tomorrow; the corresponding habits remain.
 - Preserve saved task instances and habit logs. The one-time cleanup runs after the Admin unlocks Change Me.
@@ -1105,6 +1117,8 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ---
 
 ## 8. Bug Fix History
+{ d: '2026-12-31 23:59 (UTC+6)', v: '11.30.77', w: 'Codex', a: 'The savings challenge table did not emphasize the current week, summarize progress or monthly deposits, or offer a safe way to move planned amounts', b: 'The table showed every week equally and had no swap action for unpaid planned amounts', c: 'Highlight the current week, collapse earlier weeks, show deposited progress and current-month total, and atomically swap planned amounts only between two unpaid weeks' }
+{ d: '2026-12-31 23:59 (UTC+6)', v: '11.30.76', w: 'Codex', a: 'Change Me dashboard and navigation did not follow the planned daily-use order or mobile destinations, and video backgrounds reduced text readability', b: 'The dashboard led with score cards, mobile showed the full section strip, and surfaces stayed translucent over video', c: 'Reorder dashboard cards, add five mobile destinations with extra sections under More, apply opaque blurred surfaces over video and add a video-off setting with Bengali text/status translation' }
 { d: '2026-12-31 23:55 (UTC+6)', v: '11.30.75', w: 'Codex', a: 'Daily checklist templates duplicated family commitments, tomorrow planning and money recording already represented by habits', b: 'The daily template seeded the same activities as the dedicated habits, encouraging duplicate logging', c: 'Remove those five items from the daily task templates for new and existing Change Me vaults while preserving saved task records and habit logs' }
 { d: '2026-12-31 23:50 (UTC+6)', v: '11.30.74', w: 'Codex', a: 'Change Me records were readable in shared whole-state sync and backups, and staff roles could open the tab', b: 'Change Me was stored as ordinary S.changeMe data and included in generic persistence, sync and backup serialization', c: 'Restrict the module to Admin, encrypt its vault with the Admin PIN before persistence and export, omit plaintext from state serialization, and reject plaintext at the Apps Script endpoint' }
 2026-12-31 22:35 (UTC+6) — 11.30.73 — Codex — Savings challenge rows could say Deposited while actual deposit amount and total remained blank / zero — The amount and date depended on browser prompts, and deposited rows had no correction action — Save actual details through an in-app validated form and add an edit action for deposited rows.

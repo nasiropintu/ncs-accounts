@@ -321,7 +321,8 @@ function syncBgVideo(){
   var inGlass=isDesktop&&!reduced&&(m==='glass-dark'||m==='glass-light');
   var nativeMat=(inGlass&&(gv==='acrylic'||gv==='mica'))?gv:'none';
   applyNativeBackdrop(nativeMat);
-  var active=inGlass&&gv==='custom'&&_vidState.files.length>0;
+  var userVideoOff=false;try{userVideoOff=localStorage.getItem('ncs_change_me_video_off')==='1'}catch(e){}
+  var active=inGlass&&gv==='custom'&&_vidState.files.length>0&&!userVideoOff;
   var vid=$('bgVideo');
   if(active&&vid){
     var currentSrc=vid.getAttribute('src')||'';
