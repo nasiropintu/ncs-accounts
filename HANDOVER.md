@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.72 | ncs-v167 | 2026-12-31
+# NCS Accounts — Handover | v11.30.73 | ncs-v168 | 2026-12-31
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.72** (`versionCode 113072`) |
-| **Service worker cache** | `ncs-v167` |
+| **Current version** | **v11.30.73** (`versionCode 113073`) |
+| **Service worker cache** | `ncs-v168` |
 | **Last entry** | 2026-12-31 (UTC+6)
-| **Latest change** | Make Change Me follow app language and fix Finance forms |
+| **Latest change** | Capture and edit actual savings deposit details |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.73 · 2026-12-31 · Codex
+- Capture actual amount and date with an in-app form when a savings deposit is marked deposited.
+- Allow users to enter or edit actual details on already-deposited rows.
+- Cache ncs-v168.
+
 ### v11.30.72 · 2026-12-31 · Codex
 - Make Change Me follow the main app Bengali / English setting across its interface, starter content, prompts and reports.
 - Replace Finance prompt dialogs with validated app forms for income, expenses and debts.
@@ -1088,6 +1093,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ---
 
 ## 8. Bug Fix History
+2026-12-31 22:35 (UTC+6) — 11.30.73 — Codex — Savings challenge rows could say Deposited while actual deposit amount and total remained blank / zero — The amount and date depended on browser prompts, and deposited rows had no correction action — Save actual details through an in-app validated form and add an edit action for deposited rows.
 2026-12-31 22:16 (UTC+6) — 11.30.72 — Codex — Finance income, expense and debt buttons did not open usable entry forms — The buttons relied on browser prompt dialogs that are unreliable in the app webview — Replace prompts with validated app forms and save entries under Change Me state.
 2026-12-31 22:07 (UTC+6) — 11.30.70 — Codex — Change Me task and habit rows looked transparent and did not follow the main glass theme — The rows were classified as inner panels and omitted from the shared outer-surface rule — Apply the glass card background, blur, border and shadow tokens to standalone Change Me rows.
 2026-12-26 13:15 (UTC+6) — 11.30.58 — Codex — Purchase entries could be marked as non-cash, so their cash balance did not decrease; wallet-transfer categories appeared under ordinary Buy amounts — The entry form, POS checkout and invoice editor allowed non-cash purchase methods, while the cash ledger correctly skipped non-cash purchase payments and the table had no transfer column — Restrict new purchases to Cash across entry, POS and invoice flows, preserve existing purchase records and payment values, and display wallet-transfer entries separately.
