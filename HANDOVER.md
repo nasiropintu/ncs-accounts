@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.83 | ncs-v178 | 2026-12-31
+# NCS Accounts — Handover | v11.30.84 | ncs-v179 | 2026-12-31
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.83** (`versionCode 113083`) |
-| **Service worker cache** | `ncs-v178` |
+| **Current version** | **v11.30.84** (`versionCode 113084`) |
+| **Service worker cache** | `ncs-v179 |
 | **Last entry** | 2026-12-31 (UTC+6)
-| **Latest change** | Complete Change Me P1 and P2 roadmap items |
+| **Latest change** | Complete Change Me acceptance pass and P1 / P2 roadmap items |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.84 · 2026-12-31 · Codex
+- Score scheduled unlogged habits as pending today and zero after the day ends; apply task priority weights and support owner-controlled sensitive habit scoring.
+- Show weekly coverage, mark the first operating week partial and include the review component only after Friday ends.
+- Add Change Me acceptance tests for score behavior, privacy guard, Bengali labels, deposit preservation and two-device merge behavior.
+- Cache ncs-v179.
 ### v11.30.83 · 2026-12-31 · Codex
 - Stamp Change Me records with stable ids and updatedAt, merge records by id, and retain per-record deletion markers so stale device data cannot restore deleted records.
 - Show the last encrypted Change Me backup download date in Settings; retain encrypted backup and restore.
@@ -1146,6 +1151,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ---
 
 ## 8. Bug Fix History
+{ d: '2026-12-31 23:59 (UTC+6)', v: '11.30.84', w: 'Codex', a: 'Acceptance review found completed tasks could appear final while scheduled habits were still unlogged', b: 'Only logged habits were included in the score denominator and weekly coverage was not presented', c: 'Include scheduled habits from day start, make today provisional, score past unlogged habits zero, show coverage and add acceptance tests' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.83', w: 'Codex', a: 'Change Me lacked durable deletion markers and did not show the last encrypted backup download date', b: 'Physical deletion let stale device records return after sync, and encrypted backup downloads were not timestamped', c: 'Add stable record ids and update timestamps, merge by id with retained tombstones, and timestamp/show the last encrypted backup download' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.82', w: 'Codex', a: 'Change Me Finance did not summarize sales and purchases already recorded in NCS Accounts', b: 'Its Finance view only showed separate personal Change Me records', c: 'Add a read-only monthly summary of active Accounts Sale and Purchase entries without creating Change Me finance records' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.81', w: 'Codex', a: 'The sleep plan stopped on 30 January, had no Fajr-linked target and could attribute after-midnight bedtime to the wrong day', b: 'The seeded plan had no steady end period or linked wake setting and sleep logs used the current date only', c: 'Add an editable 7:30 AM / 11:00 PM steady period from 31 January, calculate an optional Fajr-relative wake time and move after-midnight sleep logs to the previous date' }
