@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.84 | ncs-v179 | 2026-12-31
+# NCS Accounts — Handover | v11.30.85 | ncs-v180 | 2026-12-31
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.84** (`versionCode 113084`) |
-| **Service worker cache** | `ncs-v179 |
+| **Current version** | **v11.30.85** (`versionCode 113085`) |
+| **Service worker cache** | `ncs-v180` |
 | **Last entry** | 2026-12-31 (UTC+6)
-| **Latest change** | Complete Change Me acceptance pass and P1 / P2 roadmap items |
+| **Latest change** | Add Change Me Daily Salat tracking and complete P1 / P2 acceptance pass |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.85 · 2026-12-31 · Codex
+- Add a compact five-prayer tracker to the Change Me dashboard using the header’s existing prayer timing cache.
+- Record each prayer as missed, completed with Jamaat or completed without Jamaat; keep these records in Change Me and merge them by id.
+- Show Waqt-aware progress in a theme-aware red / amber / green bar.
+- Cache ncs-v180.
 ### v11.30.84 · 2026-12-31 · Codex
 - Score scheduled unlogged habits as pending today and zero after the day ends; apply task priority weights and support owner-controlled sensitive habit scoring.
 - Show weekly coverage, mark the first operating week partial and include the review component only after Friday ends.
@@ -1151,6 +1156,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ---
 
 ## 8. Bug Fix History
+{ d: '2026-12-31 23:59 (UTC+6)', v: '11.30.85', w: 'Codex', a: 'Change Me did not offer a prayer-by-prayer daily Salat log with a live Waqt progress summary', b: 'Salat was only available as a general habit and was not connected to the header timing cache', c: 'Add a compact five-prayer card, three prayer outcomes, Jamaat detail, time-aware progress colours and syncable Change Me records' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.84', w: 'Codex', a: 'Acceptance review found completed tasks could appear final while scheduled habits were still unlogged', b: 'Only logged habits were included in the score denominator and weekly coverage was not presented', c: 'Include scheduled habits from day start, make today provisional, score past unlogged habits zero, show coverage and add acceptance tests' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.83', w: 'Codex', a: 'Change Me lacked durable deletion markers and did not show the last encrypted backup download date', b: 'Physical deletion let stale device records return after sync, and encrypted backup downloads were not timestamped', c: 'Add stable record ids and update timestamps, merge by id with retained tombstones, and timestamp/show the last encrypted backup download' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.82', w: 'Codex', a: 'Change Me Finance did not summarize sales and purchases already recorded in NCS Accounts', b: 'Its Finance view only showed separate personal Change Me records', c: 'Add a read-only monthly summary of active Accounts Sale and Purchase entries without creating Change Me finance records' }

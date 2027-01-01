@@ -96,13 +96,29 @@ test('two-device record merge keeps distinct updates, tombstones, and savings de
   const ctx = { Date, Math, cmState() { return {}; }, cmWrite() { return Promise.resolve(true); }, setTimeout }; 
   vm.createContext(ctx);
   vm.runInContext(mergeSource + ';globalThis.merge=cmMergeWithTombstones', ctx);
-  const local = { settings: { updatedAt: '2027-01-01T00:00:00Z' }, tasks: [{ id: 'keep', title: 'Local', updatedAt: '2027-01-02T00:00:00Z' }, { id: 'gone', updatedAt: '2027-01-01T00:00:00Z' }], goals: [], habits: [], habitLogs: [], reviews: [], finance: [], debts: [], exports: [], categories: [], taskTemplates: {}, savings: { deposits: [{ id: 'dep', status: 'deposited', actualAmount: 100, updatedAt: '2027-01-03T00:00:00Z' }] }, tombstones: [{ id: 'tasks::gone', collection: 'tasks', recordId: 'gone', deletedAt: '2027-01-02T00:00:00Z', updatedAt: '2027-01-02T00:00:00Z' }] };
-  const remote = { settings: { updatedAt: '2027-01-01T00:00:00Z' }, tasks: [{ id: 'remote', title: 'Remote', updatedAt: '2027-01-04T00:00:00Z' }, { id: 'gone', updatedAt: '2027-01-01T00:00:00Z' }], goals: [], habits: [], habitLogs: [], reviews: [], finance: [], debts: [], exports: [], categories: [], taskTemplates: {}, savings: { deposits: [] }, tombstones: [] };
+  const local = { settings: { updatedAt: '2027-01-01T00:00:00Z' }, tasks: [{ id: 'keep', title: 'Local', updatedAt: '2027-01-02T00:00:00Z' }, { id: 'gone', updatedAt: '2027-01-01T00:00:00Z' }], goals: [], habits: [], habitLogs: [], reviews: [], finance: [], debts: [], exports: [], categories: [], taskTemplates: {}, savings: { deposits: [{ id: 'dep', status: 'deposited', actualAmount: 100, updatedAt: '2027-01-03T00:00:00Z' }] }, salatLogs: [{ id: 'cm_salat_2027-01-01_Fajr', date: '2027-01-01', prayer: 'Fajr', status: 'completed', updatedAt: '2027-01-01T00:00:00Z' }], tombstones: [{ id: 'tasks::gone', collection: 'tasks', recordId: 'gone', deletedAt: '2027-01-02T00:00:00Z', updatedAt: '2027-01-02T00:00:00Z' }] };
+  const remote = { settings: { updatedAt: '2027-01-01T00:00:00Z' }, tasks: [{ id: 'remote', title: 'Remote', updatedAt: '2027-01-04T00:00:00Z' }, { id: 'gone', updatedAt: '2027-01-01T00:00:00Z' }], goals: [], habits: [], habitLogs: [], reviews: [], finance: [], debts: [], exports: [], categories: [], taskTemplates: {}, salatLogs: [{ id: 'cm_salat_2027-01-01_Dhuhr', date: '2027-01-01', prayer: 'Dhuhr', status: 'missed', updatedAt: '2027-01-02T00:00:00Z' }], savings: { deposits: [] }, tombstones: [] };
   let merged = ctx.merge(local, remote);
   assert.deepEqual(Array.from(merged.tasks, task => task.id), ['keep', 'remote']);
   assert.equal(merged.savings.deposits[0].actualAmount, 100);
+  assert.deepEqual(Array.from(merged.salatLogs, log => log.prayer).sort(), ['Dhuhr', 'Fajr']);
   merged = ctx.merge(merged, remote);
   assert.deepEqual(Array.from(merged.tasks, task => task.id), ['keep', 'remote']);
+});
+
+test('Daily Salat progress follows the current Waqt and completion count', () => {
+  const salatSource = source.slice(source.indexOf('const CM_SALAT_PRAYERS='), source.indexOf('function cmSalatTime('));
+  const ctx = { cmPreviousDay(date) { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }, Date, Math };
+  vm.createContext(ctx); vm.runInContext(salatSource + ';globalThis.progress=cmSalatProgressModel', ctx);
+  const times = { Fajr: '05:00', Sunrise: '06:15', Dhuhr: '12:00', Asr: '15:30', Maghrib: '18:00', Isha: '19:30' };
+  let model = ctx.progress(times, [], new Date('2027-01-01T20:00:00'), '2027-01-01');
+  assert.equal(model.due, 5); assert.equal(model.tone, 'red');
+  model = ctx.progress(times, [{ date: '2027-01-01', prayer: 'Fajr', status: 'completed' }, { date: '2027-01-01', prayer: 'Dhuhr', status: 'completed', jamaat: true }], new Date('2027-01-01T20:00:00'), '2027-01-01');
+  assert.equal(model.completed, 2); assert.equal(model.tone, 'yellow');
+  model = ctx.progress(times, [{ date: '2027-01-01', prayer: 'Fajr', status: 'completed' }], new Date('2027-01-01T10:00:00'), '2027-01-01');
+  assert.equal(model.due, 1); assert.equal(model.tone, 'green'); assert.equal(model.next, 'Dhuhr');
+  model = ctx.progress(times, [], new Date('2027-01-02T04:00:00'), '2027-01-02');
+  assert.equal(model.date, '2027-01-01'); assert.equal(model.current, 'Isha');
 });
 
 test('Change Me access remains owner-only and Bengali score/status labels are present', () => {
