@@ -3465,7 +3465,11 @@ const persist=async()=>{
       recoveryRaw=rawStorageAtLoad;
       storageLoadError=null;
     }
-    sStr=JSON.stringify(S);
+    const persistedState=Object.assign({},S);
+    if(S.changeMeVault)delete persistedState.changeMe;
+    delete persistedState._cmLegacyPending;
+    delete persistedState._cmPrivacyBlocked;
+    sStr=JSON.stringify(persistedState);
     if(sStr.length>4000000&&!window._storageWarnDismissed){
       storageNotice(lb('Storage advisory: Data size is high ('+Math.round(sStr.length/1024)+' KB). Consider exporting a backup JSON soon.','স্টোরেজ নোটিশ: ডেটার আকার ('+Math.round(sStr.length/1024)+' KB)। শিগগিরই একটি ব্যাকআপ JSON ডাউনলোড করুন.'));
     }
@@ -4366,8 +4370,8 @@ function lockUI(mode,msg,prefill){
   };
   $('lgo').onclick=go;lk.onkeydown=e=>{if(e.key==='Enter')go()}
 }
-function enter(){LRN=S.rebootN||0;_syncRebootBaseline=true;$('lk').hidden=true;$('lk').innerHTML='';$('set').hidden=$('und').hidden=!isA();$('rpb').hidden=!(isA()||role()==='accountant');if($('stf'))$('stf').hidden=!isA();if($('logb'))$('logb').hidden=!(isA()||role()==='accountant');$('who').textContent=isA()?'Admin':U.name+' · '+role();if($('tppVidSec'))$('tppVidSec').hidden=!(_isElectron&&isA());reset();render();bump();pull();buildTabs();updateSndBtn()}
-function lock(){try{localStorage.removeItem(SESS)}catch(e){}U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;if(S.users)lockUI('login')}
+function enter(){LRN=S.rebootN||0;_syncRebootBaseline=true;if(!isA()&&S.changeMe){delete S.changeMe;S._cmPrivacyBlocked=true;persist()}$('lk').hidden=true;$('lk').innerHTML='';$('set').hidden=$('und').hidden=!isA();$('rpb').hidden=!(isA()||role()==='accountant');if($('stf'))$('stf').hidden=!isA();if($('logb'))$('logb').hidden=!(isA()||role()==='accountant');$('who').textContent=isA()?'Admin':U.name+' · '+role();if($('tppVidSec'))$('tppVidSec').hidden=!(_isElectron&&isA());reset();render();bump();pull();buildTabs();updateSndBtn()}
+function lock(){try{localStorage.removeItem(SESS)}catch(e){}if(typeof cmLock==='function')cmLock();U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;if(S.users)lockUI('login')}
 const bump=()=>{};setInterval(()=>{if(U&&Date.now()>exp)lock()},60000);
 ['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,bump));
 $('lockb').onclick=lock;
@@ -4481,7 +4485,7 @@ function applyLang(){const b=S.lang==='bn';document.documentElement.lang=b?'bn':
  })();
 
 async function dlFile(name,data){try{if(typeof claude!=='undefined'){const dl=await claude.use('downloads');if(dl)return dl.save({filename:name,data})}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}catch(e){try{window.open('data:text/plain;charset=utf-8,'+encodeURIComponent(data),'_blank')}catch(x){}}}
-const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings'];
+const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings','_cmLegacyPending','_cmPrivacyBlocked'];
 const RESTORE_RECOVERY_KEY='ncs_restore_recovery_v1';
 const syncUrl=()=>(window.NCS_CONFIG&&(window.NCS_CONFIG.API_URL||window.NCS_CONFIG.url))||localStorage.getItem('ncs_sync_url')||(S.sync&&S.sync.url)||'';
 const syncKey=()=>{try{return localStorage.getItem('ncs_google_session')||''}catch(e){return ''}};
@@ -4549,7 +4553,7 @@ function schedule(){
 
 const HEAD=['Date','Time','Type','Description','Category','Payment','Amount','Previous Cash','Cash Balance','Actual Cash','Difference','Status','Entered by','Party','Phone'];
 function rowsOut(){const m=calc();return sorted().map(e=>{const r=m[e.id]||{};return[e.d,e.t,e.type,e.desc,e.cat||'',e.pay,e.amt,r.p??'',r.bal??'',e.act??'',r.df??'',e.void?'Void: '+e.vr:'Active',e.by||'',e.party||'',e.phone||'']})}
-function stateOut(){const o={};for(const k in S)if(!LOCAL.includes(k))o[k]=S[k];return o}
+function stateOut(){if(S.changeMe&&!S.changeMeVault)throw new Error('Open Change Me as Admin and unlock it to encrypt the existing personal data before sync or backup.');const o={};for(const k in S)if(!LOCAL.includes(k)&&k!=='changeMe')o[k]=S[k];return o}
 const getRemote=async()=>{
   const u=syncUrl(),k=syncKey();
   // Try POST first (Phase 1 secure protocol)
@@ -4617,7 +4621,7 @@ async function push(isRecovery,tries){
     S.synced=nextRev;S.rev=nextRev;S.snaps=[...(S.snaps||[]),...sn];if(S.log&&S.log.length)S.logSent=Math.max(...S.log.map(l=>l.i));persist();setSt(isDirty()?'pend':'ok');if(!isDirty()){try{Sound.chime()}catch(e){}}if(isDirty())schedule()
   }catch(e){setSt('offl')}
   busy=false}
-function applyRemote(r){const k={};LOCAL.forEach(x=>{if(x in S)k[x]=S[x]});S=Object.assign({},JSON.parse(r.state),k,{rev:r.rev,synced:r.rev});window.S=S;ensureCols();primeLH();persist();if(U){if(CUR==='acc')reset();redrawActiveView()}setSt('ok');try{Sound.chime()}catch(e){}}
+function applyRemote(r){const localCM=isA()&&S.changeMe?S.changeMe:null,k={};LOCAL.forEach(x=>{if(x in S)k[x]=S[x]});S=Object.assign({},JSON.parse(r.state),k,{rev:r.rev,synced:r.rev});if(!isA()&&S.changeMe){delete S.changeMe;S._cmPrivacyBlocked=true}else if(localCM&&S.changeMe&&typeof cmMerge==='function')S.changeMe=cmMerge(localCM,S.changeMe);else if(localCM&&!S.changeMe)S.changeMe=localCM;window.S=S;ensureCols();primeLH();persist();if(localCM&&typeof CM_KEY!=='undefined'&&CM_KEY&&S.changeMeVault&&typeof cmAbsorbRemote==='function')setTimeout(()=>cmAbsorbRemote(S.changeMeVault,localCM),0);if(U){if(CUR==='acc')reset();redrawActiveView()}setSt('ok');try{Sound.chime()}catch(e){}}
 async function importPos(){
   if(!SY())return;
   try{
@@ -4749,9 +4753,9 @@ const ICO={
 };
 const TABS={
   admin:['home','task','brams','led','pos','acc','more','change'],
-  keeper:['pos','task','more','change'],
-  accountant:['acc','brams','led','task','pos','more','change'],
-  cashier:['pos','brams','led','task','more','change']
+  keeper:['pos','task','more'],
+  accountant:['acc','brams','led','task','pos','more'],
+  cashier:['pos','brams','led','task','more']
 };
 const TL={home:'Overview',task:'Task Schedule',brams:'Birth Reg.',led:'Ledger',pos:'Counter',acc:'Accounts',more:'More',change:'Change Me'};
 const TL_BN={home:'ওভারভিউ',task:'কাজের তালিকা',brams:'জন্ম নিবন্ধন',led:'খতিয়ান',pos:'কাউন্টার',acc:'হিসাব',more:'আরও',change:'নিজেকে বদলাই'};
@@ -4788,6 +4792,7 @@ function buildTabs(){
 }
 
 function go(v){
+  if(v==='change'&&!isA()){toast(lb('Change Me is available to the owner only','Change Me শুধু মালিক ব্যবহার করতে পারবেন'));return}
   if(v==='prod'){go('pos');switchCounterView('stock');return}
   if(v==='mgmt'){go('more');return}
   try{Sound.tick()}catch(e){}
@@ -10824,7 +10829,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.73';
+  APP_VERSION='11.30.74';
+  UPC.unshift({v:'11.30.74',s:'Done',t:['Restrict Change Me to Admin and encrypt its local, synced and backed-up data with the Admin PIN']});
+  VERS.unshift({v:'11.30.74',d:'2026-12-31',t:'Change Me Privacy and Encrypted Vault',by:'Codex',n:['Restrict the Change Me tab and readable records to the Admin session','Encrypt Change Me before local storage, whole-state sync and backups using the current Admin PIN; support one-time re-encryption after a PIN reset with the previous PIN','Reject readable Change Me state at the Apps Script sync endpoint']});
+  BUGS.unshift({d:'2026-12-31 23:50 (UTC+6)',v:'11.30.74',w:'Codex',a:'Change Me records were readable in shared whole-state sync and backups, and staff roles could open the tab',b:'Change Me was stored as ordinary S.changeMe data and included in generic persistence, sync and backup serialization',c:'Restrict the module to Admin, encrypt its vault with the Admin PIN before persistence and export, omit plaintext from state serialization, and reject plaintext at the Apps Script endpoint'});
   UPC.unshift({v:'11.30.73',s:'Done',t:['Capture actual amount and date for savings deposits and allow editing deposited records']});
   VERS.unshift({v:'11.30.73',d:'2026-12-31',t:'Record Actual Savings Deposits',by:'Codex',n:['Replace the savings challenge browser prompts with a validated in-app amount and date form','Allow a deposited savings row with missing actual details to be completed or corrected']});
   BUGS.unshift({d:'2026-12-31 22:35 (UTC+6)',v:'11.30.73',w:'Codex',a:'A savings challenge week could show Deposited while actual deposit stayed blank and the real-deposit total stayed zero',b:'The deposit flow used browser prompts and existing deposited rows had no action to repair missing actual amount or date',c:'Use an in-app deposit form with positive amount and date validation, and add an edit action for already-deposited rows'});
@@ -11482,6 +11490,25 @@ const cmBaseReportText=cmReportText;cmReportText=function(){const r=cmBaseReport
 
 // Merge Change Me independently when whole-state sync merges snapshots.
 if(typeof NcsSyncMerge!=='undefined'&&!NcsSyncMerge.mergeChangeMe){const baseMergeState=NcsSyncMerge.mergeState;NcsSyncMerge.mergeState=function(local,remote,cols){const had=local.changeMe, incoming=remote&&remote.changeMe;baseMergeState(local,remote,cols);if(incoming)local.changeMe=cmMerge(had,incoming);else if(had)local.changeMe=had;return local}}
+
+/* P0 privacy boundary: readable Change Me data exists only in the Admin session. */
+let CM_KEY=null,CM_PIN=null;
+const CM_KDF_ITERATIONS=600000;
+function cmHex(bytes){return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')}
+function cmBytes(hex){if(typeof hex!=='string'||!/^(?:[0-9a-f]{2})+$/i.test(hex))throw new Error('Invalid encrypted vault data.');return new Uint8Array(hex.match(/../g).map(x=>parseInt(x,16)))}
+async function cmDerive(pin,salt,iterations){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function cmSeal(data,pin){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await cmDerive(pin,salt,CM_KDF_ITERATIONS),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(data)));return{schemaVersion:1,algorithm:'AES-GCM',kdf:'PBKDF2-SHA-256',iterations:CM_KDF_ITERATIONS,salt:cmHex(salt),iv:cmHex(iv),ciphertext:cmHex(cipher)}}
+async function cmOpen(vault,pin){if(!vault||vault.schemaVersion!==1||vault.algorithm!=='AES-GCM'||vault.kdf!=='PBKDF2-SHA-256'||!Number.isInteger(vault.iterations)||vault.iterations<300000||vault.iterations>1000000)throw new Error('Unsupported encrypted Change Me vault.');const key=await cmDerive(pin,cmBytes(vault.salt),vault.iterations),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:cmBytes(vault.iv)},key,cmBytes(vault.ciphertext));const data=JSON.parse(new TextDecoder().decode(plain));if(!data||!Array.isArray(data.tasks)||!Array.isArray(data.goals)||!Array.isArray(data.habits)||!data.settings)throw new Error('Vault contents are not valid.');return{data,key}}
+function cmPrivacyMessage(message){const root=document.getElementById('cm-root');if(root)root.innerHTML='<section class="cm-card"><h2>'+cmEscape(lb('Private Change Me vault','ব্যক্তিগত Change Me ভল্ট'))+'</h2><p>'+cmEscape(message)+'</p><div class="f"><label for="cm-owner-pin">'+cmEscape(lb('Current Admin PIN','বর্তমান Admin PIN'))+'</label><input id="cm-owner-pin" type="password" inputmode="numeric" autocomplete="current-password"></div><div class="f" id="cm-previous-pin-wrap" style="display:none"><label for="cm-previous-pin">'+cmEscape(lb('Previous Admin PIN (only if the vault was encrypted before a PIN reset)','আগের Admin PIN (PIN রিসেটের আগে ভল্ট এনক্রিপ্ট করা হলে)'))+'</label><input id="cm-previous-pin" type="password" inputmode="numeric" autocomplete="off"></div><button type="button" class="go" id="cm-unlock">'+cmEscape(lb('Unlock Change Me','Change Me খুলুন'))+'</button><p class="mut" id="cm-vault-error" role="status"></p></section>';const b=document.getElementById('cm-unlock');if(b)b.onclick=cmUnlock}
+async function cmUnlock(){const pin=(document.getElementById('cm-owner-pin')||{}).value||'',err=document.getElementById('cm-vault-error');if(!U||!isA()){if(err)err.textContent=lb('Admin access is required.','Admin প্রবেশাধিকার প্রয়োজন।');return}if(!await ck(S.users.admin,pin)){if(err)err.textContent=lb('That is not the current Admin PIN.','বর্তমান Admin PIN সঠিক নয়।');return}try{let data=S.changeMe||null;if(S.changeMeVault){try{const opened=await cmOpen(S.changeMeVault,pin);data=data?cmMerge(data,opened.data):opened.data}catch(first){const prev=(document.getElementById('cm-previous-pin')||{}).value||'';if(!prev)throw new Error(lb('Enter the previous Admin PIN to unlock this vault after a PIN reset.','PIN রিসেটের পর ভল্ট খুলতে আগের Admin PIN দিন।'));const opened=await cmOpen(S.changeMeVault,prev);data=data?cmMerge(data,opened.data):opened.data}}if(!data)data=cmSeed();S.changeMe=data;CM_PIN=pin;S.changeMeVault=await cmSeal(data,pin);CM_KEY=await cmDerive(pin,cmBytes(S.changeMeVault.salt),S.changeMeVault.iterations);S._cmPrivacyBlocked=false;await save();changeMeRender()}catch(e){CM_KEY=null;CM_PIN=null;if(err){err.textContent=e.message||lb('Could not unlock Change Me.','Change Me খোলা যায়নি।');const w=document.getElementById('cm-previous-pin-wrap');if(w)w.style.display=''}}}
+function cmLock(){CM_KEY=null;CM_PIN=null;if(S.changeMeVault)delete S.changeMe;}
+async function cmAbsorbRemote(vault,localData){if(!vault||!CM_KEY||!CM_PIN||!localData)return;try{const opened=await cmOpen(vault,CM_PIN);S.changeMe=cmMerge(localData,opened.data);S.changeMeVault=vault;await cmWrite();if(CUR==='change')changeMeRender()}catch(e){}}
+const cmWritePlain=cmWrite;
+cmWrite=async function(){if(!U||!isA()||!CM_KEY||!CM_PIN)return false;try{S.changeMeVault=await cmSeal(cmState(),CM_PIN);const ok=await save();const status=document.getElementById('cm-sync-status');if(status)status.textContent=ok?(SY()?lb('Encrypted and saved · syncing with NCS','এনক্রিপ্ট করে সংরক্ষিত · NCS-এ সিঙ্ক হচ্ছে'):lb('Encrypted and saved locally · sync not connected','এনক্রিপ্ট করে সংরক্ষিত · সিঙ্ক সংযুক্ত নয়')):lb('Save failed','সংরক্ষণ হয়নি');return ok}catch(e){return false}};
+changeMeRender=function(){const root=document.getElementById('cm-root');if(!root)return;if(!U||!isA()){root.innerHTML='';return}if(!CM_KEY){const wrap=document.getElementById('cm-previous-pin-wrap');cmPrivacyMessage(S.changeMeVault?lb('Enter the current Admin PIN to unlock. If the PIN was reset after this vault was created, the previous PIN is also needed once.','খুলতে বর্তমান Admin PIN দিন। ভল্ট তৈরির পর PIN রিসেট হয়ে থাকলে একবার আগের PIN-ও লাগবে।'):lb('Your existing Change Me records will be encrypted with the current Admin PIN before they can sync or enter a backup.','সিঙ্ক বা ব্যাকআপের আগে বর্তমান Admin PIN দিয়ে Change Me তথ্য এনক্রিপ্ট করা হবে।'));if(S.changeMeVault){const w=document.getElementById('cm-previous-pin-wrap');if(w)w.style.display=''}return}cmBaseRender()};
+cmBackup=function(){if(!S.changeMeVault){cmBrowserAlert(lb('Unlock Change Me first to encrypt its data.','তথ্য এনক্রিপ্ট করতে আগে Change Me খুলুন।'));return}cmDownload('change-me-encrypted-backup-'+cmDate()+'.json',JSON.stringify({schemaVersion:1,exportedAt:new Date().toISOString(),app:'Change Me',vault:S.changeMeVault},null,2),'application/json')};
+cmRestore=function(file){if(!file||!U||!isA())return;const reader=new FileReader();reader.onload=async()=>{try{const b=JSON.parse(reader.result);if(!b.vault)throw new Error(lb('This backup is not an encrypted Change Me vault. Unlock Change Me and create a new encrypted backup.','এই ব্যাকআপটি এনক্রিপ্ট করা Change Me ভল্ট নয়। Change Me খুলে নতুন এনক্রিপ্ট করা ব্যাকআপ নিন।'));const pin=(document.getElementById('cm-owner-pin')||{}).value||'';if(!await ck(S.users.admin,pin))throw new Error(lb('Enter the current Admin PIN first.','আগে বর্তমান Admin PIN দিন।'));const opened=await cmOpen(b.vault,pin);if(!cmBrowserConfirm(lb('Replace Change Me with this encrypted backup?','এই এনক্রিপ্ট করা ব্যাকআপ দিয়ে Change Me প্রতিস্থাপন করবেন?')))return;S.changeMe=opened.data;S.changeMeVault=b.vault;CM_KEY=opened.key;await cmWrite();changeMeRender()}catch(e){cmBrowserAlert(lb('Backup restore failed: ','ব্যাকআপ রিস্টোর হয়নি: ')+e.message)}};reader.readAsText(file)};
+if(typeof NcsSyncMerge!=='undefined'){const secureMerge=NcsSyncMerge.mergeState;NcsSyncMerge.mergeState=function(local,remote,cols){const had=local.changeMe,incoming=remote&&remote.changeMe,vault=(remote&&remote.changeMeVault)||local.changeMeVault;secureMerge(local,remote,cols);delete local.changeMe;if(had&&typeof isA==='function'&&isA())local.changeMe=incoming?cmMerge(had,incoming):had;if(vault)local.changeMeVault=vault;if(had&&CM_KEY&&vault)setTimeout(function(){cmAbsorbRemote(vault,had)},0);return local}}
 const cmLanguageReportBase=cmReportText;cmReportText=function(){const r=cmLanguageReportBase();if(S.lang==='bn')r.text=cmBnText(r.text);return r};
 
 
@@ -11786,7 +11813,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.73"></script>
-<script src="sync.js?v=11.30.73"></script>
+<script src="diag.js?v=11.30.74"></script>
+<script src="sync.js?v=11.30.74"></script>
 </body>
 </html>

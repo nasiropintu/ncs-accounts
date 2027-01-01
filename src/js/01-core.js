@@ -192,7 +192,11 @@ const persist=async()=>{
       recoveryRaw=rawStorageAtLoad;
       storageLoadError=null;
     }
-    sStr=JSON.stringify(S);
+    const persistedState=Object.assign({},S);
+    if(S.changeMeVault)delete persistedState.changeMe;
+    delete persistedState._cmLegacyPending;
+    delete persistedState._cmPrivacyBlocked;
+    sStr=JSON.stringify(persistedState);
     if(sStr.length>4000000&&!window._storageWarnDismissed){
       storageNotice(lb('Storage advisory: Data size is high ('+Math.round(sStr.length/1024)+' KB). Consider exporting a backup JSON soon.','স্টোরেজ নোটিশ: ডেটার আকার ('+Math.round(sStr.length/1024)+' KB)। শিগগিরই একটি ব্যাকআপ JSON ডাউনলোড করুন.'));
     }

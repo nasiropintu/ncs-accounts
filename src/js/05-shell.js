@@ -13,9 +13,9 @@ const ICO={
 };
 const TABS={
   admin:['home','task','brams','led','pos','acc','more','change'],
-  keeper:['pos','task','more','change'],
-  accountant:['acc','brams','led','task','pos','more','change'],
-  cashier:['pos','brams','led','task','more','change']
+  keeper:['pos','task','more'],
+  accountant:['acc','brams','led','task','pos','more'],
+  cashier:['pos','brams','led','task','more']
 };
 const TL={home:'Overview',task:'Task Schedule',brams:'Birth Reg.',led:'Ledger',pos:'Counter',acc:'Accounts',more:'More',change:'Change Me'};
 const TL_BN={home:'ওভারভিউ',task:'কাজের তালিকা',brams:'জন্ম নিবন্ধন',led:'খতিয়ান',pos:'কাউন্টার',acc:'হিসাব',more:'আরও',change:'নিজেকে বদলাই'};
@@ -52,6 +52,7 @@ function buildTabs(){
 }
 
 function go(v){
+  if(v==='change'&&!isA()){toast(lb('Change Me is available to the owner only','Change Me শুধু মালিক ব্যবহার করতে পারবেন'));return}
   if(v==='prod'){go('pos');switchCounterView('stock');return}
   if(v==='mgmt'){go('more');return}
   try{Sound.tick()}catch(e){}

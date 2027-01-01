@@ -655,8 +655,8 @@ function lockUI(mode,msg,prefill){
   };
   $('lgo').onclick=go;lk.onkeydown=e=>{if(e.key==='Enter')go()}
 }
-function enter(){LRN=S.rebootN||0;_syncRebootBaseline=true;$('lk').hidden=true;$('lk').innerHTML='';$('set').hidden=$('und').hidden=!isA();$('rpb').hidden=!(isA()||role()==='accountant');if($('stf'))$('stf').hidden=!isA();if($('logb'))$('logb').hidden=!(isA()||role()==='accountant');$('who').textContent=isA()?'Admin':U.name+' · '+role();if($('tppVidSec'))$('tppVidSec').hidden=!(_isElectron&&isA());reset();render();bump();pull();buildTabs();updateSndBtn()}
-function lock(){try{localStorage.removeItem(SESS)}catch(e){}U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;if(S.users)lockUI('login')}
+function enter(){LRN=S.rebootN||0;_syncRebootBaseline=true;if(!isA()&&S.changeMe){delete S.changeMe;S._cmPrivacyBlocked=true;persist()}$('lk').hidden=true;$('lk').innerHTML='';$('set').hidden=$('und').hidden=!isA();$('rpb').hidden=!(isA()||role()==='accountant');if($('stf'))$('stf').hidden=!isA();if($('logb'))$('logb').hidden=!(isA()||role()==='accountant');$('who').textContent=isA()?'Admin':U.name+' · '+role();if($('tppVidSec'))$('tppVidSec').hidden=!(_isElectron&&isA());reset();render();bump();pull();buildTabs();updateSndBtn()}
+function lock(){try{localStorage.removeItem(SESS)}catch(e){}if(typeof cmLock==='function')cmLock();U=null;$('tabs').hidden=true;$('ov').hidden=true;if($('tppVidSec'))$('tppVidSec').hidden=true;if(S.users)lockUI('login')}
 const bump=()=>{};setInterval(()=>{if(U&&Date.now()>exp)lock()},60000);
 ['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,bump));
 $('lockb').onclick=lock;
@@ -770,7 +770,7 @@ function applyLang(){const b=S.lang==='bn';document.documentElement.lang=b?'bn':
  })();
 
 async function dlFile(name,data){try{if(typeof claude!=='undefined'){const dl=await claude.use('downloads');if(dl)return dl.save({filename:name,data})}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}catch(e){try{window.open('data:text/plain;charset=utf-8,'+encodeURIComponent(data),'_blank')}catch(x){}}}
-const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings'];
+const LOCAL=['theme','glassVideo','dayStart','dayEnd','lang','lockout','sync','snaps','logSent','synced','posSince','motion','sound','lastBackup','cardSettings','_cmLegacyPending','_cmPrivacyBlocked'];
 const RESTORE_RECOVERY_KEY='ncs_restore_recovery_v1';
 const syncUrl=()=>(window.NCS_CONFIG&&(window.NCS_CONFIG.API_URL||window.NCS_CONFIG.url))||localStorage.getItem('ncs_sync_url')||(S.sync&&S.sync.url)||'';
 const syncKey=()=>{try{return localStorage.getItem('ncs_google_session')||''}catch(e){return ''}};
@@ -838,7 +838,7 @@ function schedule(){
 
 const HEAD=['Date','Time','Type','Description','Category','Payment','Amount','Previous Cash','Cash Balance','Actual Cash','Difference','Status','Entered by','Party','Phone'];
 function rowsOut(){const m=calc();return sorted().map(e=>{const r=m[e.id]||{};return[e.d,e.t,e.type,e.desc,e.cat||'',e.pay,e.amt,r.p??'',r.bal??'',e.act??'',r.df??'',e.void?'Void: '+e.vr:'Active',e.by||'',e.party||'',e.phone||'']})}
-function stateOut(){const o={};for(const k in S)if(!LOCAL.includes(k))o[k]=S[k];return o}
+function stateOut(){if(S.changeMe&&!S.changeMeVault)throw new Error('Open Change Me as Admin and unlock it to encrypt the existing personal data before sync or backup.');const o={};for(const k in S)if(!LOCAL.includes(k)&&k!=='changeMe')o[k]=S[k];return o}
 const getRemote=async()=>{
   const u=syncUrl(),k=syncKey();
   // Try POST first (Phase 1 secure protocol)
@@ -906,7 +906,7 @@ async function push(isRecovery,tries){
     S.synced=nextRev;S.rev=nextRev;S.snaps=[...(S.snaps||[]),...sn];if(S.log&&S.log.length)S.logSent=Math.max(...S.log.map(l=>l.i));persist();setSt(isDirty()?'pend':'ok');if(!isDirty()){try{Sound.chime()}catch(e){}}if(isDirty())schedule()
   }catch(e){setSt('offl')}
   busy=false}
-function applyRemote(r){const k={};LOCAL.forEach(x=>{if(x in S)k[x]=S[x]});S=Object.assign({},JSON.parse(r.state),k,{rev:r.rev,synced:r.rev});window.S=S;ensureCols();primeLH();persist();if(U){if(CUR==='acc')reset();redrawActiveView()}setSt('ok');try{Sound.chime()}catch(e){}}
+function applyRemote(r){const localCM=isA()&&S.changeMe?S.changeMe:null,k={};LOCAL.forEach(x=>{if(x in S)k[x]=S[x]});S=Object.assign({},JSON.parse(r.state),k,{rev:r.rev,synced:r.rev});if(!isA()&&S.changeMe){delete S.changeMe;S._cmPrivacyBlocked=true}else if(localCM&&S.changeMe&&typeof cmMerge==='function')S.changeMe=cmMerge(localCM,S.changeMe);else if(localCM&&!S.changeMe)S.changeMe=localCM;window.S=S;ensureCols();primeLH();persist();if(localCM&&typeof CM_KEY!=='undefined'&&CM_KEY&&S.changeMeVault&&typeof cmAbsorbRemote==='function')setTimeout(()=>cmAbsorbRemote(S.changeMeVault,localCM),0);if(U){if(CUR==='acc')reset();redrawActiveView()}setSt('ok');try{Sound.chime()}catch(e){}}
 async function importPos(){
   if(!SY())return;
   try{
