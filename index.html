@@ -322,10 +322,10 @@ th{color:var(--ink);font-weight:500}
  .top-brand-mark{width:var(--hdr-mark);height:var(--hdr-mark);flex:none;display:grid;place-items:center;background:transparent;border:0;border-radius:10px;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1)}
  .top-brand-mark:hover{transform:scale(1.04)}
  .top-brand-svg{width:var(--hdr-mark);height:var(--hdr-mark);display:block;color:var(--ink)}
-.top-brand-logo{width:var(--hdr-mark);height:var(--hdr-mark);object-fit:contain;display:block;transform:none}.top-brand-logo-dark{display:none}
-:root[data-theme="dark"] .top-brand-logo-light,:root[data-theme="glass-dark"] .top-brand-logo-light{display:none}
-:root[data-theme="dark"] .top-brand-logo-dark,:root[data-theme="glass-dark"] .top-brand-logo-dark{display:block}
-@media(prefers-color-scheme:dark){:root:not([data-theme]) .top-brand-logo-light{display:none}:root:not([data-theme]) .top-brand-logo-dark{display:block}}
+.top-brand-logo{width:var(--hdr-mark);height:var(--hdr-mark);object-fit:contain;display:block;transform:none}.top-brand-logo-dark{display:none!important}
+:root[data-theme="dark"] .top-brand-logo-light,:root[data-theme="glass-dark"] .top-brand-logo-light{display:none!important}
+:root[data-theme="dark"] .top-brand-logo-dark,:root[data-theme="glass-dark"] .top-brand-logo-dark{display:block!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .top-brand-logo-light{display:none!important}:root:not([data-theme]) .top-brand-logo-dark{display:block!important}}
  .shop-name-title{display:block;font-size:var(--hdr-shop);font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer}
  html[lang="bn"] .shop-name-title{font-size:var(--hdr-shop-bn);font-family:SolaimanLipi,Inter,sans-serif;font-weight:600}
  .top-brand-sub{margin-top:3px}
@@ -10846,7 +10846,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.89';
+  APP_VERSION='11.30.90';
+  UPC.unshift({v:'11.30.90',s:'Done',t:['Show exactly one theme-appropriate shop logo in the Android header']});
+  VERS.unshift({v:'11.30.90',d:'2027-01-02',t:'Prevent Duplicate Android Header Logos',by:'Codex',n:['Make the dark header logo hidden by default and show it only when the selected app theme or the system dark theme calls for it','Hide the light logo in dark themes so Android WebView displays only one mark beside the shop name']});
+  BUGS.unshift({d:'2027-01-02 12:30 (UTC+6)',v:'11.30.90',w:'Codex',a:'Android displayed two shop logo icons beside Nur Computer & Stationery in the header',b:'Android WebView did not consistently apply the default CSS visibility rule for the paired light and dark logo images',c:'Force the inactive logo variant hidden and show only the image selected by the app theme or system dark theme'});
   UPC.unshift({v:'11.30.89',s:'Done',t:['Trim and make the monitor, ID card and bar chart logo transparent outside while preserving white screen and card details','Regenerate web, Android and Windows icons with the requested platform mask sizing','Use the maskable icon for the PWA touch icon and align the header logo size']});
   VERS.unshift({v:'11.30.89',d:'2027-01-02',t:'NCS Accounts Logo and Icon Sizing',by:'Codex',n:['Remove the white exterior and enclosed monitor-stand gap from both logo masters, centre the artwork at 94% width and recolour only the dark-theme monitor frame and stand','Regenerate transparent web marks, Android foreground and launcher masks, Windows icons and the solid-white maskable icon deterministically; keep Android foreground raster edges inside the 66dp safe circle','Set Android launcher background to white, register the maskable PWA icon, use it as the Apple touch icon and remove header logo enlargement']});
   BUGS.unshift({d:'2027-01-02 12:00 (UTC+6)',v:'11.30.89',w:'Codex',a:'NCS Accounts logo masters had opaque white exterior padding, Android and Windows icon artwork did not use the requested mask sizes, and the header logo was enlarged beyond its layout size',b:'The icon generator reused the full opaque source canvas for every platform and the header applied an extra scale transform',c:'Normalize transparent logo masters and generate each platform asset at its specified scale and background, then remove the header scale transform'});
@@ -11987,7 +11990,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.89"></script>
-<script src="sync.js?v=11.30.89"></script>
+<script src="diag.js?v=11.30.90"></script>
+<script src="sync.js?v=11.30.90"></script>
 </body>
 </html>
