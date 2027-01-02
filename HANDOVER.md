@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.87 | ncs-v182 | 2027-01-02
+# NCS Accounts — Handover | v11.30.88 | ncs-v183 | 2027-01-02
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.87** (`versionCode 113087`) |
-| **Service worker cache** | `ncs-v182` |
+| **Current version** | **v11.30.88** (`versionCode 113088`) |
+| **Service worker cache** | `ncs-v183` |
 | **Last entry** | 2027-01-02 (UTC+6)
-| **Latest change** | Keep NCS Accounts in the Windows notification area and add sign-in startup controls |
+| **Latest change** | Align Change Me panel surfaces with the selected NCS Accounts theme |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,10 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.88 · 2027-01-02 · Codex
+- Make Change Me panels, mobile navigation, empty states and past-week panels follow the active NCS Accounts theme, including with video backgrounds.
+- Cache ncs-v183.
+
 ### v11.30.87 · 2027-01-02 · Codex
 - Keep the Windows app in the notification area when the main window closes, with Open and Exit tray actions.
 - Add Windows sign-in startup and hidden-in-tray preferences in Display & Language settings.
@@ -1165,6 +1169,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ---
 
 ## 8. Bug Fix History
+{ d: '2027-01-02 11:45 (UTC+6)', v: '11.30.88', w: 'Codex', a: 'Change Me panels appeared opaque and failed to match the selected NCS Accounts glass theme over video backgrounds', b: 'Higher-specificity video-background rules forced nearly solid dark or light surfaces and overrode the shared theme tokens; mobile and empty-state panels were missing from the shared glass surface rules', c: 'Remove the conflicting opaque overrides and include Change Me mobile navigation, empty states and past-week panels in the shared glass surface styling' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.85', w: 'Codex', a: 'Change Me did not offer a prayer-by-prayer daily Salat log with a live Waqt progress summary', b: 'Salat was only available as a general habit and was not connected to the header timing cache', c: 'Add a compact five-prayer card, three prayer outcomes, Jamaat detail, time-aware progress colours and syncable Change Me records' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.84', w: 'Codex', a: 'Acceptance review found completed tasks could appear final while scheduled habits were still unlogged', b: 'Only logged habits were included in the score denominator and weekly coverage was not presented', c: 'Include scheduled habits from day start, make today provisional, score past unlogged habits zero, show coverage and add acceptance tests' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.83', w: 'Codex', a: 'Change Me lacked durable deletion markers and did not show the last encrypted backup download date', b: 'Physical deletion let stale device records return after sync, and encrypted backup downloads were not timestamped', c: 'Add stable record ids and update timestamps, merge by id with retained tombstones, and timestamp/show the last encrypted backup download' }
