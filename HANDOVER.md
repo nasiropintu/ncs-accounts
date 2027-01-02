@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.85 | ncs-v180 | 2026-12-31
+# NCS Accounts — Handover | v11.30.86 | ncs-v181 | 2027-01-02
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.85** (`versionCode 113085`) |
-| **Service worker cache** | `ncs-v180` |
-| **Last entry** | 2026-12-31 (UTC+6)
-| **Latest change** | Add Change Me Daily Salat tracking and complete P1 / P2 acceptance pass |
+| **Current version** | **v11.30.86** (`versionCode 113086`) |
+| **Service worker cache** | `ncs-v181` |
+| **Last entry** | 2027-01-02 (UTC+6)
+| **Latest change** | Restore the supplied NCS Accounts icon across app formats |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,10 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.86 · 2027-01-02 · Codex
+- Restore the supplied NCS Accounts icon across web, Windows, Android and branded icon formats.
+- Cache ncs-v181.
+
 ### v11.30.85 · 2026-12-31 · Codex
 - Add a compact five-prayer tracker to the Change Me dashboard using the header’s existing prayer timing cache.
 - Record each prayer as missed, completed with Jamaat or completed without Jamaat; keep these records in Change Me and merge them by id.

@@ -10838,7 +10838,9 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.85';
+  APP_VERSION='11.30.86';
+  UPC.unshift({v:'11.30.86',s:'Done',t:['Restore the supplied NCS Accounts icon across web, Windows, Android and brand icon formats']});
+  VERS.unshift({v:'11.30.86',d:'2027-01-02',t:'Restore NCS Accounts Icon',by:'Codex',n:['Use the supplied NCS Accounts icon for web, Windows installer and application icons, Android launcher sizes and branded icon assets']});
   UPC.unshift({v:'11.30.85',s:'Done',t:['Add a compact Daily Salat card to Change Me using NCS Accounts header prayer times']});
   VERS.unshift({v:'11.30.85',d:'2026-12-31',t:'Change Me Daily Salat Tracker',by:'Codex',n:['Show Fajr, Dhuhr, Asr, Maghrib and Isha with the current Waqt and times from the header prayer section','Record each prayer as missed, completed with Jamaat or completed without Jamaat in the separate Change Me namespace','Show a minimal progress bar whose status colour follows the completion of prayers due by the current Waqt; preserve and merge Salat records across devices']});
   BUGS.unshift({d:'2026-12-31 23:59 (UTC+6)',v:'11.30.85',w:'Codex',a:'Change Me daily Salat commitments were not connected to the five live prayer times and offered no simple daily progress view',b:'The existing Salat habit was a generic habit log without prayer-by-prayer Jamaat choices or a Waqt-aware dashboard summary',c:'Add a compact five-prayer tracker using the header timing cache, one-tap status choices, a time-aware progress bar and independently synced Change Me records'});
@@ -11973,7 +11975,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.85"></script>
-<script src="sync.js?v=11.30.85"></script>
+<script src="diag.js?v=11.30.86"></script>
+<script src="sync.js?v=11.30.86"></script>
 </body>
 </html>
