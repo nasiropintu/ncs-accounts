@@ -314,7 +314,7 @@ th{color:var(--ink);font-weight:500}
  .top-brand-mark{width:var(--hdr-mark);height:var(--hdr-mark);flex:none;display:grid;place-items:center;background:transparent;border:0;border-radius:10px;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1)}
  .top-brand-mark:hover{transform:scale(1.04)}
  .top-brand-svg{width:var(--hdr-mark);height:var(--hdr-mark);display:block;color:var(--ink)}
-.top-brand-logo{width:var(--hdr-mark);height:var(--hdr-mark);object-fit:contain;display:block;transform:scale(1.32)}.top-brand-logo-dark{display:none}
+.top-brand-logo{width:var(--hdr-mark);height:var(--hdr-mark);object-fit:contain;display:block;transform:none}.top-brand-logo-dark{display:none}
 :root[data-theme="dark"] .top-brand-logo-light,:root[data-theme="glass-dark"] .top-brand-logo-light{display:none}
 :root[data-theme="dark"] .top-brand-logo-dark,:root[data-theme="glass-dark"] .top-brand-logo-dark{display:block}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .top-brand-logo-light{display:none}:root:not([data-theme]) .top-brand-logo-dark{display:block}}

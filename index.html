@@ -322,7 +322,7 @@ th{color:var(--ink);font-weight:500}
  .top-brand-mark{width:var(--hdr-mark);height:var(--hdr-mark);flex:none;display:grid;place-items:center;background:transparent;border:0;border-radius:10px;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1)}
  .top-brand-mark:hover{transform:scale(1.04)}
  .top-brand-svg{width:var(--hdr-mark);height:var(--hdr-mark);display:block;color:var(--ink)}
-.top-brand-logo{width:var(--hdr-mark);height:var(--hdr-mark);object-fit:contain;display:block;transform:scale(1.32)}.top-brand-logo-dark{display:none}
+.top-brand-logo{width:var(--hdr-mark);height:var(--hdr-mark);object-fit:contain;display:block;transform:none}.top-brand-logo-dark{display:none}
 :root[data-theme="dark"] .top-brand-logo-light,:root[data-theme="glass-dark"] .top-brand-logo-light{display:none}
 :root[data-theme="dark"] .top-brand-logo-dark,:root[data-theme="glass-dark"] .top-brand-logo-dark{display:block}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .top-brand-logo-light{display:none}:root:not([data-theme]) .top-brand-logo-dark{display:block}}
@@ -2799,7 +2799,7 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 .cm-salat-card{grid-column:1/-1;padding:13px 15px}.cm-salat-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.cm-salat-head h2{font-size:17px!important;margin:0 0 3px!important}.cm-salat-summary,.cm-salat-waqt{font-size:12px;color:var(--mut)}.cm-salat-waqt{font-weight:650;text-align:right}.cm-salat-bar{height:7px;border-radius:99px;background:var(--soft);overflow:hidden;margin:11px 0 10px}.cm-salat-bar span{height:100%;display:block;border-radius:inherit;background:var(--cm-salat-tone);transition:width .25s ease,background-color .25s ease}.cm-salat-prayers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.cm-salat-prayer{display:grid;gap:2px;justify-items:start;text-align:left;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--tx);cursor:pointer}.cm-salat-prayer.current{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.cm-salat-prayer.completed{border-color:color-mix(in srgb,var(--pos) 55%,var(--line))}.cm-salat-prayer.missed{border-color:color-mix(in srgb,var(--neg) 55%,var(--line))}.cm-salat-prayer b{font-size:12px}.cm-salat-prayer small,.cm-salat-prayer em{font-size:10px;color:var(--mut);font-style:normal;line-height:1.3}.cm-salat-prayer.completed em{color:var(--pos)}.cm-salat-prayer.missed em{color:var(--neg)}.cm-salat-choices{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}.cm-salat-choices strong{margin-right:auto}.cm-salat-choices button{min-height:32px}@media(max-width:560px){.cm-salat-card{padding:11px}.cm-salat-prayers{gap:4px}.cm-salat-prayer{padding:6px 5px}.cm-salat-prayer b{font-size:11px}.cm-salat-prayer small,.cm-salat-prayer em{font-size:9px}.cm-salat-waqt{font-size:11px}}
 
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F766E"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F766E"><link rel="apple-touch-icon" href="icon-maskable-512.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <script src="config.js"></script>
 <link rel="preload" href="Lora.woff2" as="font" type="font/woff2" crossorigin>
 </head>
@@ -10846,7 +10846,10 @@ function animateCounts(){
 function saveCheck(){if(document.documentElement.dataset.rm)return;var d=document.createElement('div');d.className='savechk';d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 27l8 8 16-16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out')},700);setTimeout(function(){d.remove()},1250)}
 (function(){
   var M="Claude Sonnet 5.5 · owner's Claude account";
-  APP_VERSION='11.30.88';
+  APP_VERSION='11.30.89';
+  UPC.unshift({v:'11.30.89',s:'Done',t:['Trim and make the monitor, ID card and bar chart logo transparent outside while preserving white screen and card details','Regenerate web, Android and Windows icons with the requested platform mask sizing','Use the maskable icon for the PWA touch icon and align the header logo size']});
+  VERS.unshift({v:'11.30.89',d:'2027-01-02',t:'NCS Accounts Logo and Icon Sizing',by:'Codex',n:['Remove the white exterior and enclosed monitor-stand gap from both logo masters, centre the artwork at 94% width and recolour only the dark-theme monitor frame and stand','Regenerate transparent web marks, Android foreground and launcher masks, Windows icons and the solid-white maskable icon deterministically; keep Android foreground raster edges inside the 66dp safe circle','Set Android launcher background to white, register the maskable PWA icon, use it as the Apple touch icon and remove header logo enlargement']});
+  BUGS.unshift({d:'2027-01-02 12:00 (UTC+6)',v:'11.30.89',w:'Codex',a:'NCS Accounts logo masters had opaque white exterior padding, Android and Windows icon artwork did not use the requested mask sizes, and the header logo was enlarged beyond its layout size',b:'The icon generator reused the full opaque source canvas for every platform and the header applied an extra scale transform',c:'Normalize transparent logo masters and generate each platform asset at its specified scale and background, then remove the header scale transform'});
   UPC.unshift({v:'11.30.88',s:'Done',t:['Make Change Me panels use the same theme surfaces as the rest of NCS Accounts, including over video backgrounds']});
   VERS.unshift({v:'11.30.88',d:'2027-01-02',t:'Change Me Theme Surface Alignment',by:'Codex',n:['Remove video-specific opaque light and dark overrides that overrode the selected app theme','Apply the same glass surface, blur and border tokens to Change Me desktop panels, empty states and mobile navigation']});
   BUGS.unshift({d:'2027-01-02 11:45 (UTC+6)',v:'11.30.88',w:'Codex',a:'Change Me panels appeared opaque and failed to match the selected NCS Accounts glass theme over video backgrounds',b:'Higher-specificity video-background rules forced nearly solid dark or light surfaces and overrode the shared theme tokens; mobile and empty-state panels were missing from the shared glass surface rules',c:'Remove the conflicting opaque overrides and include Change Me mobile navigation, empty states and past-week panels in the shared glass surface styling'});
@@ -11984,7 +11987,7 @@ async function makeChallanPdf(b){
 
 </script>
 <!-- NCS v10 Sync Engine -->
-<script src="diag.js?v=11.30.88"></script>
-<script src="sync.js?v=11.30.88"></script>
+<script src="diag.js?v=11.30.89"></script>
+<script src="sync.js?v=11.30.89"></script>
 </body>
 </html>

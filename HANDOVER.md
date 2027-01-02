@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.88 | ncs-v183 | 2027-01-02
+# NCS Accounts — Handover | v11.30.89 | ncs-v184 | 2027-01-02
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.88** (`versionCode 113088`) |
-| **Service worker cache** | `ncs-v183` |
+| **Current version** | **v11.30.89** (`versionCode 113089`) |
+| **Service worker cache** | `ncs-v184` |
 | **Last entry** | 2027-01-02 (UTC+6)
-| **Latest change** | Align Change Me panel surfaces with the selected NCS Accounts theme |
+| **Latest change** | Normalize NCS Accounts logo masters and regenerate platform icons at the requested sizes |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,12 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.89 · 2027-01-02 · Codex
+- Make the 512px light and dark logo masters transparent outside, including the enclosed monitor stand gap, and centre artwork at 94% width; recolour only the dark monitor frame and stand to #F1F5F9.
+- Regenerate web, Android and Windows icons at the requested transparent, circle, rounded-square and maskable scales; Android foreground artwork is scaled to 52.6% so the raster artwork stays inside the 66dp safe circle.
+- Set the generated Android launcher background to white, register the maskable web icon, use it for Apple touch and remove the header logo scale transform.
+- Cache ncs-v184.
+
 ### v11.30.88 · 2027-01-02 · Codex
 - Make Change Me panels, mobile navigation, empty states and past-week panels follow the active NCS Accounts theme, including with video backgrounds.
 - Cache ncs-v183.
@@ -1169,6 +1175,7 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 ---
 
 ## 8. Bug Fix History
+{ d: '2027-01-02 12:00 (UTC+6)', v: '11.30.89', w: 'Codex', a: 'NCS Accounts logo masters had opaque white exterior padding, Android and Windows icon artwork did not use the requested mask sizes, and the header logo was enlarged beyond its layout size', b: 'The icon generator reused the full opaque source canvas for every platform and the header applied an extra scale transform', c: 'Normalize transparent logo masters and generate each platform asset at its specified scale and background, then remove the header scale transform' }
 { d: '2027-01-02 11:45 (UTC+6)', v: '11.30.88', w: 'Codex', a: 'Change Me panels appeared opaque and failed to match the selected NCS Accounts glass theme over video backgrounds', b: 'Higher-specificity video-background rules forced nearly solid dark or light surfaces and overrode the shared theme tokens; mobile and empty-state panels were missing from the shared glass surface rules', c: 'Remove the conflicting opaque overrides and include Change Me mobile navigation, empty states and past-week panels in the shared glass surface styling' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.85', w: 'Codex', a: 'Change Me did not offer a prayer-by-prayer daily Salat log with a live Waqt progress summary', b: 'Salat was only available as a general habit and was not connected to the header timing cache', c: 'Add a compact five-prayer card, three prayer outcomes, Jamaat detail, time-aware progress colours and syncable Change Me records' }
 { d: '2026-12-31 23:59 (UTC+6)', v: '11.30.84', w: 'Codex', a: 'Acceptance review found completed tasks could appear final while scheduled habits were still unlogged', b: 'Only logged habits were included in the score denominator and weekly coverage was not presented', c: 'Include scheduled habits from day start, make today provisional, score past unlogged habits zero, show coverage and add acceptance tests' }
