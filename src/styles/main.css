@@ -2737,6 +2737,7 @@ body{font-family:var(--user-font,Inter,Arial,sans-serif);font-size:calc(15px * v
 .display-setting{padding:15px 0;border-top:1px solid var(--line);display:grid;gap:9px}
 .display-setting h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center}
 .display-setting select,.display-setting input[type=file]{width:100%;max-width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.desktop-startup-option{display:flex;align-items:center;gap:9px}.desktop-startup-option input{width:18px;height:18px;accent-color:var(--acc)}
 .display-choice-row{display:flex;gap:9px}.display-choice-row button{flex:1}
 #displayThemeSlot #tppWrap{display:block!important;position:static!important}
 #displayThemeSlot #themeBtn{display:none!important}

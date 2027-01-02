@@ -1,12 +1,12 @@
-# NCS Accounts — Handover | v11.30.86 | ncs-v181 | 2027-01-02
+# NCS Accounts — Handover | v11.30.87 | ncs-v182 | 2027-01-02
 
 | | |
 |---|---|
 | **Shop** | Nur Computer & Stationery |
-| **Current version** | **v11.30.86** (`versionCode 113086`) |
-| **Service worker cache** | `ncs-v181` |
+| **Current version** | **v11.30.87** (`versionCode 113087`) |
+| **Service worker cache** | `ncs-v182` |
 | **Last entry** | 2027-01-02 (UTC+6)
-| **Latest change** | Restore the supplied NCS Accounts icon across app formats |
+| **Latest change** | Keep NCS Accounts in the Windows notification area and add sign-in startup controls |
 | **Contributors** | Codex, ChatGPT, Claude profiles, Antigravity, Manus |
 
 Two Claude profiles work on this app and **do not share memory**. This file is their shared memory.
@@ -376,6 +376,11 @@ The five-colour chart palette (formerly Phase 1b) was delivered in v10.4.0.
 
 ## 7. Session Log
 *Newest first. Each entry is a version, a timestamp (UTC+6) and an author.*
+### v11.30.87 · 2027-01-02 · Codex
+- Keep the Windows app in the notification area when the main window closes, with Open and Exit tray actions.
+- Add Windows sign-in startup and hidden-in-tray preferences in Display & Language settings.
+- Cache ncs-v182.
+
 ### v11.30.86 · 2027-01-02 · Codex
 - Restore the supplied NCS Accounts icon across web, Windows, Android and branded icon formats.
 - Cache ncs-v181.

@@ -24,6 +24,8 @@ contextBridge.exposeInMainWorld('NCS_ELECTRON', {
   getBackdropCaps: () => ipcRenderer.invoke('ncs:get-backdrop-caps'),
   setBackdropMaterial: (material) => ipcRenderer.invoke('ncs:set-backdrop-material', material),
   checkForUpdates: () => ipcRenderer.invoke('ncs:check-for-updates'),
+  getDesktopStartup: () => ipcRenderer.invoke('ncs:get-desktop-startup'),
+  setDesktopStartup: (settings) => ipcRenderer.invoke('ncs:set-desktop-startup', settings),
   googleSignIn: (clientId) => ipcRenderer.invoke('ncs:google-sign-in', clientId),
   getFilePath: (file) => {
     try {

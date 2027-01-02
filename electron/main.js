@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog, shell, protocol, net, session, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, Tray, dialog, shell, protocol, net, session, ipcMain } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const fs = require('fs');
 const os = require('os');
@@ -106,6 +106,12 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 let win = null;
+let tray = null;
+let isQuitting = false;
+let startWithWindows = false;
+let startHiddenInTray = true;
+const START_IN_TRAY_ARG = '--start-in-tray';
+const STARTUP_ARGS = [START_IN_TRAY_ARG];
 let nativePlayerProcess = null;
 const mediaPlayerWins = { video: null, audio: null };
 let audioMonitor = null;
@@ -151,9 +157,69 @@ function trustedPlayer(event){
   const playerWin=BrowserWindow.fromWebContents(event.sender);
   return !!(playerWin&&!playerWin.isDestroyed()&&Object.values(mediaPlayerWins).includes(playerWin)&&url.startsWith('app://ncs/player.html'));
 }
-app.on('before-quit',()=>{if(audioMonitor&&!audioMonitor.killed)audioMonitor.kill()});
+function desktopPreferencesPath(){return path.join(app.getPath('userData'),'desktop-preferences.json')}
+function readDesktopPreferences(){
+  try{const value=JSON.parse(fs.readFileSync(desktopPreferencesPath(),'utf8'));if(typeof value.startWithWindows==='boolean')return{startWithWindows:value.startWithWindows,startHiddenInTray:value.startHiddenInTray!==false}}catch(e){}
+  return{startWithWindows:process.platform==='win32'&&app.isPackaged,startHiddenInTray:true};
+}
+function writeDesktopPreferences(){
+  const target=desktopPreferencesPath(),temp=target+'.tmp';
+  fs.mkdirSync(path.dirname(target),{recursive:true});
+  fs.writeFileSync(temp,JSON.stringify({startWithWindows,startHiddenInTray},null,2));
+  fs.renameSync(temp,target);
+}
+function applyWindowsStartup(enabled){
+  if(process.platform!=='win32'||!app.isPackaged)return false;
+  const args=enabled&&startHiddenInTray?STARTUP_ARGS:[];
+  app.setLoginItemSettings({openAtLogin:!!enabled,enabled:true,args});
+  return !!app.getLoginItemSettings({args}).openAtLogin===!!enabled;
+}
+function setDesktopLaunchSettings(settings){
+  if(process.platform!=='win32'||!app.isPackaged||!tray)return{supported:false,enabled:false};
+  const previous={startWithWindows,startHiddenInTray};
+  if(settings&&typeof settings.startWithWindows==='boolean')startWithWindows=settings.startWithWindows;
+  if(settings&&typeof settings.startHiddenInTray==='boolean')startHiddenInTray=settings.startHiddenInTray;
+  try{
+    writeDesktopPreferences();
+    const applied=applyWindowsStartup(startWithWindows);
+    if(!applied)throw new Error('Windows did not confirm the startup setting.');
+    updateTrayMenu();
+    return{supported:true,enabled:startWithWindows,startHiddenInTray};
+  }catch(error){
+    startWithWindows=previous.startWithWindows;startHiddenInTray=previous.startHiddenInTray;
+    try{writeDesktopPreferences()}catch(e){}
+    updateTrayMenu();
+    return{supported:true,enabled:previous.startWithWindows,startHiddenInTray:previous.startHiddenInTray,error:error.message||String(error)};
+  }
+}
+function showMainWindow(){
+  if(!win||win.isDestroyed())createWindow();
+  if(win){if(win.isMinimized())win.restore();win.show();win.focus()}
+}
+function updateTrayMenu(){
+  if(!tray)return;
+  tray.setContextMenu(Menu.buildFromTemplate([
+    {label:'Open NCS Accounts',click:showMainWindow},
+    {type:'separator'},
+    {label:'Start with Windows',type:'checkbox',checked:startWithWindows,click:item=>{const result=setDesktopLaunchSettings({startWithWindows:item.checked});if(!result.supported||result.error)updateTrayMenu()}},
+    {type:'separator'},
+    {label:'Exit',click:()=>{isQuitting=true;app.quit()}}
+  ]));
+}
+function createTray(){
+  if(process.platform!=='win32'||tray)return;
+  const icon=path.join(WWW,'icon.ico');
+  if(!fs.existsSync(icon))return;
+  tray=new Tray(icon);
+  tray.setToolTip('NCS Accounts');
+  updateTrayMenu();
+  tray.on('click',showMainWindow);
+  tray.on('double-click',showMainWindow);
+}
+app.on('before-quit',()=>{isQuitting=true;if(tray){tray.destroy();tray=null}if(audioMonitor&&!audioMonitor.killed)audioMonitor.kill()});
 
-function createWindow() {
+function createWindow(options={}) {
+  const hidden=!!options.hidden;
   win = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -162,6 +228,7 @@ function createWindow() {
     backgroundColor: '#F7F7F5',
     title: 'NCS Accounts',
     icon: path.join(WWW, 'icon.ico'),
+    show: !hidden,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -170,6 +237,8 @@ function createWindow() {
       sandbox: true
     }
   });
+  win.on('close',event=>{if(process.platform==='win32'&&tray&&!isQuitting){event.preventDefault();win.hide()}});
+  win.once('ready-to-show',()=>{if(!hidden&&win&&!win.isDestroyed())win.show()});
   win.loadURL('app://ncs/index.html');
   win.webContents.once('did-finish-load',startAudioSessionMonitor);
 
@@ -186,6 +255,19 @@ function createWindow() {
   });
   win.on('closed', () => { win = null; });
 }
+
+function trustedMainWindow(event){
+  const url=String(event.senderFrame&&event.senderFrame.url||'');
+  return !!(win&&!win.isDestroyed()&&BrowserWindow.fromWebContents(event.sender)===win&&url.startsWith('app://ncs/index.html'));
+}
+ipcMain.handle('ncs:get-desktop-startup',event=>{
+  if(!trustedMainWindow(event))return{supported:false,enabled:false};
+  return{supported:process.platform==='win32'&&app.isPackaged&&!!tray,enabled:startWithWindows,startHiddenInTray};
+});
+ipcMain.handle('ncs:set-desktop-startup',(event,value)=>{
+  if(!trustedMainWindow(event))return{supported:false,enabled:false};
+  return setDesktopLaunchSettings(value);
+});
 
 ipcMain.handle('ncs:open-media-player',(event,mode)=>{
   const url=String(event.senderFrame&&event.senderFrame.url||'');
@@ -275,6 +357,13 @@ function setupUpdater() {
 app.whenReady().then(() => {
   app.setAppUserModelId('com.ncs.accounts');
   loadVideoGrants();
+  createTray();
+  const desktopPreferences=readDesktopPreferences();
+  startWithWindows=!!desktopPreferences.startWithWindows;
+  startHiddenInTray=desktopPreferences.startHiddenInTray!==false;
+  if(process.platform==='win32'&&app.isPackaged){
+    try{writeDesktopPreferences();const applied=applyWindowsStartup(startWithWindows);if(!applied)console.warn('Windows startup registration was not confirmed.')}catch(error){console.warn('Could not apply Windows startup preference:',error&&error.message||error)}
+  }
 
   protocol.handle('app', (request) => {
     let u;
@@ -549,14 +638,14 @@ app.whenReady().then(() => {
   });
 
   buildMenu();
-  createWindow();
+  createWindow({hidden:process.platform==='win32'&&process.argv.includes(START_IN_TRAY_ARG)});
   setupUpdater();
 
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });
 
 app.on('second-instance', () => {
-  if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+  showMainWindow();
 });
 
-app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+app.on('window-all-closed', () => { if (process.platform !== 'darwin'&&!tray) app.quit(); });
